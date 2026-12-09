@@ -333,7 +333,7 @@ select{max-width:100%}
       <div class="field">จำนวนระดับ<select id="rwLevels"><option value="any">สุ่ม 3–5</option><option>3</option><option>4</option><option>5</option></select></div>
       <div class="field">ธีมไอคอน<select id="rwTheme"></select></div>
       <div class="field">รูปแบบ<select id="rwView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
-      <div class="field">ไฟล์ไอคอน<select id="rwFmt"><option value="png">PNG (512×512)</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
+      <div class="field">ไฟล์ไอคอน<select id="rwFmt"><option value="png">PNG (480×560)</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
       <button class="btn primary" id="rwGen">🎲 สุ่มใหม่</button>
       <div class="spacer"></div>
       <button class="btn" id="rwZip">⬇️ ไอคอนทั้งหมด (.zip)</button>
@@ -1621,25 +1621,30 @@ const REWARD_THEMES = [
 ];
 function mixHex(hex,t){ const n=parseInt(hex.slice(1),16), c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(t>0?v+(255-v)*t:v*(1+t)));
   return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''); }
-function rewardIcon(shape,color,level){
+// level icon: no digits (a "1" reads as first place); rank shows as gold pips under the icon (more = higher)
+// and the top level gets a glow of rays, so a higher score always looks like a higher rank
+function rewardIcon(shape,color,level,total=level){
   const lt=mixHex(color,.45), dk=mixHex(color,-.35), O='stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round"';
   const grad=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${color}"/></linearGradient></defs>`;
-  const num=(x,y,s=34,fill='#1a1a1a')=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-weight="900" font-size="${s}" fill="${fill}">${level}</text>`;
   const starPath=(cx,cy,R,r)=>Array.from({length:10},(_,i)=>{ const a=-Math.PI/2+i*Math.PI/5, d=i%2?r:R; return `${i?'L':'M'}${(cx+Math.cos(a)*d).toFixed(1)} ${(cy+Math.sin(a)*d).toFixed(1)}`; }).join('')+'Z';
+  const shine=(x,y,r)=>`<path d="${starPath(x,y,r,r*.42)}" fill="#fff" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/>`;
   let body='';
   if(shape==='medal') body=`<path d="M38 8h22l14 40H52z" fill="#FF5C8A" ${O}/><path d="M82 8H60L46 48h22z" fill="#3FA7F5" ${O}/>
-    <circle cx="60" cy="76" r="36" fill="url(#g)" ${O}/><circle cx="60" cy="76" r="25" fill="none" stroke="${dk}" stroke-width="4"/>${num(60,77,32)}`;
+    <circle cx="60" cy="76" r="36" fill="url(#g)" ${O}/><circle cx="60" cy="76" r="25" fill="none" stroke="${dk}" stroke-width="4"/>${shine(60,77,15)}`;
   else if(shape==='shield') body=`<path d="M60 8 102 22v34c0 28-18 46-42 56C36 102 18 84 18 56V22z" fill="url(#g)" ${O}/>
-    <path d="M60 22 88 31v25c0 19-12 32-28 39-16-7-28-20-28-39V31z" fill="none" stroke="${dk}" stroke-width="4"/>${num(60,60,36)}`;
-  else if(shape==='star') body=`<path d="${starPath(60,62,54,25)}" fill="url(#g)" ${O}/>${num(60,66,30)}`;
+    <path d="M60 22 88 31v25c0 19-12 32-28 39-16-7-28-20-28-39V31z" fill="none" stroke="${dk}" stroke-width="4"/><path d="M45 58l11 11 20-22" fill="none" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else if(shape==='star') body=`<path d="${starPath(60,62,54,25)}" fill="url(#g)" ${O}/><circle cx="60" cy="64" r="9" fill="${lt}" stroke="${dk}" stroke-width="3"/>`;
   else if(shape==='trophy') body=`<path d="M34 22H18c0 22 10 32 22 34M86 22h16c0 22-10 32-22 34" fill="none" stroke="#1a1a1a" stroke-width="6"/>
     <path d="M30 12h60v26c0 22-13 36-30 36S30 60 30 38z" fill="url(#g)" ${O}/><path d="M52 74h16v16H52z" fill="${dk}" ${O}/>
-    <path d="M36 90h48v18H36z" fill="#1a1a1a"/><rect x="44" y="95" width="32" height="8" rx="2" fill="${lt}"/>${num(60,40,30)}`;
-  else if(shape==='gem') body=`<path d="M30 18h60l22 28-52 64L8 46z" fill="url(#g)" ${O}/><path d="M8 46h104M30 18l14 28 16-28 16 28 14-28M44 46l16 64 16-64" fill="none" stroke="${dk}" stroke-width="3.5"/>
-    <circle cx="60" cy="76" r="15" fill="#fff" stroke="#1a1a1a" stroke-width="3.5"/>${num(60,77,20)}`;
+    <path d="M36 90h48v18H36z" fill="#1a1a1a"/><rect x="44" y="95" width="32" height="8" rx="2" fill="${lt}"/>${shine(60,40,13)}`;
+  else if(shape==='gem') body=`<path d="M30 18h60l22 28-52 64L8 46z" fill="url(#g)" ${O}/><path d="M8 46h104M30 18l14 28 16-28 16 28 14-28M44 46l16 64 16-64" fill="none" stroke="${dk}" stroke-width="3.5"/>`;
   else body=`<path d="M14 34l24 20 22-36 22 36 24-20-10 60H24z" fill="url(#g)" ${O}/><rect x="22" y="94" width="76" height="16" rx="3" fill="${dk}" ${O}/>
-    <circle cx="14" cy="32" r="6" fill="${lt}" ${O}/><circle cx="60" cy="16" r="6" fill="${lt}" ${O}/><circle cx="106" cy="32" r="6" fill="${lt}" ${O}/>${num(60,70,32)}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">${grad}${body}</svg>`;
+    <circle cx="14" cy="32" r="6" fill="${lt}" ${O}/><circle cx="60" cy="16" r="6" fill="${lt}" ${O}/><circle cx="106" cy="32" r="6" fill="${lt}" ${O}/>${shine(60,70,13)}`;
+  const top=level===total && total>1;
+  const rays=top?`<g opacity=".9">${Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6; return `<path d="M60 52 ${(60+Math.cos(a-.13)*62).toFixed(1)} ${(52+Math.sin(a-.13)*62).toFixed(1)} ${(60+Math.cos(a+.13)*62).toFixed(1)} ${(52+Math.sin(a+.13)*62).toFixed(1)}Z" fill="#FFE27A"/>`; }).join('')}</g>`:'';
+  const pw=23, x0=60-(level-1)*pw/2;
+  const pips=Array.from({length:level},(_,i)=>`<path d="${starPath(x0+i*pw,128,11.5,5)}" fill="#FFC21A" stroke="#1a1a1a" stroke-width="2.6" stroke-linejoin="round"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" width="120" height="140">${grad}${rays}<g transform="translate(9 0) scale(.85)">${body}</g>${pips}</svg>`;
 }
 function rewardSet(themeKey,nSel){
   const th=themeKey==='any'?pick(REWARD_THEMES):REWARD_THEMES.find(t=>t.key===themeKey);
@@ -1649,33 +1654,34 @@ function rewardSet(themeKey,nSel){
   const year=2569+rint(0,1), period=pick([`ประจำปี ${year}`,`ไตรมาส ${rint(1,4)}/${year}`,`ครึ่งปีแรก ${year}`,`ครึ่งปีหลัง ${year}`]);
   const levels=idx.map((t,i)=>{
     const min=mins[i], max=i<n-1?mins[i+1]-1:100, range=`${min}–${max} คะแนน`;
-    return {level:i+1, name:th.names[t], nameEn:th.en[t], minPoints:min, maxPoints:max, pointRange:range,
-      description:`ผู้ที่มีคะแนนสะสม ${range} อยู่ใน${th.names[t].startsWith('ระดับ')?'':'ระดับ '}${th.names[t]}`, iconColor:th.colors[t]};
+    const name=th.key==='star'?`${i+1} ดาว`:th.names[t], nameEn=th.key==='star'?`${i+1} Star${i?'s':''}`:th.en[t];
+    return {level:i+1, name, nameEn, minPoints:min, maxPoints:max, pointRange:range,
+      description:`ผู้ที่มีคะแนนสะสม ${range} อยู่ใน${name.startsWith('ระดับ')?'':'ระดับ '}${name}`, iconColor:th.colors[t]};
   });
   return {period, theme:th.label, levelCount:n,
     description:`แบ่งระดับรางวัล ${n} ระดับจากคะแนนเต็ม 100 คะแนน ตามคะแนนสะสมจากกิจกรรมด้านความปลอดภัย คะแนนนับรวมตลอดช่วง${period.replace(/ \d{4}$/,'')} และตัดยอดทุกสิ้นเดือน`,
     levels, styleKey:th.shape};
 }
-const levelIcon=(s,l)=>rewardIcon(s.styleKey,l.iconColor,l.level);
+const levelIcon=(s,l)=>rewardIcon(s.styleKey,l.iconColor,l.level,s.levels.length);
 async function rewardIconFile(si,li){
   const s=state.reward[si], l=s.levels[li], svg=levelIcon(s,l), base=`set${pad(si+1)}_level${l.level}_${l.nameEn.replace(/\s+/g,'-')}`;
-  return $('rwFmt').value==='svg' ? {name:base+'.svg', blob:new Blob([svg],{type:'image/svg+xml'})} : {name:base+'.png', blob:await svgToPng(svg,512)};
+  return $('rwFmt').value==='svg' ? {name:base+'.svg', blob:new Blob([svg],{type:'image/svg+xml'})} : {name:base+'.png', blob:await svgToPng(svg,480,560)};
 }
 function renderRewards(){
   const n=clamp($('rwCount').value,1,50);
   state.reward=Array.from({length:n},()=>rewardSet($('rwTheme').value,$('rwLevels').value));
-  const icon=(s,i,l,h)=>`<img alt="" src="${svgUrl(levelIcon(s,l))}" style="height:${h}px;width:${h}px;cursor:pointer;display:block" title="คลิกเพื่อดาวน์โหลดไอคอน" data-dlicon="${i}:${l.level-1}">`;
+  const icon=(s,i,l,h)=>`<img alt="" src="${svgUrl(levelIcon(s,l))}" style="height:${h}px;width:${Math.round(h*6/7)}px;cursor:pointer;display:block;flex:none" title="คลิกเพื่อดาวน์โหลดไอคอน" data-dlicon="${i}:${l.level-1}">`;
   if($('rwView').value==='table'){
     const cols=[['ระดับที่',(s,l)=>l.level],['ชื่อระดับ',(s,l)=>l.name],['ช่วงคะแนน',(s,l)=>l.pointRange],['คะแนนขั้นต่ำ',(s,l)=>l.minPoints],['รายละเอียด',(s,l)=>l.description]];
     $('rwOut').innerHTML=`<div class="tablewrap"><table><thead><tr><th>ชุด.ระดับ</th><th>ไอคอน</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
-      state.reward.flatMap((s,i)=>s.levels.map(l=>`<tr><td>${i+1}.${l.level}</td><td>${icon(s,i,l,40)}</td>${cols.map(c=>{const v=String(c[1](s,l)); return `<td class="v" data-copy="${esc(v)}">${esc(v)}</td>`;}).join('')}</tr>`)).join('')}</tbody></table></div>`;
+      state.reward.flatMap((s,i)=>[...s.levels].reverse().map(l=>`<tr><td>${i+1}.${l.level}</td><td>${icon(s,i,l,40)}</td>${cols.map(c=>{const v=String(c[1](s,l)); return `<td class="v" data-copy="${esc(v)}">${esc(v)}</td>`;}).join('')}</tr>`)).join('')}</tbody></table></div>`;
     return;
   }
   $('rwOut').innerHTML=`<div class="grid rw-grid">${state.reward.map((s,i)=>`<div class="card"><button class="copy-card" data-copyobj="reward:${i}">คัดลอก</button><div class="body">
     <p class="title" style="padding-right:62px">ชุดที่ ${i+1}</p>
     <div style="margin:2px 0 6px"><span class="badge">${s.levelCount} ระดับ</span><span class="badge">${esc(s.theme)}</span></div>
     <p class="desc">${esc(s.description)}</p>
-    <div class="rw-levels">${s.levels.map(l=>`<div class="rw-level">${icon(s,i,l,56)}<div style="min-width:0">
+    <div class="rw-levels">${[...s.levels].reverse().map(l=>`<div class="rw-level">${icon(s,i,l,56)}<div style="min-width:0">
       <div class="rw-name v" data-copy="${esc(l.name)}">${esc(l.name)} <span class="sub">${esc(l.nameEn)}</span></div>
       <div class="rw-range v" data-copy="${esc(l.pointRange)}">${esc(l.pointRange)}</div></div></div>`).join('')}</div>
   </div></div>`).join('')}</div>`;
