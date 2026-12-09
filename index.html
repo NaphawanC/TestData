@@ -257,6 +257,7 @@ select{max-width:100%}
     <div class="toolbar">
       <div class="field">จำนวน<input type="number" id="dCount" value="6" min="1" max="200"></div>
       <div class="field">หมวด<select id="dCat"></select></div>
+      <div class="field">รูปแบบ<select id="dView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
       <div class="field">ไฟล์รูป<select id="dImgFmt"><option value="png">PNG (1200×900)</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
       <button class="btn primary" id="dGen">🎲 สุ่มใหม่</button>
       <div class="spacer"></div>
@@ -264,7 +265,7 @@ select{max-width:100%}
       <button class="btn" data-export="device" data-fmt="json">คัดลอก JSON</button>
       <button class="btn" data-export="device" data-fmt="csv">ดาวน์โหลด CSV</button>
     </div>
-    <div class="grid" id="dOut"></div>
+    <div id="dOut"></div>
   </section>
 
   <!-- ACTIVITY -->
@@ -272,13 +273,14 @@ select{max-width:100%}
     <div class="toolbar">
       <div class="field">จำนวน<input type="number" id="aCount" value="6" min="1" max="200"></div>
       <div class="field">ประเภท<select id="aCat"></select></div>
+      <div class="field">รูปแบบ<select id="aView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
       <button class="btn primary" id="aGen">🎲 สุ่มใหม่</button>
       <div class="spacer"></div>
       <button class="btn" data-zip="activity">⬇️ รูปทั้งหมด (.zip)</button>
       <button class="btn" data-export="activity" data-fmt="json">คัดลอก JSON</button>
       <button class="btn" data-export="activity" data-fmt="csv">ดาวน์โหลด CSV</button>
     </div>
-    <div class="grid" id="aOut"></div>
+    <div id="aOut"></div>
   </section>
 
   <!-- SIGNATURE -->
@@ -288,13 +290,15 @@ select{max-width:100%}
       <div class="field">รูปแบบ<select id="sStyle"><option value="any">สุ่ม</option><option value="scribble">ขีดเขียน (แบบไทย)</option><option value="name">ชื่อตัวเขียน</option><option value="initials">อักษรย่อ</option></select></div>
       <div class="field">สีหมึก<select id="sInk"><option value="any">สุ่ม</option><option value="blue">น้ำเงิน</option><option value="navy">กรมท่า</option><option value="black">ดำ</option></select></div>
       <div class="field">ชื่อ (เว้นว่าง = สุ่ม)<input type="text" id="sName" placeholder="เช่น Somchai Jaidee"></div>
+      <div class="field">รูปแบบ<select id="sView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
       <div class="field">ไฟล์รูป<select id="sFmt"><option value="png">PNG พื้นใส</option><option value="pngw">PNG พื้นขาว</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
       <button class="btn primary" id="sGen">🎲 สุ่มใหม่</button>
       <div class="spacer"></div>
       <button class="btn" data-zip="signature">⬇️ รูปทั้งหมด (.zip)</button>
       <button class="btn" data-export="signature" data-fmt="json">คัดลอก JSON</button>
+      <button class="btn" data-export="signature" data-fmt="csv">ดาวน์โหลด CSV</button>
     </div>
-    <div class="grid" id="sOut"></div>
+    <div id="sOut"></div>
     <div class="note" id="sigNote">* ลายเซ็นวาดขึ้นใหม่แบบสุ่มด้วยโค้ด ไม่ใช่ลายเซ็นของบุคคลจริง ใช้สำหรับทดสอบระบบ (เช่น ช่องอัปโหลดลายเซ็น เอกสาร PDF) เท่านั้น</div>
   </section>
 
@@ -1170,25 +1174,43 @@ function media(svg, ref){
   return `<div class="media banner${ref.startsWith('device')?' photo':''}"><img alt="" src="${svgUrl(svg)}"><button class="copy-card in-media" data-copyobj="${ref}">คัดลอก</button><button class="dl-img" data-dlimg="${ref}">⬇️ ดาวน์โหลดรูป</button></div>`;
 }
 
+// shared table view: thumbnail (click = download) + copyable cells
+function dataTable(key, rows, cols, imgOf, imgH=40){
+  return `<div class="tablewrap"><table><thead><tr><th>#</th><th>รูป</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
+    rows.map((r,i)=>`<tr><td>${i+1}</td><td><img alt="" src="${svgUrl(imgOf(r))}" style="height:${imgH}px;display:block;cursor:pointer;border:1.5px solid #000;border-radius:6px;background:#fff" title="คลิกเพื่อดาวน์โหลดรูป" data-dlimg="${key}:${i}"></td>${
+      cols.map(c=>{ const v=String(c[1](r)??''); return `<td class="v" data-copy="${esc(v)}">${esc(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const asGrid = html => `<div class="grid">${html}</div>`;
+
 function renderDevices(){
   const n = clamp($('dCount').value,1,200);
   state.device = Array.from({length:n},()=>device($('dCat').value));
   state.device.forEach(d=>d.banner=deviceImage(d));
-  $('dOut').innerHTML = state.device.map((d,i)=>`<div class="card">
+  if($('dView').value==='table'){
+    $('dOut').innerHTML = dataTable('device', state.device, [['ชื่ออุปกรณ์',d=>d.name],['ประเภท',d=>d.type],['หมวด',d=>d.category],['ยี่ห้อ/รุ่น',d=>d.brandModel],
+      ['รายละเอียด',d=>d.description],['สเปก',d=>d.specs.join(', ')],['ราคา (บาท)',d=>d.price.toLocaleString('th-TH')]], d=>d.banner, 44);
+    return;
+  }
+  $('dOut').innerHTML = asGrid(state.device.map((d,i)=>`<div class="card">
     ${media(d.banner,`device:${i}`)}
     <div class="body"><p class="title v" data-copy="${esc(d.name)}">${esc(d.name)}</p><p class="desc">${esc(d.description)}</p>
     ${kv('ยี่ห้อ/รุ่น',d.brandModel)}${kv('ราคา',d.price.toLocaleString('th-TH')+' บาท')}
-    <ul class="specs">${d.specs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>`).join('');
+    <ul class="specs">${d.specs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>`).join(''));
 }
 
 function renderActivities(){
   const n = clamp($('aCount').value,1,200);
   state.activity = Array.from({length:n},()=>activity($('aCat').value));
   state.activity.forEach(a=>a.banner=activityBanner(a));
-  $('aOut').innerHTML = state.activity.map((a,i)=>`<div class="card">
+  if($('aView').value==='table'){
+    $('aOut').innerHTML = dataTable('activity', state.activity, [['ชื่อกิจกรรม',a=>a.name],['ประเภท',a=>a.category],['รายละเอียด',a=>a.description],['สถานที่',a=>a.venue],
+      ['วิทยากร',a=>a.speaker],['สโลแกน',a=>a.slogan],['ไฮไลต์',a=>a.highlights.join(', ')],['ข้อความปุ่ม',a=>a.cta]], a=>a.banner, 44);
+    return;
+  }
+  $('aOut').innerHTML = asGrid(state.activity.map((a,i)=>`<div class="card">
     ${media(a.banner,`activity:${i}`)}
     <div class="body"><p class="title v" data-copy="${esc(a.name)}">${esc(a.name)}</p><p class="desc">${esc(a.description)}</p>
-    ${kv('สถานที่',a.venue)}${kv('วิทยากร',a.speaker)}</div></div>`).join('');
+    ${kv('สถานที่',a.venue)}${kv('วิทยากร',a.speaker)}</div></div>`).join(''));
 }
 
 function renderLorem(){
@@ -1412,11 +1434,16 @@ function signature(styleSel, inkSel, custom){
 function renderSignatures(){
   const n=clamp($('sCount').value,1,200), custom=$('sName').value.trim();
   state.signature = Array.from({length:n},()=>signature($('sStyle').value,$('sInk').value,custom));
-  $('sOut').innerHTML = state.signature.map((s,i)=>`<div class="card"><div class="sig-paper"><img alt="" src="${svgUrl(s.svg)}">
+  if($('sView').value==='table'){
+    $('sOut').innerHTML = dataTable('signature', state.signature, [['ชื่อ (TH)',s=>s.name],['Name (EN)',s=>s.nameEn],['รูปแบบ',s=>s.style],['ข้อความในลายเซ็น',s=>s.text||'-'],
+      ['สีหมึก',s=>s.ink],['รหัสสี',s=>s.inkColor]], s=>s.svg, 48);
+    return;
+  }
+  $('sOut').innerHTML = asGrid(state.signature.map((s,i)=>`<div class="card"><div class="sig-paper"><img alt="" src="${svgUrl(s.svg)}">
     <button class="copy-card in-media" data-copyobj="signature:${i}">คัดลอก</button><button class="dl-img" data-dlimg="signature:${i}">⬇️ ดาวน์โหลดรูป</button></div>
     <div class="body" style="text-align:center"><div class="sig-line">ลงชื่อ</div>
     <div class="v" data-copy="${esc(s.name)}" style="font-weight:700">( ${esc(s.name)} )</div>
-    <div style="margin-top:6px"><span class="badge">${s.style}</span><span class="badge">หมึก${s.ink}</span></div></div></div>`).join('');
+    <div style="margin-top:6px"><span class="badge">${s.style}</span><span class="badge">หมึก${s.ink}</span></div></div></div>`).join(''));
 }
 
 /* ---------- LICENSE PLATE ---------- */
@@ -1744,12 +1771,12 @@ $('bGen').onclick=renderBanks; ['bBank','bType','bHolder','bFmt','bView'].forEac
 $('bCopyNo').onclick=()=>copy(state.bank.map(a=>a.accountNo).join('\n'));
 renderBanks();
 $('cGen').onclick=renderCompanies; ['cType','cRegion','cFmt','cView','cInvalid'].forEach(id=>$(id).onchange=renderCompanies); renderCompanies();
-['dCat'].forEach(id=>$(id).onchange=renderDevices);
-['aCat'].forEach(id=>$(id).onchange=renderActivities);
+['dCat','dView'].forEach(id=>$(id).onchange=renderDevices);
+['aCat','aView'].forEach(id=>$(id).onchange=renderActivities);
 ['lLang','lUnit','lStart'].forEach(id=>$(id).onchange=renderLorem);
 $('lCount').oninput=renderLorem;
 $('lCopy').onclick=()=>copy($('lOut').textContent);
-$('sGen').onclick=renderSignatures; ['sStyle','sInk'].forEach(id=>$(id).onchange=renderSignatures); $('sName').onchange=renderSignatures;
+$('sGen').onclick=renderSignatures; ['sStyle','sInk','sView'].forEach(id=>$(id).onchange=renderSignatures); $('sName').onchange=renderSignatures;
 $('tType').innerHTML='<option value="any">สุ่มทุกประเภท</option>'+Object.entries(PLATE_TYPES).map(([k,t])=>`<option value="${k}">${t.th}</option>`).join('');
 $('tProv').innerHTML='<option value="any">สุ่มทุกจังหวัด</option>'+PROVINCES_77.map(p=>`<option>${p}</option>`).join('');
 $('tGen').onclick=renderPlates; ['tType','tProv','tView'].forEach(id=>$(id).onchange=renderPlates);
