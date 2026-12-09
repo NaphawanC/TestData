@@ -1551,19 +1551,38 @@ function padBlob(blob, target){
   if(!target || blob.size>=target) return blob;
   return new Blob([blob, ...fillerParts(target-blob.size)], {type:blob.type});
 }
+// smooth abstract artwork: gradient sky, soft glowing orbs, translucent waves (same seed = same scene across frames)
+let FRAME_SEED = Math.random();
+const newFrameSeed = () => { FRAME_SEED = Math.random(); };
 function drawFrame(ctx,w,h,t,label){
-  const hue=(t*40)%360;
+  const rnd = k => { const x=Math.sin((k+1)*12.9898 + FRAME_SEED*78.233)*43758.5453; return x-Math.floor(x); };
+  const base = rnd(0)*360 + t*12, m = Math.min(w,h);
   const g=ctx.createLinearGradient(0,0,w,h);
-  g.addColorStop(0,`hsl(${hue},70%,55%)`); g.addColorStop(1,`hsl(${(hue+80)%360},70%,40%)`);
+  g.addColorStop(0,`hsl(${base%360},75%,62%)`); g.addColorStop(.55,`hsl(${(base+45)%360},70%,52%)`); g.addColorStop(1,`hsl(${(base+95)%360},65%,38%)`);
   ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
-  // noise blocks make the image less compressible (more realistic sizes)
-  for(let i=0;i<60;i++){ ctx.fillStyle=`hsla(${R(360)},70%,60%,.25)`; ctx.fillRect(R(w),R(h),rint(4,w/8),rint(4,h/8)); }
-  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath();
-  ctx.arc(w/2+Math.cos(t*2)*w/4, h/2+Math.sin(t*2)*h/4, Math.min(w,h)/12, 0, Math.PI*2); ctx.fill();
-  const fs=Math.max(12,Math.min(w,h)/9);
-  ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.globalCompositeOperation='lighter';
+  for(let k=0;k<7;k++){                                   // soft orbs
+    const x=w*(rnd(k*3+1)+0.12*Math.sin(t*0.9+k)), y=h*(rnd(k*3+2)+0.12*Math.cos(t*0.7+k*1.7)), r=m*(0.25+rnd(k*3+3)*0.45);
+    const rg=ctx.createRadialGradient(x,y,0,x,y,r);
+    rg.addColorStop(0,`hsla(${(base+k*40)%360},90%,70%,.42)`); rg.addColorStop(1,`hsla(${(base+k*40)%360},90%,70%,0)`);
+    ctx.fillStyle=rg; ctx.fillRect(0,0,w,h);
+  }
+  ctx.globalCompositeOperation='source-over';
+  for(let k=0;k<4;k++){                                   // translucent waves
+    const amp=h*(0.05+rnd(k+40)*0.07), y0=h*(0.55+k*0.11), ph=rnd(k+50)*6.28+t*(0.6+k*0.2), fr=(1.2+rnd(k+60)*1.5)*Math.PI*2/w;
+    ctx.beginPath(); ctx.moveTo(0,h);
+    for(let x=0;x<=w;x+=Math.max(2,w/160)) ctx.lineTo(x, y0+Math.sin(x*fr+ph)*amp);
+    ctx.lineTo(w,h); ctx.closePath(); ctx.fillStyle=`rgba(255,255,255,${0.07+k*0.03})`; ctx.fill();
+  }
+  const cx=w/2+Math.cos(t*2)*w/4, cy=h/2+Math.sin(t*2)*h/4, cr=m/12;   // moving glossy ball
+  const bg=ctx.createRadialGradient(cx-cr*.35,cy-cr*.35,cr*.1,cx,cy,cr);
+  bg.addColorStop(0,'rgba(255,255,255,.98)'); bg.addColorStop(1,'rgba(255,255,255,.55)');
+  ctx.save(); ctx.shadowColor='rgba(0,0,0,.25)'; ctx.shadowBlur=cr*.6; ctx.shadowOffsetY=cr*.15;
+  ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(cx,cy,cr,0,Math.PI*2); ctx.fill(); ctx.restore();
+  const fs=Math.max(12,m/9);
+  ctx.save(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.shadowColor='rgba(0,0,0,.3)'; ctx.shadowBlur=fs*.25; ctx.shadowOffsetY=fs*.05;
   ctx.font=`700 ${fs}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(`${w} × ${h}`, w/2, h/2-fs*0.6);
-  ctx.font=`500 ${fs*0.4}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(label, w/2, h/2+fs*0.5);
+  ctx.font=`500 ${fs*0.4}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(label, w/2, h/2+fs*0.5); ctx.restore();
 }
 /* ---- GIF89a encoder: 6x7x6 colour cube palette + LZW, optional animation ---- */
 function gifLzw(px, minCode=8){
@@ -1587,8 +1606,37 @@ function gifSubBlocks(data){ // split into <=255-byte sub-blocks + terminator
   for(let i=0;i<data.length;i+=255){ const l=Math.min(255,data.length-i); out[o++]=l; out.set(data.subarray(i,i+l),o); o+=l; }
   out[o++]=0; return out.subarray(0,o);
 }
-function gifIndex(rgba){ const n=rgba.length>>2, px=new Uint8Array(n);
-  for(let i=0,j=0;i<n;i++,j+=4) px[i]=Math.round(rgba[j]*5/255)*42+Math.round(rgba[j+1]*6/255)*6+Math.round(rgba[j+2]*5/255);
+// adaptive palette (median cut on a 5-bit histogram) + 4x4 ordered dither -> smooth gradients, no hard bands
+function gifPalette(rgba){
+  const hist=new Uint32Array(32768), n=rgba.length>>2, step=Math.max(1,Math.floor(n/200000));
+  for(let i=0;i<n;i+=step){ const j=i*4; hist[((rgba[j]>>3)<<10)|((rgba[j+1]>>3)<<5)|(rgba[j+2]>>3)]++; }
+  let boxes=[[]]; for(let c=0;c<32768;c++) if(hist[c]) boxes[0].push(c);
+  const ch=(c,k)=>(c>>(10-5*k))&31;
+  while(boxes.length<256){
+    let bi=-1, best=0, bk=0;
+    boxes.forEach((b,i)=>{ if(b.length<2) return; for(let k=0;k<3;k++){ let lo=31,hi=0; for(const c of b){ const v=ch(c,k); if(v<lo)lo=v; if(v>hi)hi=v; } const s=(hi-lo)*Math.sqrt(b.length); if(s>best){best=s;bi=i;bk=k;} } });
+    if(bi<0) break;
+    const b=boxes[bi].sort((x,y)=>ch(x,bk)-ch(y,bk)); let tot=0; for(const c of b) tot+=hist[c];
+    let acc=0, cut=1; for(let i=0;i<b.length-1;i++){ acc+=hist[b[i]]; if(acc>=tot/2){ cut=i+1; break; } }
+    boxes.splice(bi,1,b.slice(0,cut),b.slice(cut));
+  }
+  const pal=new Uint8Array(768);
+  boxes.forEach((b,i)=>{ let r=0,g=0,bb=0,t=0; for(const c of b){ const h=hist[c]; r+=ch(c,0)*h; g+=ch(c,1)*h; bb+=ch(c,2)*h; t+=h; }
+    pal[i*3]=Math.round(r/t*8.226); pal[i*3+1]=Math.round(g/t*8.226); pal[i*3+2]=Math.round(bb/t*8.226); });
+  return {pal, count:boxes.length};
+}
+const BAYER4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v/16-0.5)*10);
+function gifIndex(rgba,w,{pal,count}){
+  const n=rgba.length>>2, px=new Uint8Array(n), cache=new Int16Array(32768).fill(-1);
+  for(let i=0,j=0;i<n;i++,j+=4){
+    const d=BAYER4[((Math.floor(i/w)&3)<<2)|(i%w&3)];
+    const r=Math.max(0,Math.min(255,rgba[j]+d)), g=Math.max(0,Math.min(255,rgba[j+1]+d)), b=Math.max(0,Math.min(255,rgba[j+2]+d));
+    const key=((r>>3)<<10)|((g>>3)<<5)|(b>>3); let idx=cache[key];
+    if(idx<0){ let bd=1e9; const rr=(r&~7)+4, gg=(g&~7)+4, bb=(b&~7)+4;
+      for(let p=0;p<count;p++){ const dr=pal[p*3]-rr, dg=pal[p*3+1]-gg, db=pal[p*3+2]-bb, dd=dr*dr*2+dg*dg*4+db*db*3; if(dd<bd){bd=dd;idx=p;} }
+      cache[key]=idx; }
+    px[i]=idx;
+  }
   return px; }
 // GIF comment extension of exactly `pad` bytes (valid, ignored by viewers); a few bytes may go after the trailer
 function gifPad(pad){
@@ -1604,17 +1652,18 @@ function gifPad(pad){
 }
 function makeGif(w,h,frames,target,label){
   const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d',{willReadFrequently:true});
-  const hdr=new Uint8Array(13+768); const dv=new DataView(hdr.buffer);
-  hdr.set([...'GIF89a'].map(ch=>ch.charCodeAt(0))); dv.setUint16(6,w,true); dv.setUint16(8,h,true); hdr[10]=0xF7;
-  for(let r=0;r<6;r++) for(let g=0;g<7;g++) for(let b=0;b<6;b++){ const i=13+(r*42+g*6+b)*3; hdr[i]=Math.round(r*255/5); hdr[i+1]=Math.round(g*255/6); hdr[i+2]=Math.round(b*255/5); }
+  newFrameSeed();
+  const hdr=new Uint8Array(13); const dv=new DataView(hdr.buffer);   // no global palette: each frame has its own
+  hdr.set([...'GIF89a'].map(ch=>ch.charCodeAt(0))); dv.setUint16(6,w,true); dv.setUint16(8,h,true); hdr[10]=0x70;
   const parts=[hdr];
   if(frames>1) parts.push(new Uint8Array([0x21,0xFF,0x0B,...[...'NETSCAPE2.0'].map(ch=>ch.charCodeAt(0)),0x03,0x01,0,0,0]));
   for(let f=0;f<frames;f++){
     drawFrame(ctx,w,h,frames>1? f*0.25 : R(100)/10, frames>1? `${label} · ${f+1}/${frames}` : label);
     const desc=new Uint8Array(19); const d=new DataView(desc.buffer);
     desc.set([0x21,0xF9,0x04,0x00]); d.setUint16(4,10,true); desc[6]=0; desc[7]=0;   // GCE: 0.1 s per frame
-    desc[8]=0x2C; d.setUint16(13,w,true); d.setUint16(15,h,true); desc[17]=0; desc[18]=8; // image descriptor + LZW min code size
-    parts.push(desc, gifSubBlocks(gifLzw(gifIndex(ctx.getImageData(0,0,w,h).data))));
+    desc[8]=0x2C; d.setUint16(13,w,true); d.setUint16(15,h,true); desc[17]=0x87;       // image descriptor, local colour table (256)
+    const rgba=ctx.getImageData(0,0,w,h).data, P=gifPalette(rgba);
+    parts.push(desc.subarray(0,18), P.pal, new Uint8Array([8]), gifSubBlocks(gifLzw(gifIndex(rgba,w,P))));
   }
   const size=parts.reduce((a,p)=>a+p.length,0)+1;
   const {before,after} = target>size ? gifPad(target-size) : {before:[],after:[]};
@@ -1635,7 +1684,7 @@ async function makeImage(fmt,w,h,target){
     return blob;
   }
   const c=document.createElement('canvas'); c.width=w; c.height=h;
-  drawFrame(c.getContext('2d'),w,h,R(100)/10,label);
+  newFrameSeed(); drawFrame(c.getContext('2d'),w,h,R(100)/10,label);
   const type='image/'+fmt;
   const toBlob=q=>new Promise(r=>c.toBlob(r,type,q));
   let blob=await toBlob(0.92);
@@ -1654,7 +1703,7 @@ function videoTypes(){
 function makeVideo(mime,w,h,dur,fps,target,onProg){
   return new Promise((resolve,reject)=>{
     const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d');
-    const stream=c.captureStream(fps);
+    newFrameSeed(); const stream=c.captureStream(fps);
     const opts={mimeType:mime};
     if(target) opts.videoBitsPerSecond=Math.max(100000,Math.min(50e6,Math.floor(target*8/dur*0.85)));
     let rec; try{ rec=new MediaRecorder(stream,opts); }catch(e){ return reject(e); }
