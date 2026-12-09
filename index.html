@@ -119,7 +119,7 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:#000;padd
 .rw-grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
 .rw-levels{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .rw-level{display:flex;gap:12px;align-items:center;border:2px solid #000;border-radius:12px;padding:8px 10px;background:var(--cream)}
-.rw-name{font-weight:800;font-size:15px}.rw-range{font-size:13px;font-weight:700}.rw-prize{font-size:13px;color:var(--muted)}
+.rw-name{font-weight:800;font-size:15px}.rw-range{font-size:13px;font-weight:700}
 .specs{margin:8px 0 0;padding-left:18px;font-size:14px}
 .copy-card,.dl-img{position:absolute;z-index:2;font-family:inherit;font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:2px solid #000;cursor:pointer;box-shadow:2px 2px 0 #000}
 .copy-card{right:12px;top:12px;background:#fff;color:#000}
@@ -1626,15 +1626,6 @@ const REWARD_THEMES = [
   {key:'gem', label:'อัญมณี', shape:'gem', names:['มรกต','ไพลิน','บุษราคัม','ทับทิม','เพชร'], en:['Emerald','Sapphire','Topaz','Ruby','Diamond'], colors:['#2ECC71','#2F7DF6','#F5B82E','#E8384F','#BFEFFF']},
   {key:'crown', label:'มงกุฎ', shape:'crown', names:['Rookie','Pro','Expert','Master','Grand Master'], en:['Rookie','Pro','Expert','Master','Grand Master'], colors:['#9AD0EC','#7BD389','#F5C431','#F78C40','#C75BF5']},
 ];
-const REWARD_ITEMS = [
-  ['เกียรติบัตรออนไลน์','สติกเกอร์ Safety First','เข็มกลัดที่ระลึก','คูปองเครื่องดื่ม 100 บาท'],
-  ['บัตรของขวัญ 300 บาท','เสื้อโปโลกิจกรรม','กระบอกน้ำเก็บความเย็น','ร่มพับ Safety First'],
-  ['บัตรของขวัญ 1,000 บาท','กระเป๋าเป้','หูฟังไร้สาย','ชุดอุปกรณ์ PPE พรีเมียม'],
-  ['บัตรของขวัญ 3,000 บาท','สมาร์ตวอทช์','วันลาพักผ่อนพิเศษ 1 วัน','บัตรกำนัลที่พัก 1 คืน'],
-  ['บัตรของขวัญ 5,000 บาท','โล่เกียรติยศ และเงินรางวัล 10,000 บาท','ทริปศึกษาดูงาน','แท็บเล็ต'],
-];
-const REWARD_PERKS = ['ได้รับเกียรติบัตรและประกาศชื่อในระบบ','ประกาศชื่อในจดหมายข่าวประจำเดือน','ได้รับสิทธิ์จับรางวัลพิเศษประจำไตรมาส',
-  'ได้รับเชิญร่วมงานมอบรางวัลประจำปี','ได้รับการพิจารณาเป็นบุคคลต้นแบบด้านความปลอดภัย'];
 function mixHex(hex,t){ const n=parseInt(hex.slice(1),16), c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(t>0?v+(255-v)*t:v*(1+t)));
   return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''); }
 function rewardIcon(shape,color,level){
@@ -1665,12 +1656,10 @@ function rewardSet(themeKey,nSel){
   const year=2569+rint(0,1), period=pick([`ประจำปี ${year}`,`ไตรมาส ${rint(1,4)}/${year}`,`ครึ่งปีแรก ${year}`,`ครึ่งปีหลัง ${year}`]);
   const levels=idx.map((t,i)=>{
     const min=mins[i], max=i<n-1?mins[i+1]-1:100, range=`${min}–${max} คะแนน`;
-    const reward=pick(REWARD_ITEMS[t]);
-    return {level:i+1, name:th.names[t], nameEn:th.en[t], minPoints:min, maxPoints:max, pointRange:range, reward,
-      description:`สะสมคะแนน ${range} ได้รับ${reward} และ${REWARD_PERKS[t]}`, iconColor:th.colors[t]};
+    return {level:i+1, name:th.names[t], nameEn:th.en[t], minPoints:min, maxPoints:max, pointRange:range,
+      description:`ผู้ที่มีคะแนนสะสม ${range} อยู่ใน${th.names[t].startsWith('ระดับ')?'':'ระดับ '}${th.names[t]}`, iconColor:th.colors[t]};
   });
-  const title=pick(['เกณฑ์รางวัลความปลอดภัย','เกณฑ์รางวัล Safety Reward','เกณฑ์รางวัลคนต้นแบบความปลอดภัย','เกณฑ์สะสมคะแนนความปลอดภัย','เกณฑ์รางวัล Safety Star']);
-  return {setName:`${title} ${period}`, period, theme:th.label, levelCount:n,
+  return {period, theme:th.label, levelCount:n,
     description:`แบ่งระดับรางวัล ${n} ระดับจากคะแนนเต็ม 100 คะแนน ตามคะแนนสะสมจากกิจกรรมด้านความปลอดภัย คะแนนนับรวมตลอดช่วง${period.replace(/ \d{4}$/,'')} และตัดยอดทุกสิ้นเดือน`,
     levels, styleKey:th.shape};
 }
@@ -1684,19 +1673,18 @@ function renderRewards(){
   state.reward=Array.from({length:n},()=>rewardSet($('rwTheme').value,$('rwLevels').value));
   const icon=(s,i,l,h)=>`<img alt="" src="${svgUrl(levelIcon(s,l))}" style="height:${h}px;width:${h}px;cursor:pointer;display:block" title="คลิกเพื่อดาวน์โหลดไอคอน" data-dlicon="${i}:${l.level-1}">`;
   if($('rwView').value==='table'){
-    const cols=[['ชุดเกณฑ์',(s)=>s.setName],['ระดับที่',(s,l)=>l.level],['ชื่อระดับ',(s,l)=>l.name],['ช่วงคะแนน',(s,l)=>l.pointRange],['คะแนนขั้นต่ำ',(s,l)=>l.minPoints],['ของรางวัล',(s,l)=>l.reward],['รายละเอียด',(s,l)=>l.description]];
-    $('rwOut').innerHTML=`<div class="tablewrap"><table><thead><tr><th>#</th><th>ไอคอน</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
+    const cols=[['ระดับที่',(s,l)=>l.level],['ชื่อระดับ',(s,l)=>l.name],['ช่วงคะแนน',(s,l)=>l.pointRange],['คะแนนขั้นต่ำ',(s,l)=>l.minPoints],['รายละเอียด',(s,l)=>l.description]];
+    $('rwOut').innerHTML=`<div class="tablewrap"><table><thead><tr><th>ชุด.ระดับ</th><th>ไอคอน</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
       state.reward.flatMap((s,i)=>s.levels.map(l=>`<tr><td>${i+1}.${l.level}</td><td>${icon(s,i,l,40)}</td>${cols.map(c=>{const v=String(c[1](s,l)); return `<td class="v" data-copy="${esc(v)}">${esc(v)}</td>`;}).join('')}</tr>`)).join('')}</tbody></table></div>`;
     return;
   }
   $('rwOut').innerHTML=`<div class="grid rw-grid">${state.reward.map((s,i)=>`<div class="card"><button class="copy-card" data-copyobj="reward:${i}">คัดลอก</button><div class="body">
-    <p class="title v" style="padding-right:62px" data-copy="${esc(s.setName)}">${esc(s.setName)}</p>
+    <p class="title" style="padding-right:62px">ชุดที่ ${i+1}</p>
     <div style="margin:2px 0 6px"><span class="badge">${s.levelCount} ระดับ</span><span class="badge">${esc(s.theme)}</span></div>
     <p class="desc">${esc(s.description)}</p>
     <div class="rw-levels">${s.levels.map(l=>`<div class="rw-level">${icon(s,i,l,56)}<div style="min-width:0">
       <div class="rw-name v" data-copy="${esc(l.name)}">${esc(l.name)} <span class="sub">${esc(l.nameEn)}</span></div>
-      <div class="rw-range v" data-copy="${esc(l.pointRange)}">${esc(l.pointRange)}</div>
-      <div class="rw-prize v" data-copy="${esc(l.reward)}">🎁 ${esc(l.reward)}</div></div></div>`).join('')}</div>
+      <div class="rw-range v" data-copy="${esc(l.pointRange)}">${esc(l.pointRange)}</div></div></div>`).join('')}</div>
   </div></div>`).join('')}</div>`;
 }
 document.addEventListener('click', async e=>{
@@ -1709,7 +1697,7 @@ async function zipRewardIcons(){
   files.push({name:'reward-criteria.json', blob:new Blob([JSON.stringify(state.reward.map(clean),null,2)])});
   saveBlob(await makeZip(files), `reward-level-icons-${Date.now()}.zip`);
 }
-const rewardRows=()=>state.reward.flatMap(s=>s.levels.map(l=>({setName:s.setName, period:s.period, theme:s.theme, levelCount:s.levelCount, ...l})));
+const rewardRows=()=>state.reward.flatMap(s=>s.levels.map(l=>({set:state.reward.indexOf(s)+1, period:s.period, theme:s.theme, levelCount:s.levelCount, ...l})));
 
 /* ---------- ID CARD ---------- */
 let idList=[];
