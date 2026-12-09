@@ -113,11 +113,20 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:#000;padd
 .media .cat{position:absolute;left:12px;top:12px;background:#fff;color:#000;border:2px solid #000;font-size:11px;font-weight:700;padding:1px 10px;border-radius:99px;z-index:1;text-transform:uppercase}
 .title{font-family:var(--display);font-size:19px;font-weight:800;margin:0 0 4px;line-height:1.3}
 .desc{color:var(--muted);font-size:14px;margin:0 0 8px}
+.pts-chip{position:absolute;top:12px;right:12px;background:var(--lime);border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;padding:4px 10px;font-family:var(--display);font-weight:900;font-size:22px;line-height:1;text-align:center;cursor:pointer}
+.pts-chip small{display:block;font-size:10px;font-weight:700;letter-spacing:.04em}
+#bonus .card .copy-card{top:auto;bottom:10px}
+.rw-grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.rw-levels{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.rw-level{display:flex;gap:12px;align-items:center;border:2px solid #000;border-radius:12px;padding:8px 10px;background:var(--cream)}
+.rw-name{font-weight:800;font-size:15px}.rw-range{font-size:13px;font-weight:700}.rw-prize{font-size:13px;color:var(--muted)}
 .specs{margin:8px 0 0;padding-left:18px;font-size:14px}
 .copy-card,.dl-img{position:absolute;z-index:2;font-family:inherit;font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:2px solid #000;cursor:pointer;box-shadow:2px 2px 0 #000}
 .copy-card{right:12px;top:12px;background:#fff;color:#000}
 .body .copy-card{top:14px}
 .dl-img{right:12px;bottom:12px;background:var(--lime);color:#000}
+.clip-btn{position:absolute;z-index:2;right:12px;top:12px;font-family:inherit;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;border:2px solid #000;cursor:pointer;box-shadow:2px 2px 0 #000;background:var(--pink);color:#000}
+.clip-btn:disabled{opacity:.85;cursor:progress}
 .copy-card.in-media{top:auto;right:auto;left:12px;bottom:12px}
 .copy-card:hover,.dl-img:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #000}
 .av-wrap{position:relative;flex-shrink:0}
@@ -190,6 +199,8 @@ select{max-width:100%}
       <button data-tab="activity">🎯 กิจกรรม</button>
       <button data-tab="signature">✍️ ลายเซ็น</button>
       <button data-tab="plate">🚗 ทะเบียนรถ</button>
+      <button data-tab="bonus">⭐ คะแนนพิเศษ</button>
+      <button data-tab="reward">🏆 เกณฑ์ระดับรางวัล</button>
       <button data-tab="idcard">🪪 เลขบัตรประชาชน</button>
       <button data-tab="lorem">📝 Lorem Text</button>
       <button data-tab="files">📁 ไฟล์ทดสอบ</button>
@@ -300,6 +311,40 @@ select{max-width:100%}
     </div>
     <div id="sOut"></div>
     <div class="note" id="sigNote">* ลายเซ็นวาดขึ้นใหม่แบบสุ่มด้วยโค้ด ไม่ใช่ลายเซ็นของบุคคลจริง ใช้สำหรับทดสอบระบบ (เช่น ช่องอัปโหลดลายเซ็น เอกสาร PDF) เท่านั้น</div>
+  </section>
+
+  <!-- SPECIAL POINTS -->
+  <section class="panel" id="bonus">
+    <div class="toolbar">
+      <div class="field">จำนวน<input type="number" id="bpCount" value="9" min="1" max="200"></div>
+      <div class="field">หมวด<select id="bpCat"></select></div>
+      <div class="field">รูปแบบ<select id="bpView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
+      <button class="btn primary" id="bpGen">🎲 สุ่มใหม่</button>
+      <div class="spacer"></div>
+      <button class="btn" id="bpCopy">คัดลอกชื่อคะแนน</button>
+      <button class="btn" data-export="bonus" data-fmt="json">คัดลอก JSON</button>
+      <button class="btn" data-export="bonus" data-fmt="csv">ดาวน์โหลด CSV</button>
+    </div>
+    <div id="bpOut"></div>
+    <div class="note">* ชื่อคะแนนพิเศษ คะแนน และรายละเอียด เป็นข้อมูลสมมติสำหรับทดสอบระบบสะสมคะแนน/รางวัล</div>
+  </section>
+
+  <!-- REWARD LEVEL CRITERIA -->
+  <section class="panel" id="reward">
+    <div class="toolbar">
+      <div class="field">จำนวนชุด<input type="number" id="rwCount" value="4" min="1" max="50"></div>
+      <div class="field">จำนวนระดับ<select id="rwLevels"><option value="any">สุ่ม 3–5</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="field">ธีมไอคอน<select id="rwTheme"></select></div>
+      <div class="field">รูปแบบ<select id="rwView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
+      <div class="field">ไฟล์ไอคอน<select id="rwFmt"><option value="png">PNG (512×512)</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
+      <button class="btn primary" id="rwGen">🎲 สุ่มใหม่</button>
+      <div class="spacer"></div>
+      <button class="btn" id="rwZip">⬇️ ไอคอนทั้งหมด (.zip)</button>
+      <button class="btn" data-export="reward" data-fmt="json">คัดลอก JSON</button>
+      <button class="btn" data-export="reward" data-fmt="csv">ดาวน์โหลด CSV</button>
+    </div>
+    <div id="rwOut"></div>
+    <div class="note">* คลิกที่ไอคอนเพื่อดาวน์โหลดไอคอนของระดับนั้น — CSV ออกเป็น 1 แถวต่อ 1 ระดับ</div>
   </section>
 
   <!-- LICENSE PLATE -->
@@ -1121,7 +1166,7 @@ const segmenter = (typeof Intl!=='undefined' && Intl.Segmenter) ? new Intl.Segme
 function seg(s){ return segmenter ? Array.from(segmenter.segment(s), x=>x.segment) : Array.from(s); }
 
 /* ---------- RENDER ---------- */
-const state = { person:[], company:[], bank:[], device:[], activity:[], signature:[], plate:[] };
+const state = { person:[], company:[], bank:[], device:[], activity:[], signature:[], plate:[], bonus:[], reward:[] };
 const kv = (k,v) => v ? `<div class="row"><span class="k">${k}</span><span class="v" data-copy="${esc(v)}">${esc(v)}</span></div>` : '';
 
 function renderPersons(){
@@ -1172,7 +1217,7 @@ function renderCompanies(){
 }
 
 function media(svg, ref){
-  return `<div class="media banner${ref.startsWith('device')?' photo':''}"><img alt="" src="${svgUrl(svg)}"><button class="copy-card in-media" data-copyobj="${ref}">คัดลอก</button><button class="dl-img" data-dlimg="${ref}">⬇️ ดาวน์โหลดรูป</button></div>`;
+  return `<div class="media banner${ref.startsWith('device')?' photo':''}"><img alt="" src="${svgUrl(svg)}"><button class="copy-card in-media" data-copyobj="${ref}">คัดลอก</button><button class="dl-img" data-dlimg="${ref}">⬇️ ดาวน์โหลดรูป</button>${ref.startsWith('activity')?`<button class="clip-btn" data-clip="${ref.split(':')[1]}">🎬 คลิป 5 วิ (MP4)</button>`:''}</div>`;
 }
 
 // shared table view: thumbnail (click = download) + copyable cells
@@ -1246,7 +1291,7 @@ function clean(o){ const {icon,keyword,avatar,logo,color,banner,svg,styleKey,typ
 document.addEventListener('click', e=>{
   const ex = e.target.closest('[data-export]');
   if(ex){
-    const key=ex.dataset.export, data=state[key].map(clean);
+    const key=ex.dataset.export, data=key==='reward'&&ex.dataset.fmt==='csv'?rewardRows():state[key].map(clean);
     if(ex.dataset.fmt==='json') copy(JSON.stringify(data,null,2));
     else { const blob=new Blob([toCSV(data)],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`random-${key}-${Date.now()}.csv`; a.click(); URL.revokeObjectURL(a.href); toast('ดาวน์โหลด CSV แล้ว'); }
     return;
@@ -1508,6 +1553,164 @@ function renderPlates(){
     <div class="body">${kv('ทะเบียนเต็ม',p.full)}${kv('เลขทะเบียน',p.plateNo)}${kv('จังหวัด',p.province)}${kv('ประเภทรถ',p.vehicleType)}${kv('รหัสประเภท',p.typeCode)}${kv('สีป้าย',p.plateColor)}</div></div>`).join('')}</div>`;
 }
 
+/* ---------- SPECIAL POINTS ---------- */
+const BONUS = [
+  ['ความปลอดภัย', [
+    ['รายงานเหตุการณ์เกือบเกิดอุบัติเหตุ (Near Miss)','รายงานเหตุการณ์ที่เกือบทำให้เกิดอุบัติเหตุผ่านระบบภายใน 24 ชั่วโมง พร้อมแนบภาพถ่ายหน้างาน',[10,30]],
+    ['แจ้งสภาพการณ์ไม่ปลอดภัย (Unsafe Condition)','แจ้งจุดเสี่ยงหรือสภาพแวดล้อมที่ไม่ปลอดภัย และหน่วยงานที่รับผิดชอบตรวจสอบแล้วว่าเป็นจริง',[10,25]],
+    ['แจ้งการกระทำที่ไม่ปลอดภัย (Unsafe Act)','ตักเตือนและรายงานการกระทำที่ไม่ปลอดภัยของผู้ปฏิบัติงาน พร้อมเสนอแนวทางแก้ไข',[10,25]],
+    ['ใช้สิทธิ์หยุดงาน (Stop Work Authority)','หยุดงานทันทีเมื่อพบความเสี่ยงสูง และมีการแก้ไขให้ปลอดภัยก่อนเริ่มงานต่อ',[20,50]],
+    ['หน่วยงานไม่เกิดอุบัติเหตุต่อเนื่อง','หน่วยงานไม่เกิดอุบัติเหตุถึงขั้นหยุดงาน (LTI) ต่อเนื่องครบตามระยะเวลาที่กำหนด',[50,200]],
+    ['จัดทำ JSA ก่อนเริ่มงาน','จัดทำและทบทวนการวิเคราะห์งานเพื่อความปลอดภัย (JSA) ครบถ้วนก่อนเริ่มปฏิบัติงาน',[5,20]],
+    ['สวมใส่ PPE ครบถ้วนถูกต้อง','ผ่านการสุ่มตรวจการสวมใส่อุปกรณ์ป้องกันอันตรายส่วนบุคคล (PPE) ครบถ้วนและถูกวิธี',[5,15]],
+    ['ขอใบอนุญาตทำงาน (Work Permit) ถูกต้อง','ขออนุญาตทำงานที่มีความเสี่ยงสูงผ่านระบบครบทุกขั้นตอนก่อนเริ่มงาน',[5,15]],
+  ]],
+  ['การอบรม / ความรู้', [
+    ['ผ่านหลักสูตรอบรมความปลอดภัย','เข้าอบรมหลักสูตรด้านความปลอดภัยและผ่านแบบทดสอบหลังเรียนไม่น้อยกว่าร้อยละ 80',[20,60]],
+    ['ตอบ Safety Quiz ได้คะแนนเต็ม','ตอบแบบทดสอบความรู้ด้านความปลอดภัยประจำเดือนได้คะแนนเต็ม',[5,20]],
+    ['เป็นวิทยากรภายใน','ทำหน้าที่วิทยากรถ่ายทอดความรู้ด้านความปลอดภัยให้เพื่อนร่วมงาน',[30,100]],
+    ['แบ่งปันบทเรียน (Lesson Learned)','เขียนบทความหรือสรุปบทเรียนจากเหตุการณ์จริงเผยแพร่ในคลังความรู้ขององค์กร',[15,40]],
+    ['ได้รับใบรับรองวิชาชีพด้านความปลอดภัย','สอบผ่านและได้รับใบรับรองวิชาชีพที่เกี่ยวข้อง เช่น จป.วิชาชีพ หรือหลักสูตรที่องค์กรรับรอง',[100,250]],
+  ]],
+  ['กิจกรรม', [
+    ['เข้าร่วม Safety Talk','เข้าร่วมกิจกรรม Safety Talk ก่อนเริ่มงานและลงชื่อผ่านระบบ',[2,10]],
+    ['เข้าร่วม Safety Week','เข้าร่วมกิจกรรมสัปดาห์ความปลอดภัยครบทุกฐานกิจกรรม',[20,50]],
+    ['ร่วมซ้อมแผนฉุกเฉิน','เข้าร่วมการฝึกซ้อมแผนป้องกันและระงับอัคคีภัยหรือแผนอพยพประจำปี',[10,30]],
+    ['ส่งผลงานประกวดคำขวัญความปลอดภัย','ส่งคำขวัญหรือโปสเตอร์รณรงค์ความปลอดภัยเข้าร่วมประกวด',[5,20]],
+    ['ร่วมกิจกรรม 5ส','ร่วมกิจกรรม 5ส ในพื้นที่ปฏิบัติงานและผ่านการตรวจประเมิน',[10,30]],
+    ['ร่วมเดินตรวจความปลอดภัย (Safety Walk)','ร่วมเดินตรวจพื้นที่ปฏิบัติงานกับคณะกรรมการความปลอดภัยและบันทึกผลในระบบ',[15,40]],
+  ]],
+  ['นวัตกรรม / ข้อเสนอแนะ', [
+    ['เสนอแนวทางปรับปรุง (Kaizen)','เสนอแนวทางปรับปรุงงานเพื่อลดความเสี่ยง และได้รับอนุมัติให้นำไปใช้จริง',[30,100]],
+    ['ผลงานนวัตกรรมด้านความปลอดภัย','พัฒนาอุปกรณ์หรือวิธีการทำงานใหม่ที่ช่วยลดความเสี่ยงได้อย่างเป็นรูปธรรม',[100,300]],
+    ['ตอบแบบสำรวจวัฒนธรรมความปลอดภัย','ตอบแบบสำรวจวัฒนธรรมความปลอดภัยประจำปีครบทุกข้อภายในเวลาที่กำหนด',[5,10]],
+  ]],
+  ['สุขภาพ / จิตอาสา', [
+    ['ตรวจสุขภาพประจำปี','เข้ารับการตรวจสุขภาพประจำปีตามกำหนดและบันทึกผลตรวจในระบบ',[10,20]],
+    ['กิจกรรมจิตอาสา','เข้าร่วมกิจกรรมจิตอาสาบำเพ็ญประโยชน์ที่องค์กรจัดขึ้น',[10,40]],
+    ['ชวนเพื่อนร่วมกิจกรรม','แนะนำเพื่อนร่วมงานเข้าร่วมกิจกรรมความปลอดภัยและเพื่อนเข้าร่วมจริง',[5,15]],
+    ['ผ่านเกณฑ์สุขภาพดี','ผลตรวจสุขภาพอยู่ในเกณฑ์ปกติหรือปรับปรุงดีขึ้นจากปีก่อน',[10,30]],
+  ]],
+];
+const BONUS_ALL = BONUS.flatMap(([cat,items])=>items.map(it=>[cat,...it]));
+function bonusPoints(){
+  const cat=$('bpCat').value, pool=cat==='any'?BONUS_ALL:BONUS_ALL.filter(b=>b[0]===cat);
+  const n=clamp($('bpCount').value,1,200), order=[];
+  while(order.length<n){ const s=[...pool].sort(()=>Math.random()-.5); order.push(...s); }
+  return order.slice(0,n).map(([category,name,description,[lo,hi]])=>{
+    let points=rint(lo,hi); if(hi>=20) points=Math.max(lo,Math.round(points/5)*5);
+    return {name, category, points, description};
+  });
+}
+function renderBonus(){
+  state.bonus = bonusPoints();
+  if($('bpView').value==='table'){
+    const cols=[['ชื่อคะแนนพิเศษ',b=>b.name],['หมวด',b=>b.category],['คะแนน',b=>b.points],['รายละเอียดของคะแนน',b=>b.description]];
+    $('bpOut').innerHTML=`<div class="tablewrap"><table><thead><tr><th>#</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
+      state.bonus.map((b,i)=>`<tr><td>${i+1}</td>${cols.map(c=>`<td class="v" data-copy="${esc(c[1](b))}">${esc(c[1](b))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
+  $('bpOut').innerHTML=asGrid(state.bonus.map((b,i)=>`<div class="card"><button class="copy-card" data-copyobj="bonus:${i}">คัดลอก</button><div class="body">
+    <div class="pts-chip v" data-copy="${b.points}">+${b.points}<small>คะแนน</small></div>
+    <p class="title v" style="padding-right:62px" data-copy="${esc(b.name)}">${esc(b.name)}</p>
+    <div style="margin:2px 0 8px"><span class="badge">${esc(b.category)}</span></div>
+    <p class="desc v" style="margin-bottom:30px" data-copy="${esc(b.description)}">${esc(b.description)}</p></div></div>`).join(''));
+}
+
+/* ---------- REWARD LEVEL CRITERIA ---------- */
+const REWARD_THEMES = [
+  {key:'metal', label:'เหรียญ (ทองแดง–เพชร)', shape:'medal', names:['ทองแดง','เงิน','ทอง','แพลทินัม','เพชร'], en:['Bronze','Silver','Gold','Platinum','Diamond'], colors:['#C9773B','#B8C2CC','#F5C431','#7FD6D9','#8AB4FF']},
+  {key:'safety', label:'โล่ Safety', shape:'shield', names:['Safety Starter','Safety Keeper','Safety Hero','Safety Champion','Safety Legend'], en:['Starter','Keeper','Hero','Champion','Legend'], colors:['#7BD389','#3FA7F5','#F7A531','#EF5B5B','#9B6BF5']},
+  {key:'star', label:'ดาว (1–5 ดาว)', shape:'star', names:['1 ดาว','2 ดาว','3 ดาว','4 ดาว','5 ดาว'], en:['1 Star','2 Stars','3 Stars','4 Stars','5 Stars'], colors:['#FFE08A','#FFD15C','#FFC02E','#FFA41B','#FF8A00']},
+  {key:'trophy', label:'ถ้วยรางวัล', shape:'trophy', names:['ระดับดี','ระดับดีมาก','ระดับดีเด่น','ระดับยอดเยี่ยม','ระดับดีเลิศ'], en:['Good','Very Good','Outstanding','Excellent','Exceptional'], colors:['#A7E07A','#5CC8F0','#F5C431','#FF8FB1','#B38CFF']},
+  {key:'gem', label:'อัญมณี', shape:'gem', names:['มรกต','ไพลิน','บุษราคัม','ทับทิม','เพชร'], en:['Emerald','Sapphire','Topaz','Ruby','Diamond'], colors:['#2ECC71','#2F7DF6','#F5B82E','#E8384F','#BFEFFF']},
+  {key:'crown', label:'มงกุฎ', shape:'crown', names:['Rookie','Pro','Expert','Master','Grand Master'], en:['Rookie','Pro','Expert','Master','Grand Master'], colors:['#9AD0EC','#7BD389','#F5C431','#F78C40','#C75BF5']},
+];
+const REWARD_ITEMS = [
+  ['เกียรติบัตรออนไลน์','สติกเกอร์ Safety First','เข็มกลัดที่ระลึก','คูปองเครื่องดื่ม 100 บาท'],
+  ['บัตรของขวัญ 300 บาท','เสื้อโปโลกิจกรรม','กระบอกน้ำเก็บความเย็น','ร่มพับ Safety First'],
+  ['บัตรของขวัญ 1,000 บาท','กระเป๋าเป้','หูฟังไร้สาย','ชุดอุปกรณ์ PPE พรีเมียม'],
+  ['บัตรของขวัญ 3,000 บาท','สมาร์ตวอทช์','วันลาพักผ่อนพิเศษ 1 วัน','บัตรกำนัลที่พัก 1 คืน'],
+  ['บัตรของขวัญ 5,000 บาท','โล่เกียรติยศ และเงินรางวัล 10,000 บาท','ทริปศึกษาดูงาน','แท็บเล็ต'],
+];
+const REWARD_PERKS = ['ได้รับเกียรติบัตรและประกาศชื่อในระบบ','ประกาศชื่อในจดหมายข่าวประจำเดือน','ได้รับสิทธิ์จับรางวัลพิเศษประจำไตรมาส',
+  'ได้รับเชิญร่วมงานมอบรางวัลประจำปี','ได้รับการพิจารณาเป็นบุคคลต้นแบบด้านความปลอดภัย'];
+function mixHex(hex,t){ const n=parseInt(hex.slice(1),16), c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(t>0?v+(255-v)*t:v*(1+t)));
+  return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''); }
+function rewardIcon(shape,color,level){
+  const lt=mixHex(color,.45), dk=mixHex(color,-.35), O='stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round"';
+  const grad=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${color}"/></linearGradient></defs>`;
+  const num=(x,y,s=34,fill='#1a1a1a')=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-weight="900" font-size="${s}" fill="${fill}">${level}</text>`;
+  const starPath=(cx,cy,R,r)=>Array.from({length:10},(_,i)=>{ const a=-Math.PI/2+i*Math.PI/5, d=i%2?r:R; return `${i?'L':'M'}${(cx+Math.cos(a)*d).toFixed(1)} ${(cy+Math.sin(a)*d).toFixed(1)}`; }).join('')+'Z';
+  let body='';
+  if(shape==='medal') body=`<path d="M38 8h22l14 40H52z" fill="#FF5C8A" ${O}/><path d="M82 8H60L46 48h22z" fill="#3FA7F5" ${O}/>
+    <circle cx="60" cy="76" r="36" fill="url(#g)" ${O}/><circle cx="60" cy="76" r="25" fill="none" stroke="${dk}" stroke-width="4"/>${num(60,77,32)}`;
+  else if(shape==='shield') body=`<path d="M60 8 102 22v34c0 28-18 46-42 56C36 102 18 84 18 56V22z" fill="url(#g)" ${O}/>
+    <path d="M60 22 88 31v25c0 19-12 32-28 39-16-7-28-20-28-39V31z" fill="none" stroke="${dk}" stroke-width="4"/>${num(60,60,36)}`;
+  else if(shape==='star') body=`<path d="${starPath(60,62,54,25)}" fill="url(#g)" ${O}/>${num(60,66,30)}`;
+  else if(shape==='trophy') body=`<path d="M34 22H18c0 22 10 32 22 34M86 22h16c0 22-10 32-22 34" fill="none" stroke="#1a1a1a" stroke-width="6"/>
+    <path d="M30 12h60v26c0 22-13 36-30 36S30 60 30 38z" fill="url(#g)" ${O}/><path d="M52 74h16v16H52z" fill="${dk}" ${O}/>
+    <path d="M36 90h48v18H36z" fill="#1a1a1a"/><rect x="44" y="95" width="32" height="8" rx="2" fill="${lt}"/>${num(60,40,30)}`;
+  else if(shape==='gem') body=`<path d="M30 18h60l22 28-52 64L8 46z" fill="url(#g)" ${O}/><path d="M8 46h104M30 18l14 28 16-28 16 28 14-28M44 46l16 64 16-64" fill="none" stroke="${dk}" stroke-width="3.5"/>
+    <circle cx="60" cy="76" r="15" fill="#fff" stroke="#1a1a1a" stroke-width="3.5"/>${num(60,77,20)}`;
+  else body=`<path d="M14 34l24 20 22-36 22 36 24-20-10 60H24z" fill="url(#g)" ${O}/><rect x="22" y="94" width="76" height="16" rx="3" fill="${dk}" ${O}/>
+    <circle cx="14" cy="32" r="6" fill="${lt}" ${O}/><circle cx="60" cy="16" r="6" fill="${lt}" ${O}/><circle cx="106" cy="32" r="6" fill="${lt}" ${O}/>${num(60,70,32)}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">${grad}${body}</svg>`;
+}
+function rewardSet(themeKey,nSel){
+  const th=themeKey==='any'?pick(REWARD_THEMES):REWARD_THEMES.find(t=>t.key===themeKey);
+  const n=nSel==='any'?rint(3,5):+nSel, idx=n===5?[0,1,2,3,4]:n===4?[0,1,2,4]:[0,2,4];
+  const step=pick([100,200,250,300,500,1000]), mult=[0,1,2.5,5,9], snap=step>=500?100:50;
+  const mins=[]; for(let i=0;i<n;i++){ let m=i?Math.round(step*mult[i]*(0.9+Math.random()*0.3)/snap)*snap:pick([0,0,step/2]); if(i&&m<=mins[i-1]) m=mins[i-1]+snap; mins.push(m); }
+  const year=2569+rint(0,1), period=pick([`ประจำปี ${year}`,`ไตรมาส ${rint(1,4)}/${year}`,`ครึ่งปีแรก ${year}`,`ครึ่งปีหลัง ${year}`]);
+  const levels=idx.map((t,i)=>{
+    const min=mins[i], max=i<n-1?mins[i+1]-1:null, range=max==null?`${min.toLocaleString('th-TH')} คะแนนขึ้นไป`:`${min.toLocaleString('th-TH')}–${max.toLocaleString('th-TH')} คะแนน`;
+    const reward=pick(REWARD_ITEMS[t]);
+    return {level:i+1, name:th.names[t], nameEn:th.en[t], minPoints:min, maxPoints:max, pointRange:range, reward,
+      description:`สะสมคะแนน ${range} ได้รับ${reward} และ${REWARD_PERKS[t]}`, iconColor:th.colors[t]};
+  });
+  const title=pick(['เกณฑ์รางวัลความปลอดภัย','เกณฑ์รางวัล Safety Reward','เกณฑ์รางวัลคนต้นแบบความปลอดภัย','เกณฑ์สะสมคะแนนความปลอดภัย','เกณฑ์รางวัล Safety Star']);
+  return {setName:`${title} ${period}`, period, theme:th.label, levelCount:n,
+    description:`แบ่งระดับรางวัล ${n} ระดับตามคะแนนสะสมจากกิจกรรมด้านความปลอดภัย คะแนนนับรวมตลอดช่วง${period.replace(/ \d{4}$/,'')} และตัดยอดทุกสิ้นเดือน`,
+    levels, styleKey:th.shape};
+}
+const levelIcon=(s,l)=>rewardIcon(s.styleKey,l.iconColor,l.level);
+async function rewardIconFile(si,li){
+  const s=state.reward[si], l=s.levels[li], svg=levelIcon(s,l), base=`set${pad(si+1)}_level${l.level}_${l.nameEn.replace(/\s+/g,'-')}`;
+  return $('rwFmt').value==='svg' ? {name:base+'.svg', blob:new Blob([svg],{type:'image/svg+xml'})} : {name:base+'.png', blob:await svgToPng(svg,512)};
+}
+function renderRewards(){
+  const n=clamp($('rwCount').value,1,50);
+  state.reward=Array.from({length:n},()=>rewardSet($('rwTheme').value,$('rwLevels').value));
+  const icon=(s,i,l,h)=>`<img alt="" src="${svgUrl(levelIcon(s,l))}" style="height:${h}px;width:${h}px;cursor:pointer;display:block" title="คลิกเพื่อดาวน์โหลดไอคอน" data-dlicon="${i}:${l.level-1}">`;
+  if($('rwView').value==='table'){
+    const cols=[['ชุดเกณฑ์',(s)=>s.setName],['ระดับที่',(s,l)=>l.level],['ชื่อระดับ',(s,l)=>l.name],['ช่วงคะแนน',(s,l)=>l.pointRange],['คะแนนขั้นต่ำ',(s,l)=>l.minPoints],['ของรางวัล',(s,l)=>l.reward],['รายละเอียด',(s,l)=>l.description]];
+    $('rwOut').innerHTML=`<div class="tablewrap"><table><thead><tr><th>#</th><th>ไอคอน</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
+      state.reward.flatMap((s,i)=>s.levels.map(l=>`<tr><td>${i+1}.${l.level}</td><td>${icon(s,i,l,40)}</td>${cols.map(c=>{const v=String(c[1](s,l)); return `<td class="v" data-copy="${esc(v)}">${esc(v)}</td>`;}).join('')}</tr>`)).join('')}</tbody></table></div>`;
+    return;
+  }
+  $('rwOut').innerHTML=`<div class="grid rw-grid">${state.reward.map((s,i)=>`<div class="card"><button class="copy-card" data-copyobj="reward:${i}">คัดลอก</button><div class="body">
+    <p class="title v" style="padding-right:62px" data-copy="${esc(s.setName)}">${esc(s.setName)}</p>
+    <div style="margin:2px 0 6px"><span class="badge">${s.levelCount} ระดับ</span><span class="badge">${esc(s.theme)}</span></div>
+    <p class="desc">${esc(s.description)}</p>
+    <div class="rw-levels">${s.levels.map(l=>`<div class="rw-level">${icon(s,i,l,56)}<div style="min-width:0">
+      <div class="rw-name v" data-copy="${esc(l.name)}">${esc(l.name)} <span class="sub">${esc(l.nameEn)}</span></div>
+      <div class="rw-range v" data-copy="${esc(l.pointRange)}">${esc(l.pointRange)}</div>
+      <div class="rw-prize v" data-copy="${esc(l.reward)}">🎁 ${esc(l.reward)}</div></div></div>`).join('')}</div>
+  </div></div>`).join('')}</div>`;
+}
+document.addEventListener('click', async e=>{
+  const d=e.target.closest('[data-dlicon]'); if(!d) return;
+  e.stopPropagation(); const [si,li]=d.dataset.dlicon.split(':').map(Number); const f=await rewardIconFile(si,li); saveBlob(f.blob,f.name); toast('ดาวน์โหลดไอคอนแล้ว');
+});
+async function zipRewardIcons(){
+  if(!state.reward.length) return; toast('กำลังเตรียมไฟล์ zip…');
+  const files=[]; for(let i=0;i<state.reward.length;i++) for(let j=0;j<state.reward[i].levels.length;j++) files.push(await rewardIconFile(i,j));
+  files.push({name:'reward-criteria.json', blob:new Blob([JSON.stringify(state.reward.map(clean),null,2)])});
+  saveBlob(await makeZip(files), `reward-level-icons-${Date.now()}.zip`);
+}
+const rewardRows=()=>state.reward.flatMap(s=>s.levels.map(l=>({setName:s.setName, period:s.period, theme:s.theme, levelCount:s.levelCount, ...l})));
+
 /* ---------- ID CARD ---------- */
 let idList=[];
 function renderIds(){
@@ -1700,6 +1903,36 @@ function videoTypes(){
   return [['video/mp4;codecs=avc1','mp4','MP4 (H.264)'],['video/webm;codecs=vp9','webm','WEBM (VP9)'],['video/webm;codecs=vp8','webm','WEBM (VP8)'],['video/webm','webm','WEBM'],['video/mp4','mp4','MP4']]
     .filter(t=>MediaRecorder.isTypeSupported(t[0]));
 }
+// 5-second promo clip of an activity banner: fade in, slow zoom out, light sweep (MP4 where the browser can record it)
+async function activityClip(a,onProg){
+  const vt=videoTypes(), t=vt.find(x=>x[1]==='mp4')||vt[0]; if(!t) throw new Error('เบราว์เซอร์นี้บันทึกวีดีโอไม่ได้');
+  const img=new Image(); img.src=svgUrl(a.banner); await img.decode();
+  const W=1280, H=720, dur=5, fps=30, c=document.createElement('canvas'); c.width=W; c.height=H; const ctx=c.getContext('2d');
+  const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+  const draw=s=>{
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+    const z=1.06-0.06*ease(s/4.2), w=W*z, h=H*z;
+    ctx.globalAlpha=ease(s/0.7); ctx.drawImage(img,(W-w)/2,(H-h)*0.7,w,h); ctx.globalAlpha=1;
+    if(s>1.4 && s<3.2){ const x=(s-1.4)/1.8*(W+900)-450, g=ctx.createLinearGradient(x-160,0,x+160,H*0.35);
+      g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.5,'rgba(255,255,255,.45)'); g.addColorStop(1,'rgba(255,255,255,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+    ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(0,H-6,W,6); ctx.fillStyle='#C6F432'; ctx.fillRect(0,H-6,W*Math.min(1,s/dur),6);
+  };
+  const stream=c.captureStream(fps); const rec=new MediaRecorder(stream,{mimeType:t[0],videoBitsPerSecond:5e6}); const chunks=[];
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const done=new Promise(r=>rec.onstop=r);
+  draw(0); rec.start(500); const t0=performance.now();
+  await new Promise(res=>{ const tm=setInterval(()=>{ const s=(performance.now()-t0)/1000; draw(Math.min(s,dur)); onProg(Math.min(1,s/dur)); if(s>=dur){ clearInterval(tm); res(); } },1000/fps); });
+  rec.stop(); await done; stream.getTracks().forEach(x=>x.stop());
+  return {blob:new Blob(chunks,{type:t[0].split(';')[0]}), ext:t[1]};
+}
+document.addEventListener('click', async e=>{
+  const b=e.target.closest('[data-clip]'); if(!b || b.disabled) return; e.stopPropagation();
+  const i=+b.dataset.clip, a=state.activity[i], label=b.textContent; b.disabled=true;
+  try{ const {blob,ext}=await activityClip(a,p=>b.textContent=`⏺ กำลังสร้าง ${Math.round(p*100)}%`);
+    saveBlob(blob,`activity_${pad(i+1)}_clip.${ext}`); toast(ext==='mp4'?'ดาวน์โหลดคลิป MP4 แล้ว':'เบราว์เซอร์นี้ไม่รองรับ MP4 — บันทึกเป็น WEBM แทน');
+  }catch(err){ toast('สร้างคลิปไม่สำเร็จ: '+(err.message||err)); }
+  b.disabled=false; b.textContent=label;
+});
 function makeVideo(mime,w,h,dur,fps,target,onProg){
   return new Promise((resolve,reject)=>{
     const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d');
@@ -1999,7 +2232,7 @@ renderIds();
 /* ---------- SECTION HEADINGS ---------- */
 const HEADS = {
   person:['People','สุ่ม','บุคคล'], company:['Companies','สุ่ม','บริษัท'], bank:['Bank accounts','สุ่ม','บัญชีธนาคาร'],
-  device:['Equipment','สุ่ม','อุปกรณ์'], activity:['Activities','สุ่ม','กิจกรรม'], signature:['Signatures','สุ่ม','ลายเซ็น'], plate:['License plates','สุ่ม','ทะเบียนรถ'], idcard:['Citizen ID','สุ่ม','เลขบัตร'],
+  device:['Equipment','สุ่ม','อุปกรณ์'], activity:['Activities','สุ่ม','กิจกรรม'], signature:['Signatures','สุ่ม','ลายเซ็น'], plate:['License plates','สุ่ม','ทะเบียนรถ'], bonus:['Special points','สุ่ม','คะแนนพิเศษ'], reward:['Reward levels','สุ่ม','เกณฑ์ระดับรางวัล'], idcard:['Citizen ID','สุ่ม','เลขบัตร'],
   lorem:['Placeholder text','สุ่ม','ข้อความ'], files:['Test files','สร้าง','ไฟล์ทดสอบ']
 };
 document.querySelectorAll('.panel').forEach((p,i)=>{
@@ -2041,7 +2274,12 @@ $('tType').innerHTML='<option value="any">สุ่มทุกประเภ�
 $('tProv').innerHTML='<option value="any">สุ่มทุกจังหวัด</option>'+PROVINCES_77.map(p=>`<option>${p}</option>`).join('');
 $('tGen').onclick=renderPlates; ['tType','tProv','tView'].forEach(id=>$(id).onchange=renderPlates);
 $('tCopy').onclick=()=>copy(state.plate.map(p=>p.full).join('\n'));
-renderPersons(); renderDevices(); renderActivities(); renderSignatures(); renderPlates(); renderLorem();
+$('bpCat').innerHTML='<option value="any">ทุกหมวด</option>'+BONUS.map(b=>`<option>${b[0]}</option>`).join('');
+$('bpGen').onclick=renderBonus; ['bpCat','bpView'].forEach(id=>$(id).onchange=renderBonus);
+$('bpCopy').onclick=()=>copy(state.bonus.map(b=>b.name).join('\n'));
+$('rwTheme').innerHTML='<option value="any">สุ่มธีม</option>'+REWARD_THEMES.map(t=>`<option value="${t.key}">${t.label}</option>`).join('');
+$('rwGen').onclick=renderRewards; ['rwLevels','rwTheme','rwView'].forEach(id=>$(id).onchange=renderRewards); $('rwZip').onclick=zipRewardIcons;
+renderPersons(); renderDevices(); renderActivities(); renderSignatures(); renderPlates(); renderBonus(); renderRewards(); renderLorem();
 try{ const t=localStorage.getItem('rd-tab'); if(t) document.querySelector(`#tabs button[data-tab="${t}"]`)?.click(); }catch(_){}
 </script>
 </body>
