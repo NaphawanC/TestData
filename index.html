@@ -1660,18 +1660,18 @@ function rewardIcon(shape,color,level){
 function rewardSet(themeKey,nSel){
   const th=themeKey==='any'?pick(REWARD_THEMES):REWARD_THEMES.find(t=>t.key===themeKey);
   const n=nSel==='any'?rint(3,5):+nSel, idx=n===5?[0,1,2,3,4]:n===4?[0,1,2,4]:[0,2,4];
-  const step=pick([100,200,250,300,500,1000]), mult=[0,1,2.5,5,9], snap=step>=500?100:50;
-  const mins=[]; for(let i=0;i<n;i++){ let m=i?Math.round(step*mult[i]*(0.9+Math.random()*0.3)/snap)*snap:pick([0,0,step/2]); if(i&&m<=mins[i-1]) m=mins[i-1]+snap; mins.push(m); }
+  // full score is 100: level 1 starts at 0, the top level ends at 100; cut points are multiples of 5 between 40 and 95
+  const cuts=shuffle(Array.from({length:12},(_,k)=>40+k*5)).slice(0,n-1).sort((a,b)=>a-b), mins=[0,...cuts];
   const year=2569+rint(0,1), period=pick([`ประจำปี ${year}`,`ไตรมาส ${rint(1,4)}/${year}`,`ครึ่งปีแรก ${year}`,`ครึ่งปีหลัง ${year}`]);
   const levels=idx.map((t,i)=>{
-    const min=mins[i], max=i<n-1?mins[i+1]-1:null, range=max==null?`${min.toLocaleString('th-TH')} คะแนนขึ้นไป`:`${min.toLocaleString('th-TH')}–${max.toLocaleString('th-TH')} คะแนน`;
+    const min=mins[i], max=i<n-1?mins[i+1]-1:100, range=`${min}–${max} คะแนน`;
     const reward=pick(REWARD_ITEMS[t]);
     return {level:i+1, name:th.names[t], nameEn:th.en[t], minPoints:min, maxPoints:max, pointRange:range, reward,
       description:`สะสมคะแนน ${range} ได้รับ${reward} และ${REWARD_PERKS[t]}`, iconColor:th.colors[t]};
   });
   const title=pick(['เกณฑ์รางวัลความปลอดภัย','เกณฑ์รางวัล Safety Reward','เกณฑ์รางวัลคนต้นแบบความปลอดภัย','เกณฑ์สะสมคะแนนความปลอดภัย','เกณฑ์รางวัล Safety Star']);
   return {setName:`${title} ${period}`, period, theme:th.label, levelCount:n,
-    description:`แบ่งระดับรางวัล ${n} ระดับตามคะแนนสะสมจากกิจกรรมด้านความปลอดภัย คะแนนนับรวมตลอดช่วง${period.replace(/ \d{4}$/,'')} และตัดยอดทุกสิ้นเดือน`,
+    description:`แบ่งระดับรางวัล ${n} ระดับจากคะแนนเต็ม 100 คะแนน ตามคะแนนสะสมจากกิจกรรมด้านความปลอดภัย คะแนนนับรวมตลอดช่วง${period.replace(/ \d{4}$/,'')} และตัดยอดทุกสิ้นเดือน`,
     levels, styleKey:th.shape};
 }
 const levelIcon=(s,l)=>rewardIcon(s.styleKey,l.iconColor,l.level);
