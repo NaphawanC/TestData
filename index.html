@@ -1,0 +1,1637 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สุ่มข้อมูลทดสอบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#ff87ab; --cream:#f3e6d6; --lime:#def915; --ink:#000; --note:#ecdc8f;
+  --bg:var(--cream); --card:#fff; --text:#000; --muted:#5b5249; --line:#000;
+  --primary:#000; --ok:#118a3a; --chip:#f7efe4;
+  --b:2.5px solid #000; --sh:5px 5px 0 #000; --sh-sm:3px 3px 0 #000;
+  --font:"DM Sans","IBM Plex Sans Thai",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --display:"Kanit","IBM Plex Sans Thai",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+::selection{background:var(--lime)}
+
+/* ---------- hero ---------- */
+.hero{background:var(--pink);position:relative;overflow:hidden;padding:34px 0 64px;text-align:center;border-bottom:var(--b)}
+.hero .kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:500}
+.sticker{font-family:var(--display);font-weight:900;font-size:clamp(44px,9vw,108px);line-height:1.05;margin:6px 0 10px;color:#fff;
+  -webkit-text-stroke:3px #000;paint-order:stroke fill;
+  text-shadow:2px 2px 0 #000,4px 4px 0 #000,6px 6px 0 #000,8px 8px 0 #000;transform:rotate(-2deg);display:inline-block}
+.hero p{margin:0 auto;max-width:640px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.hl{background:var(--lime);padding:0 4px}
+.note-deco{position:absolute;left:-30px;top:-20px;width:170px;height:170px;background:var(--note);transform:rotate(-12deg);box-shadow:6px 10px 18px rgba(0,0,0,.18)}
+.note-deco.r{left:auto;right:-40px;top:auto;bottom:-70px;width:150px;height:150px;background:var(--lime);transform:rotate(14deg);border-radius:50%}
+.swoosh{position:absolute;left:-5%;right:-5%;bottom:-38px;height:70px;border-radius:50%;border-top:22px solid var(--lime)}
+
+/* ---------- nav ---------- */
+.navbar{position:sticky;top:0;z-index:6;background:var(--cream);border-bottom:var(--b)}
+nav{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 14px}
+nav button{flex-shrink:0;font:inherit;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.02em;
+  background:#fff;color:#000;border:var(--b);border-radius:10px;padding:7px 14px;cursor:pointer;box-shadow:var(--sh-sm);transition:transform .08s, box-shadow .08s}
+nav button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000}
+nav button.active{background:var(--lime)}
+nav button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+
+/* ---------- section headings (injected by JS) ---------- */
+main{padding:26px 0 70px}
+.panel{display:none}.panel.active{display:block;animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sec-head{text-align:center;margin:6px 0 22px}
+.sec-head .kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.sec-head h2{font-family:var(--display);font-weight:900;font-size:clamp(30px,5vw,54px);line-height:1.15;margin:2px 0 0;text-transform:uppercase}
+.sec-head h2 .hl{padding:0 12px;border-radius:6px;display:inline-block;transform:rotate(-1deg)}
+
+/* ---------- controls ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:#fff;border:var(--b);border-radius:16px;padding:16px;margin-bottom:22px;box-shadow:var(--sh)}
+.field{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#000;text-transform:uppercase;letter-spacing:.06em}
+select,input[type=number],input[type=text]{font:inherit;font-size:14px;font-weight:500;text-transform:none;letter-spacing:0;color:#000;background:var(--chip);border:2px solid #000;border-radius:10px;padding:7px 10px;min-width:110px;outline:none}
+select:focus,input:focus{background:#fff;box-shadow:var(--sh-sm)}
+input[type=number]{width:110px}
+input[type=checkbox]{accent-color:#000;width:16px;height:16px}
+label.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:#000;padding:8px 0}
+.btn{font:inherit;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.02em;border:var(--b);background:#fff;color:#000;border-radius:10px;padding:8px 14px;cursor:pointer;box-shadow:var(--sh-sm);transition:transform .08s, box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.btn.primary{background:var(--lime);color:#000}
+.btn:disabled{opacity:.5;cursor:wait}
+.spacer{flex:1}
+
+/* ---------- cards ---------- */
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.card{background:#fff;border:var(--b);border-radius:18px;overflow:hidden;position:relative;box-shadow:var(--sh);transition:transform .12s, box-shadow .12s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #000}
+.card .body{padding:16px 18px}
+.row{display:flex;gap:8px;padding:4px 0;font-size:14px;align-items:baseline;border-bottom:1px dashed #d9cbb8}
+.row .k{color:var(--muted);min-width:96px;flex-shrink:0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.row .v{word-break:break-word;cursor:pointer}
+.v:hover{background:var(--lime);color:#000}
+.name-th{font-family:var(--display);font-size:17px;font-weight:800;line-height:1.3;word-break:break-word}
+.head>div:last-child{min-width:0;padding-right:62px}
+.name-en{color:var(--muted);margin-bottom:8px;font-weight:500;font-size:14px;word-break:break-word}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:18px;flex-shrink:0}
+.head{display:flex;gap:14px;align-items:center;margin-bottom:8px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--cream);color:#000;border:1.5px solid #000;margin:0 4px 4px 0;text-transform:uppercase;letter-spacing:.03em}
+.badge:nth-child(2){background:var(--lime)}
+.badge:nth-child(3){background:var(--pink)}
+.media{height:190px;display:grid;place-items:center;font-size:86px;position:relative;overflow:hidden;border-bottom:var(--b)}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.media.banner{height:auto;aspect-ratio:16/9;display:block;background:#dfe7f1}
+.media.banner.photo{aspect-ratio:4/3}
+.sig-paper{position:relative;aspect-ratio:600/260;border-bottom:var(--b);background:#fff linear-gradient(#e9eef5,#e9eef5) no-repeat center 80%/82% 1.5px}
+.sig-paper img{position:absolute;inset:0 0 14% 0;width:100%;height:86%;object-fit:contain}
+.sig-line{font-size:12px;color:var(--muted);margin-bottom:2px}
+.media .cat{position:absolute;left:12px;top:12px;background:#fff;color:#000;border:2px solid #000;font-size:11px;font-weight:700;padding:1px 10px;border-radius:99px;z-index:1;text-transform:uppercase}
+.title{font-family:var(--display);font-size:19px;font-weight:800;margin:0 0 4px;line-height:1.3}
+.desc{color:var(--muted);font-size:14px;margin:0 0 8px}
+.specs{margin:8px 0 0;padding-left:18px;font-size:14px}
+.copy-card,.dl-img{position:absolute;z-index:2;font-family:inherit;font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:2px solid #000;cursor:pointer;box-shadow:2px 2px 0 #000}
+.copy-card{right:12px;top:12px;background:#fff;color:#000}
+.body .copy-card{top:14px}
+.dl-img{right:12px;bottom:12px;background:var(--lime);color:#000}
+.copy-card.in-media{top:auto;right:auto;left:12px;bottom:12px}
+.copy-card:hover,.dl-img:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #000}
+.av-wrap{position:relative;flex-shrink:0}
+.av-wrap .avatar{width:72px;height:72px;overflow:hidden;position:relative;background:var(--chip);border:var(--b);box-shadow:var(--sh-sm)}
+.av-wrap .avatar svg,.av-wrap .avatar img{width:100%;height:100%;display:block}
+.av-wrap .avatar img{position:absolute;inset:0;object-fit:cover}
+.dl-av{position:absolute;right:-6px;bottom:-6px;width:28px;height:28px;border-radius:50%;border:2px solid #000;background:var(--lime);color:#000;cursor:pointer;padding:0;box-shadow:2px 2px 0 #000}
+.av-sm{width:34px;height:34px;border-radius:50%;overflow:hidden;display:block;border:2px solid #000}
+.av-sm svg{width:100%;height:100%;display:block}
+
+/* ---------- table / misc ---------- */
+.tablewrap{overflow:auto;border:var(--b);border-radius:16px;max-height:70vh;box-shadow:var(--sh);background:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{border-bottom:1.5px solid #000;padding:9px 12px;text-align:left;white-space:nowrap}
+th{background:var(--lime);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;z-index:1}
+tbody tr:nth-child(even) td{background:#fbf6ee}
+.lorem-out{background:#fff;border:var(--b);border-radius:16px;padding:22px 24px;min-height:200px;white-space:pre-wrap;font-size:16px;line-height:1.9;box-shadow:var(--sh)}
+.stat{color:#000;font-size:12px;margin:12px 2px;text-transform:uppercase;letter-spacing:.04em}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#000;color:var(--lime);font-weight:700;padding:9px 20px;border-radius:12px;border:2px solid var(--lime);font-size:14px;transition:.25s;opacity:0;z-index:10}
+.toast.show{transform:translateX(-50%) rotate(-1deg);opacity:1}
+.note{color:#000;font-size:12px;margin-top:18px;background:var(--note);border:2px solid #000;border-radius:10px;padding:10px 14px;box-shadow:var(--sh-sm)}
+.two{display:grid;gap:22px;grid-template-columns:1fr 340px}
+@media (max-width:860px){ .two{grid-template-columns:1fr} }
+.box{background:#fff;border:var(--b);border-radius:16px;padding:18px;box-shadow:var(--sh)}
+.box h3{margin:0 0 12px;font-family:var(--display);font-weight:800;font-size:20px}
+.box ul.note,.box .note{background:none;border:0;box-shadow:none;padding:0;margin-top:12px}
+.box ul.note{padding-left:18px}
+.idlist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-content:start}
+.idlist .v{font-family:ui-monospace,Consolas,monospace;font-size:16px;font-weight:700;background:#fff;padding:9px 12px;border:2px solid #000;border-radius:10px;letter-spacing:.5px;box-shadow:var(--sh-sm);cursor:pointer;text-align:center}
+.ok{color:var(--ok);font-weight:700}.bad{color:#d61f3c;font-weight:700}
+.sub{color:var(--muted);font-size:13px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{font:inherit;font-size:12px;font-weight:700;border:2px solid #000;background:#fff;color:#000;border-radius:99px;padding:3px 11px;cursor:pointer;box-shadow:2px 2px 0 #000}
+.presets button:hover{background:var(--lime)}
+.preview{background:var(--chip);border:2px solid #000;border-radius:12px;min-height:200px;display:grid;place-items:center;overflow:hidden;margin-bottom:14px}
+.preview img,.preview video{max-width:100%;max-height:420px;display:block}
+.preview pre{margin:0;padding:12px;width:100%;max-height:320px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
+.progress{height:12px;background:#fff;border:2px solid #000;border-radius:99px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;width:0;background:var(--lime);transition:width .2s}
+select{max-width:100%}
+@media (max-width:600px){ .grid{grid-template-columns:1fr} .toolbar{padding:12px} .note-deco{display:none} .card:hover{transform:none}
+  .field{flex:1 1 40%;min-width:0} .field select,.field input{width:100%;min-width:0} .btn{flex:1 1 40%} .spacer{display:none} label.chk{flex:1 1 100%} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="note-deco"></div><div class="note-deco r"></div>
+  <div class="wrap" style="position:relative">
+    <div class="kick">We generate</div>
+    <h1 class="sticker">TEST DATA</h1>
+    <p>สุ่มข้อมูลทดสอบที่ <span class="hl">เหมือนจริง</span> — คลิกที่ค่าใดก็ได้เพื่อคัดลอก</p>
+  </div>
+  <div class="swoosh"></div>
+</header>
+<div class="navbar">
+  <div class="wrap">
+    <nav id="tabs">
+      <button data-tab="person" class="active">👤 บุคคล / ที่อยู่</button>
+      <button data-tab="company">🏢 บริษัท / เลขผู้เสียภาษี</button>
+      <button data-tab="bank">🏦 บัญชีธนาคาร</button>
+      <button data-tab="device">🖥️ อุปกรณ์</button>
+      <button data-tab="activity">🎯 กิจกรรม</button>
+      <button data-tab="signature">✍️ ลายเซ็น</button>
+      <button data-tab="idcard">🪪 เลขบัตรประชาชน</button>
+      <button data-tab="lorem">📝 Lorem Text</button>
+      <button data-tab="files">📁 ไฟล์ทดสอบ</button>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- PERSON -->
+  <section class="panel active" id="person">
+    <div class="toolbar">
+      <div class="field">จำนวน<input type="number" id="pCount" value="6" min="1" max="500"></div>
+      <div class="field">เพศ<select id="pGender"><option value="any">สุ่ม</option><option value="m">ชาย</option><option value="f">หญิง</option></select></div>
+      <div class="field">พื้นที่<select id="pRegion"><option value="any">ทั้งประเทศ</option><option value="bkk">กรุงเทพฯ (เขต/แขวง)</option><option value="prov">ต่างจังหวัด (อำเภอ/ตำบล)</option></select></div>
+      <div class="field">รูปแบบ<select id="pView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
+      <button class="btn primary" id="pGen">🎲 สุ่มใหม่</button>
+      <div class="spacer"></div>
+      <button class="btn" data-zip="person">⬇️ รูปโปรไฟล์ทั้งหมด (.zip)</button>
+      <button class="btn" data-export="person" data-fmt="json">คัดลอก JSON</button>
+      <button class="btn" data-export="person" data-fmt="csv">ดาวน์โหลด CSV</button>
+    </div>
+    <div id="pOut"></div>
+    <div class="note">* ที่อยู่ใช้ชื่อจังหวัด/อำเภอ/ตำบล/เขต/แขวง และรหัสไปรษณีย์จริง (ชุดข้อมูลบางส่วน) ส่วนบ้านเลขที่ เลขบัตรประชาชน (checksum ถูกต้อง) เบอร์โทร และอีเมล เป็นข้อมูลสมมติสำหรับทดสอบระบบเท่านั้น</div>
+  </section>
+
+  <!-- COMPANY -->
+  <section class="panel" id="company">
+    <div class="toolbar">
+      <div class="field">จำนวน<input type="number" id="cCount" value="6" min="1" max="500"></div>
+      <div class="field">ประเภทนิติบุคคล<select id="cType"><option value="any">สุ่ม</option><option value="co">บริษัทจำกัด</option><option value="pcl">บริษัทมหาชนจำกัด</option><option value="lp">ห้างหุ้นส่วนจำกัด</option></select></div>
+      <div class="field">ที่ตั้ง<select id="cRegion"><option value="any">ทั้งประเทศ</option><option value="bkk">กรุงเทพฯ</option><option value="prov">ต่างจังหวัด</option></select></div>
+      <div class="field">รูปแบบเลขภาษี<select id="cFmt"><option value="dash">0-1055-xxxxx-xx-x</option><option value="plain">0105xxxxxxxxx</option></select></div>
+      <div class="field">รูปแบบ<select id="cView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
+      <label class="chk"><input type="checkbox" id="cInvalid"> เลขภาษี <b>ผิด</b> checksum</label>
+      <button class="btn primary" id="cGen">🎲 สุ่มใหม่</button>
+      <div class="spacer"></div>
+      <button class="btn" data-zip="company">⬇️ โลโก้ทั้งหมด (.zip)</button>
+      <button class="btn" data-export="company" data-fmt="json">คัดลอก JSON</button>
+      <button class="btn" data-export="company" data-fmt="csv">ดาวน์โหลด CSV</button>
+    </div>
+    <div id="cOut"></div>
+    <div class="note">* เลขประจำตัวผู้เสียภาษีนิติบุคคล 13 หลักสร้างตามโครงสร้างจริง: 0 + รหัสจังหวัดที่จดทะเบียน (2 หลัก) + ประเภท (3 = หจก., 5 = บริษัทจำกัด, 7 = บริษัทมหาชน) + ปี พ.ศ. ที่จดทะเบียน (3 หลักท้าย) + ลำดับ (5 หลัก) + หลักตรวจสอบ (ใช้สูตรเดียวกับเลขบัตรประชาชน) — ชื่อบริษัทและเลขทั้งหมดเป็นข้อมูลสมมติ ตรวจสอบเลขได้ที่แท็บ "เลขบัตรประชาชน"</div>
+  </section>
+
+  <!-- BANK -->
+  <section class="panel" id="bank">
+    <div class="toolbar">
+      <div class="field">จำนวน<input type="number" id="bCount" value="6" min="1" max="1000"></div>
+      <div class="field">ธนาคาร<select id="bBank"></select></div>
+      <div class="field">ประเภทบัญชี<select id="bType"><option value="any">สุ่ม</option><option>ออมทรัพย์</option><option>กระแสรายวัน</option><option>ฝากประจำ</option></select></div>
+      <div class="field">เจ้าของบัญชี<select id="bHolder"><option value="any">สุ่ม</option><option value="person">บุคคล</option><option value="company">นิติบุคคล</option></select></div>
+      <div class="field">รูปแบบเลข<select id="bFmt"><option value="dash">มีขีด (xxx-x-xxxxx-x)</option><option value="plain">ตัวเลขล้วน</option></select></div>
+      <div class="field">รูปแบบ<select id="bView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
+      <button class="btn primary" id="bGen">🎲 สุ่มใหม่</button>
+      <div class="spacer"></div>
+      <button class="btn" id="bCopyNo">คัดลอกเลขบัญชีทั้งหมด</button>
+      <button class="btn" data-export="bank" data-fmt="json">คัดลอก JSON</button>
+      <button class="btn" data-export="bank" data-fmt="csv">ดาวน์โหลด CSV</button>
+    </div>
+    <div id="bOut"></div>
+    <div class="note">* ชื่อธนาคาร รหัสธนาคาร (Bank Code) และ SWIFT Code เป็นข้อมูลจริง ส่วนเลขบัญชี ชื่อสาขา เจ้าของบัญชี และยอดเงิน เป็นข้อมูลสุ่มสำหรับทดสอบระบบเท่านั้น (จำนวนหลักตรงตามรูปแบบของแต่ละธนาคาร แต่ไม่ได้คำนวณหลักตรวจสอบของธนาคาร) — ห้ามนำไปใช้โอนเงินจริง</div>
+  </section>
+
+  <!-- DEVICE -->
+  <section class="panel" id="device">
+    <div class="toolbar">
+      <div class="field">จำนวน<input type="number" id="dCount" value="6" min="1" max="200"></div>
+      <div class="field">หมวด<select id="dCat"></select></div>
+      <div class="field">ไฟล์รูป<select id="dImgFmt"><option value="png">PNG (1200×900)</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
+      <button class="btn primary" id="dGen">🎲 สุ่มใหม่</button>
+      <div class="spacer"></div>
+      <button class="btn" data-zip="device">⬇️ รูปทั้งหมด (.zip)</button>
+      <button class="btn" data-export="device" data-fmt="json">คัดลอก JSON</button>
+      <button class="btn" data-export="device" data-fmt="csv">ดาวน์โหลด CSV</button>
+    </div>
+    <div class="grid" id="dOut"></div>
+  </section>
+
+  <!-- ACTIVITY -->
+  <section class="panel" id="activity">
+    <div class="toolbar">
+      <div class="field">จำนวน<input type="number" id="aCount" value="6" min="1" max="200"></div>
+      <div class="field">ประเภท<select id="aCat"></select></div>
+      <button class="btn primary" id="aGen">🎲 สุ่มใหม่</button>
+      <div class="spacer"></div>
+      <button class="btn" data-zip="activity">⬇️ รูปทั้งหมด (.zip)</button>
+      <button class="btn" data-export="activity" data-fmt="json">คัดลอก JSON</button>
+      <button class="btn" data-export="activity" data-fmt="csv">ดาวน์โหลด CSV</button>
+    </div>
+    <div class="grid" id="aOut"></div>
+  </section>
+
+  <!-- SIGNATURE -->
+  <section class="panel" id="signature">
+    <div class="toolbar">
+      <div class="field">จำนวน<input type="number" id="sCount" value="6" min="1" max="200"></div>
+      <div class="field">รูปแบบ<select id="sStyle"><option value="any">สุ่ม</option><option value="scribble">ขีดเขียน (แบบไทย)</option><option value="name">ชื่อตัวเขียน</option><option value="initials">อักษรย่อ</option></select></div>
+      <div class="field">สีหมึก<select id="sInk"><option value="any">สุ่ม</option><option value="blue">น้ำเงิน</option><option value="navy">กรมท่า</option><option value="black">ดำ</option></select></div>
+      <div class="field">ชื่อ (เว้นว่าง = สุ่ม)<input type="text" id="sName" placeholder="เช่น Somchai Jaidee"></div>
+      <div class="field">ไฟล์รูป<select id="sFmt"><option value="png">PNG พื้นใส</option><option value="pngw">PNG พื้นขาว</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
+      <button class="btn primary" id="sGen">🎲 สุ่มใหม่</button>
+      <div class="spacer"></div>
+      <button class="btn" data-zip="signature">⬇️ รูปทั้งหมด (.zip)</button>
+      <button class="btn" data-export="signature" data-fmt="json">คัดลอก JSON</button>
+    </div>
+    <div class="grid" id="sOut"></div>
+    <div class="note">* ลายเซ็นวาดขึ้นใหม่แบบสุ่มด้วยโค้ด ไม่ใช่ลายเซ็นของบุคคลจริง ใช้สำหรับทดสอบระบบ (เช่น ช่องอัปโหลดลายเซ็น เอกสาร PDF) เท่านั้น</div>
+  </section>
+
+  <!-- LOREM -->
+  <section class="panel" id="lorem">
+    <div class="toolbar">
+      <div class="field">ภาษา<select id="lLang"><option value="th">ไทย</option><option value="en">English</option></select></div>
+      <div class="field">หน่วย<select id="lUnit">
+        <option value="sentence">ประโยค</option>
+        <option value="paragraph">ย่อหน้า</option>
+        <option value="word">คำ</option>
+        <option value="char">ตัวอักษร</option>
+      </select></div>
+      <div class="field">จำนวน<input type="number" id="lCount" value="5" min="1" max="100000"></div>
+      <label class="chk"><input type="checkbox" id="lStart" checked> <span id="lStartLbl">ขึ้นต้นด้วย "Lorem ipsum"</span></label>
+      <button class="btn primary" id="lGen">🎲 สุ่มใหม่</button>
+      <div class="spacer"></div>
+      <button class="btn" id="lCopy">คัดลอกข้อความ</button>
+    </div>
+    <div class="lorem-out" id="lOut"></div>
+    <div class="stat" id="lStat"></div>
+  </section>
+
+  <!-- ID CARD -->
+  <section class="panel" id="idcard">
+    <div class="toolbar">
+      <div class="field">จำนวน<input type="number" id="iCount" value="20" min="1" max="10000"></div>
+      <div class="field">รูปแบบ<select id="iFmt"><option value="dash">1-2345-67890-12-3</option><option value="plain">1234567890123</option><option value="space">1 2345 67890 12 3</option></select></div>
+      <div class="field">หลักแรก (ประเภทบุคคล)<select id="iFirst">
+        <option value="any">สุ่ม 1–8</option>
+        <option value="1">1 — คนไทยแจ้งเกิดในกำหนด</option>
+        <option value="2">2 — คนไทยแจ้งเกิดเกินกำหนด</option>
+        <option value="3">3 — คนไทย/ต่างด้าว (ทะเบียนบ้านเดิม)</option>
+        <option value="4">4 — ย้ายเข้าทะเบียนบ้าน (ไม่มีเลข)</option>
+        <option value="5">5 — เพิ่มชื่อตกสำรวจ</option>
+        <option value="6">6 — ผู้เข้าเมืองโดยไม่ชอบ/ชั่วคราว</option>
+        <option value="7">7 — บุตรของบุคคลประเภท 6</option>
+        <option value="8">8 — ต่างด้าวได้สัญชาติไทย</option>
+      </select></div>
+      <label class="chk"><input type="checkbox" id="iInvalid"> สุ่มเลขที่ <b>ผิด</b> checksum (ทดสอบ Negative)</label>
+      <button class="btn primary" id="iGen">🎲 สุ่มใหม่</button>
+      <div class="spacer"></div>
+      <button class="btn" id="iCopy">คัดลอกทั้งหมด</button>
+      <button class="btn" id="iDl">ดาวน์โหลด .txt</button>
+    </div>
+    <div class="two">
+      <div class="idlist" id="iOut"></div>
+      <div class="box">
+        <h3>ตรวจสอบเลขบัตรประชาชน</h3>
+        <input type="text" id="iCheck" placeholder="กรอกเลข 13 หลัก" style="width:100%" maxlength="20">
+        <div id="iResult" style="margin-top:10px;min-height:48px"></div>
+        <div class="note">วิธีคำนวณหลักที่ 13: นำหลักที่ 1–12 คูณด้วย 13, 12, …, 2 แล้วรวมกัน จากนั้น (11 − ผลรวม mod 11) mod 10</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEST FILES -->
+  <section class="panel" id="files">
+    <div class="toolbar">
+      <div class="field">ประเภท<select id="fKind"><option value="image">🖼️ รูปภาพ</option><option value="video">🎬 วีดีโอ</option><option value="file">📄 ไฟล์</option></select></div>
+      <div class="field" data-for="image">นามสกุล<select id="fImgFmt"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WEBP</option><option value="svg">SVG</option></select></div>
+      <div class="field" data-for="video">นามสกุล<select id="fVidFmt"></select></div>
+      <div class="field" data-for="file">นามสกุล<select id="fFileFmt"><option value="pdf">PDF</option><option value="txt">TXT</option><option value="csv">CSV</option><option value="json">JSON</option><option value="wav">WAV (เสียง)</option><option value="bin">BIN (ข้อมูลสุ่ม)</option></select></div>
+      <div class="field" data-for="image video">กว้าง (px)<input type="number" id="fW" value="1280" min="16" max="8192"></div>
+      <div class="field" data-for="image video">สูง (px)<input type="number" id="fH" value="720" min="16" max="8192"></div>
+      <div class="field" data-for="video">ความยาว (วินาที)<input type="number" id="fDur" value="5" min="1" max="600"></div>
+      <div class="field" data-for="video">FPS<select id="fFps"><option>15</option><option selected>30</option><option>60</option></select></div>
+      <div class="field">ขนาดไฟล์<input type="number" id="fSize" value="" min="0" max="107374182400" step="any" placeholder="อัตโนมัติ"></div>
+      <div class="field">หน่วย<select id="fUnit"><option>B</option><option selected>KB</option><option>MB</option><option>GB</option></select></div>
+      <div class="field">ชื่อไฟล์<input type="text" id="fName" value="test-file"></div>
+      <button class="btn primary" id="fGen">⚙️ สร้างไฟล์</button>
+    </div>
+    <div class="toolbar" data-for="image video" style="padding:10px 14px">
+      <span style="font-size:13px;color:var(--muted)">ขนาดภาพสำเร็จรูป:</span>
+      <div class="presets" id="fPresets"></div>
+    </div>
+    <div class="two">
+      <div class="box">
+        <div class="preview" id="fPreview"><span style="color:var(--muted)">กด “สร้างไฟล์” เพื่อดูตัวอย่าง</span></div>
+        <div class="progress" id="fProg" style="display:none"><div></div></div>
+        <div id="fInfo"></div>
+      </div>
+      <div class="box">
+        <h3>หมายเหตุ</h3>
+        <ul class="note" style="padding-left:18px;margin:0;font-size:13px;line-height:1.8">
+          <li>ระบุ <b>ขนาดไฟล์</b> เพื่อให้ได้ขนาดตรงตามจำนวนไบต์ (ใช้ทดสอบ limit การอัปโหลด) — เว้นว่างเพื่อให้ได้ขนาดตามจริง</li>
+          <li>รูป JPG/WEBP จะลดคุณภาพลงเองหากใหญ่เกินขนาดที่ต้องการ; ถ้ายังเล็กกว่า ระบบเติมข้อมูลท้ายไฟล์ (เปิดดูได้ปกติ)</li>
+          <li>วีดีโอบันทึกตามเวลาจริง (5 วินาทีใช้เวลา ~5 วินาที) และปรับ bitrate ให้ใกล้ขนาดที่ต้องการ แล้วเติมท้ายไฟล์ให้ตรง</li>
+          <li>PDF / TXT / CSV / JSON / WAV ยังเป็นไฟล์ที่ถูกต้องตามรูปแบบแม้เติมขนาด</li>
+          <li>สร้างได้สูงสุด <b>100 GB</b> — สร้างเสร็จทันทีโดยไม่กินแรม แต่ตอนดาวน์โหลดต้องมีพื้นที่ดิสก์ว่างพอ (WAV ได้สูงสุด 4 GB ตามมาตรฐานไฟล์)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const R = n => Math.floor(Math.random()*n);
+const pick = a => a[R(a.length)];
+const rint = (a,b) => a + R(b-a+1);
+const pad = (n,l=2) => String(n).padStart(l,'0');
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]} return a; };
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1400); }
+async function copy(text){ try{ await navigator.clipboard.writeText(text); }catch(e){ const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } toast('คัดลอกแล้ว'); }
+const TH_MONTH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const thDate = d => `${d.getDate()} ${TH_MONTH[d.getMonth()]} ${d.getFullYear()+543}`;
+const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const COLORS = ['#5b3fd1','#0e7c86','#c2410c','#be185d','#15803d','#1d4ed8','#a16207','#7c3aed','#0369a1','#b91c1c'];
+const GRADS = [['#667eea','#764ba2'],['#43cea2','#185a9d'],['#f7971e','#ffd200'],['#ff6a88','#ff99ac'],['#00c6ff','#0072ff'],['#a8e063','#56ab2f'],['#f953c6','#b91d73'],['#5f2c82','#49a09d'],['#ee9ca7','#ffdde1'],['#4568dc','#b06ab3']];
+
+/* ---------- NAME DATA (Thai + romanization) ---------- */
+const FIRST_M = [['สมชาย','Somchai'],['สมศักดิ์','Somsak'],['ประเสริฐ','Prasert'],['วิชัย','Wichai'],['สุรชัย','Surachai'],['ธนากร','Thanakorn'],['ณัฐพล','Natthaphon'],['กิตติพงษ์','Kittipong'],['อนุชา','Anucha'],['พงศกร','Phongsakorn'],['ชัยวัฒน์','Chaiwat'],['ธีรวัฒน์','Theerawat'],['วรวุฒิ','Worawut'],['ศุภชัย','Supachai'],['ภานุวัฒน์','Phanuwat'],['ปิยะพงษ์','Piyapong'],['อภิสิทธิ์','Aphisit'],['จิรายุ','Jirayu'],['ณัฐวุฒิ','Nattawut'],['ธนวัฒน์','Thanawat'],['เอกชัย','Ekkachai'],['วีรยุทธ','Weerayut'],['สุทธิพงษ์','Sutthipong'],['ปกรณ์','Pakorn'],['ชยพล','Chayaphon'],['กฤษดา','Kritsada'],['ภูมิพัฒน์','Phumiphat'],['ศักดิ์ชัย','Sakchai'],['ทวีศักดิ์','Thaweesak'],['พีรพัฒน์','Peeraphat']];
+const FIRST_F = [['สมหญิง','Somying'],['สุดารัตน์','Sudarat'],['วนิดา','Wanida'],['กาญจนา','Kanchana'],['ปิยะนุช','Piyanuch'],['ณัฐธิดา','Natthida'],['พิมพ์ชนก','Pimchanok'],['ศิริพร','Siriporn'],['อรอุมา','Onuma'],['จิราพร','Jiraporn'],['สุภาวดี','Supawadee'],['รัตนา','Rattana'],['ปวีณา','Paweena'],['ชนิดา','Chanida'],['กมลชนก','Kamonchanok'],['ธิดารัตน์','Thidarat'],['นภัสสร','Napatsorn'],['วรรณภา','Wannapa'],['อัญชลี','Anchalee'],['เบญจวรรณ','Benjawan'],['มณีรัตน์','Maneerat'],['พรทิพย์','Porntip'],['ณิชา','Nicha'],['ศศิธร','Sasithorn'],['ปณิตา','Panita'],['ลลิตา','Lalita'],['กัญญารัตน์','Kanyarat'],['สิริกร','Sirikorn'],['ธนพร','Thanaporn'],['อารีรัตน์','Areerat']];
+const LAST = [['ใจดี','Jaidee'],['ศรีสุข','Srisuk'],['วงศ์สวัสดิ์','Wongsawat'],['สุขสวัสดิ์','Suksawat'],['รักไทย','Rakthai'],['ทองดี','Thongdee'],['แก้วมณี','Kaewmanee'],['บุญมา','Boonma'],['ศรีสมบูรณ์','Srisomboon'],['พรหมมา','Phromma'],['จันทร์เพ็ญ','Chanphen'],['สายสุวรรณ','Saisuwan'],['มั่นคง','Mankong'],['เจริญสุข','Charoensuk'],['ประเสริฐศรี','Prasertsri'],['วัฒนกุล','Wattanakul'],['ชัยมงคล','Chaimongkol'],['สุวรรณรัตน์','Suwannarat'],['ทรัพย์มาก','Sapmak'],['แสงทอง','Saengthong'],['นาคสวัสดิ์','Naksawat'],['ธนสาร','Thanasan'],['อินทรประเสริฐ','Intraprasert'],['ศรีวงศ์','Sriwong'],['พึ่งบุญ','Phuengboon'],['เพชรรัตน์','Phetcharat'],['บุญเรือง','Boonruang'],['กิจเจริญ','Kitcharoen'],['รุ่งเรือง','Rungruang'],['ปัญญาดี','Panyadee'],['สมบัติทอง','Sombatthong'],['หอมจันทร์','Homchan'],['คงเจริญ','Khongcharoen'],['ศักดิ์ศรี','Saksri'],['ยิ้มแย้ม','Yimyaem']];
+const NICK = [['บอล','Ball'],['ต้น','Ton'],['เอ','A'],['บี','Bee'],['แบงค์','Bank'],['ฟ้า','Fah'],['มายด์','Mind'],['เจ','Jay'],['นุ่น','Noon'],['แนน','Nan'],['ปุ๊ก','Puk'],['โอ๊ต','Oat'],['เบียร์','Beer'],['ฝน','Fon'],['พลอย','Ploy'],['กอล์ฟ','Golf'],['ปาล์ม','Palm'],['มิ้นท์','Mint'],['เต้','Tae'],['ออม','Aom']];
+const EMAIL_DOMAINS = ['gmail.com','hotmail.com','outlook.com','yahoo.com','icloud.com','example.co.th','mail.test'];
+const MOBILE_PREFIX = ['061','062','063','064','065','080','081','082','083','084','085','086','087','088','089','090','091','092','093','094','095','096','097','098','099'];
+
+/* ---------- ADDRESS DATA (real names + postcodes, partial set) ---------- */
+// Bangkok: [เขต, [แขวง...], zip]
+const BKK = [
+ ['พระนคร',['พระบรมมหาราชวัง','วังบูรพาภิรมย์','ชนะสงคราม','บวรนิเวศ','ตลาดยอด','สำราญราษฎร์'],'10200'],
+ ['ปทุมวัน',['ลุมพินี','ปทุมวัน','รองเมือง','วังใหม่'],'10330'],
+ ['บางรัก',['สีลม','สุริยวงศ์','มหาพฤฒาราม','บางรัก','สี่พระยา'],'10500'],
+ ['จตุจักร',['ลาดยาว','เสนานิคม','จันทรเกษม','จอมพล','จตุจักร'],'10900'],
+ ['ห้วยขวาง',['ห้วยขวาง','บางกะปิ','สามเสนนอก'],'10310'],
+ ['วัฒนา',['คลองเตยเหนือ','คลองตันเหนือ','พระโขนงเหนือ'],'10110'],
+ ['คลองเตย',['คลองเตย','คลองตัน','พระโขนง'],'10110'],
+ ['บางกะปิ',['คลองจั่น','หัวหมาก'],'10240'],
+ ['ลาดพร้าว',['ลาดพร้าว','จรเข้บัว'],'10230'],
+ ['บางเขน',['อนุสาวรีย์','ท่าแร้ง'],'10220'],
+ ['ดอนเมือง',['สีกัน','ดอนเมือง','สนามบิน'],'10210'],
+ ['หลักสี่',['ทุ่งสองห้อง','ตลาดบางเขน'],'10210'],
+ ['สาทร',['ทุ่งวัดดอน','ยานนาวา','ทุ่งมหาเมฆ'],'10120'],
+ ['บางนา',['บางนาเหนือ','บางนาใต้'],'10260'],
+ ['พญาไท',['สามเสนใน','พญาไท'],'10400'],
+ ['ราชเทวี',['ทุ่งพญาไท','ถนนพญาไท','ถนนเพชรบุรี','มักกะสัน'],'10400'],
+ ['ดินแดง',['ดินแดง','รัชดาภิเษก'],'10400'],
+ ['บางซื่อ',['บางซื่อ','วงศ์สว่าง'],'10800'],
+ ['ประเวศ',['ประเวศ','หนองบอน','ดอกไม้'],'10250'],
+ ['สวนหลวง',['สวนหลวง','อ่อนนุช','พัฒนาการ'],'10250'],
+ ['บางแค',['บางแค','บางแคเหนือ','บางไผ่','หลักสอง'],'10160'],
+ ['ธนบุรี',['วัดกัลยาณ์','หิรัญรูจี','บางยี่เรือ','บุคคโล','ตลาดพลู','ดาวคะนอง','สำเหร่'],'10600'],
+ ['มีนบุรี',['มีนบุรี','แสนแสบ'],'10510'],
+];
+const BKK_ROADS = ['สุขุมวิท','พหลโยธิน','รัชดาภิเษก','ลาดพร้าว','พระราม 4','พระราม 9','วิภาวดีรังสิต','เพชรบุรีตัดใหม่','สีลม','สาทรใต้','รามคำแหง','งามวงศ์วาน','บางนา-ตราด','จรัญสนิทวงศ์','พัฒนาการ','ศรีนครินทร์','ราชพฤกษ์','แจ้งวัฒนะ'];
+// Provinces: { จังหวัด: [[อำเภอ, [[ตำบล, zip], ...]], ...] }
+const PROV = {
+ 'นนทบุรี':[['เมืองนนทบุรี',[['สวนใหญ่','11000'],['ตลาดขวัญ','11000'],['บางเขน','11000'],['บางกระสอ','11000'],['ท่าทราย','11000']]],
+           ['ปากเกร็ด',[['ปากเกร็ด','11120'],['บางตลาด','11120'],['บ้านใหม่','11120'],['คลองเกลือ','11120']]],
+           ['บางบัวทอง',[['โสนลอย','11110'],['บางบัวทอง','11110'],['พิมลราช','11110']]]],
+ 'ปทุมธานี':[['เมืองปทุมธานี',[['บางปรอก','12000'],['บ้านใหม่','12000'],['บางพูด','12000']]],
+            ['ธัญบุรี',[['ประชาธิปัตย์','12130'],['รังสิต','12110'],['ลำผักกูด','12110']]],
+            ['คลองหลวง',[['คลองหนึ่ง','12120'],['คลองสอง','12120']]]],
+ 'สมุทรปราการ':[['เมืองสมุทรปราการ',[['ปากน้ำ','10270'],['บางเมือง','10270'],['เทพารักษ์','10270']]],
+               ['บางพลี',[['บางพลีใหญ่','10540'],['บางแก้ว','10540'],['ราชาเทวะ','10540']]]],
+ 'ชลบุรี':[['เมืองชลบุรี',[['บางปลาสร้อย','20000'],['มะขามหย่ง','20000'],['บ้านสวน','20000'],['เสม็ด','20000']]],
+          ['ศรีราชา',[['ศรีราชา','20110'],['สุรศักดิ์','20110']]],
+          ['บางละมุง',[['นาเกลือ','20150'],['หนองปรือ','20150'],['บางละมุง','20150']]]],
+ 'ระยอง':[['เมืองระยอง',[['ท่าประดู่','21000'],['เชิงเนิน','21000'],['เนินพระ','21000'],['มาบตาพุด','21150']]]],
+ 'พระนครศรีอยุธยา':[['พระนครศรีอยุธยา',[['ประตูชัย','13000'],['หอรัตนไชย','13000'],['ท่าวาสุกรี','13000']]]],
+ 'นครปฐม':[['เมืองนครปฐม',[['พระปฐมเจดีย์','73000'],['บ่อพลับ','73000'],['สนามจันทร์','73000']]]],
+ 'ประจวบคีรีขันธ์':[['หัวหิน',[['หัวหิน','77110'],['หนองแก','77110'],['หินเหล็กไฟ','77110']]]],
+ 'เชียงใหม่':[['เมืองเชียงใหม่',[['ศรีภูมิ','50200'],['พระสิงห์','50200'],['สุเทพ','50200'],['หายยา','50100'],['ช้างคลาน','50100'],['วัดเกต','50000'],['ช้างม่อย','50300']]],
+             ['สันทราย',[['สันทรายหลวง','50210']]],
+             ['หางดง',[['หางดง','50230'],['บ้านแหวน','50230']]]],
+ 'เชียงราย':[['เมืองเชียงราย',[['เวียง','57000'],['รอบเวียง','57000'],['บ้านดู่','57100'],['ริมกก','57100']]]],
+ 'พิษณุโลก':[['เมืองพิษณุโลก',[['ในเมือง','65000'],['อรัญญิก','65000'],['ท่าทอง','65000']]]],
+ 'ขอนแก่น':[['เมืองขอนแก่น',[['ในเมือง','40000'],['ศิลา','40000'],['บ้านเป็ด','40000'],['สำราญ','40000']]]],
+ 'นครราชสีมา':[['เมืองนครราชสีมา',[['ในเมือง','30000'],['โพธิ์กลาง','30000'],['หนองจะบก','30000'],['หัวทะเล','30000']]],
+              ['ปากช่อง',[['ปากช่อง','30130'],['หนองสาหร่าย','30130']]]],
+ 'อุดรธานี':[['เมืองอุดรธานี',[['หมากแข้ง','41000'],['หนองบัว','41000'],['บ้านเลื่อม','41000']]]],
+ 'อุบลราชธานี':[['เมืองอุบลราชธานี',[['ในเมือง','34000'],['ขามใหญ่','34000']]]],
+ 'ภูเก็ต':[['เมืองภูเก็ต',[['ตลาดใหญ่','83000'],['ตลาดเหนือ','83000'],['วิชิต','83000'],['รัษฎา','83000']]],
+          ['กะทู้',[['ป่าตอง','83150'],['กะทู้','83120'],['กมลา','83150']]],
+          ['ถลาง',[['เทพกระษัตรี','83110'],['ศรีสุนทร','83110'],['เชิงทะเล','83110']]]],
+ 'สงขลา':[['หาดใหญ่',[['หาดใหญ่','90110'],['คอหงส์','90110'],['คลองแห','90110'],['คูเต่า','90110']]],
+         ['เมืองสงขลา',[['บ่อยาง','90000'],['เขารูปช้าง','90000']]]],
+ 'สุราษฎร์ธานี':[['เมืองสุราษฎร์ธานี',[['ตลาด','84000'],['มะขามเตี้ย','84000'],['บางกุ้ง','84000']]],
+                ['เกาะสมุย',[['อ่างทอง','84140'],['ลิปะน้อย','84140']]]],
+};
+const VILLAGES = ['หมู่บ้านพฤกษา','หมู่บ้านศุภาลัย','หมู่บ้านเดอะซิตี้','หมู่บ้านชัยพฤกษ์','หมู่บ้านลัดดารมย์','บ้านสวน','บ้านหนองใหญ่','บ้านโคกสูง','บ้านดอนแก้ว','บ้านทุ่งทอง'];
+
+function idCheckDigit(d12){ let s=0; for(let i=0;i<12;i++) s+=(+d12[i])*(13-i); return (11 - s%11)%10; }
+function thaiIdDigits(first='any', invalid=false){
+  const d=[first==='any'?rint(1,8):+first]; for(let i=0;i<11;i++) d.push(R(10));
+  const c = idCheckDigit(d);
+  d.push(invalid ? (c + rint(1,9))%10 : c);
+  return d.join('');
+}
+function fmtId(x, f='dash'){
+  if(f==='plain') return x;
+  const sep = f==='space' ? ' ' : '-';
+  return [x[0],x.slice(1,5),x.slice(5,10),x.slice(10,12),x[12]].join(sep);
+}
+function thaiId(){ return fmtId(thaiIdDigits()); }
+function phone(){ return `${pick(MOBILE_PREFIX)}-${pad(R(1000),3)}-${pad(R(10000),4)}`; }
+function address(region){
+  const useBkk = region==='bkk' || (region==='any' && Math.random()<0.4);
+  const no = Math.random()<0.3 ? `${rint(1,999)}/${rint(1,150)}` : `${rint(1,999)}`;
+  if(useBkk){
+    const [khet, khwaengs, zip] = pick(BKK); const khwaeng=pick(khwaengs);
+    const soi = Math.random()<0.6 ? `ซอย${pick(BKK_ROADS)} ${rint(1,120)}` : '';
+    const road = pick(BKK_ROADS);
+    const line = [no, soi, `ถนน${road}`].filter(Boolean).join(' ');
+    return { houseNo:no, moo:'', village:'', soi, road:`ถนน${road}`, subdistrict:khwaeng, district:khet, province:'กรุงเทพมหานคร', zipcode:zip,
+      full:`${line} แขวง${khwaeng} เขต${khet} กรุงเทพมหานคร ${zip}` };
+  }
+  const prov = pick(Object.keys(PROV)); const [amphoe, tambons] = pick(PROV[prov]); const [tambon, zip] = pick(tambons);
+  const moo = rint(1,15); const village = Math.random()<0.5 ? pick(VILLAGES) : '';
+  const line = [no, `หมู่ ${moo}`, village].filter(Boolean).join(' ');
+  return { houseNo:no, moo:String(moo), village, soi:'', road:'', subdistrict:tambon, district:amphoe, province:prov, zipcode:zip,
+    full:`${line} ตำบล${tambon} อำเภอ${amphoe} จังหวัด${prov} ${zip}` };
+}
+function person(gender, region){
+  const g = gender==='any' ? pick(['m','f']) : gender;
+  const fn = pick(g==='m'?FIRST_M:FIRST_F), ln = pick(LAST), nk = pick(NICK);
+  const age = rint(20,60); const bd = new Date(new Date().getFullYear()-age, R(12), rint(1,28));
+  const prefixTh = g==='m' ? 'นาย' : pick(['นาง','นางสาว']);
+  const prefixEn = g==='m' ? 'Mr.' : (prefixTh==='นาง' ? 'Mrs.' : 'Ms.');
+  const user = pick([`${fn[1]}.${ln[1]}`, `${fn[1]}${ln[1][0]}`, `${fn[1]}_${ln[1].slice(0,4)}`, `${fn[1]}${R(100)}`]).toLowerCase();
+  return {
+    gender: g==='m'?'ชาย':'หญิง', prefixTh, firstNameTh:fn[0], lastNameTh:ln[0], fullNameTh:`${prefixTh}${fn[0]} ${ln[0]}`,
+    prefixEn, firstNameEn:fn[1], lastNameEn:ln[1], fullNameEn:`${prefixEn} ${fn[1]} ${ln[1]}`,
+    nicknameTh:nk[0], nicknameEn:nk[1], citizenId:thaiId(), birthDate:isoDate(bd), birthDateTh:thDate(bd), age,
+    email:`${user}@${pick(EMAIL_DOMAINS)}`, phone:phone(), address:address(region),
+    avatar:{ g, skin:pick(SKINS), hair:pick(HAIRC), bg:pick(AV_BG), shirt:pick(COLORS), style:R(3), glasses:Math.random()<0.25 }
+  };
+}
+/* ---------- AVATAR (drawn locally, gender-aware) ---------- */
+const SKINS=['#f6d5bd','#efc4a3','#e2ae86','#cf9469','#b07650'];
+const HAIRC=['#1b1b1b','#2b1b12','#3d2416','#5a3a22','#7a7a7a'];
+const AV_BG=['#dbeafe','#fce7f3','#dcfce7','#fef3c7','#ede9fe','#e0f2fe','#ffe4e6','#e2e8f0'];
+function avatarSvg(p){
+  const a=p.avatar, f=a.g==='f';
+  const backHair = f ? (a.style===2
+      ? `<circle cx="100" cy="36" r="17" fill="${a.hair}"/>`
+      : `<path d="M54 96 Q50 40 100 38 Q150 40 146 96 L${a.style===0?156:150} ${a.style===0?168:140} Q100 ${a.style===0?182:150} ${a.style===0?44:50} ${a.style===0?168:140}Z" fill="${a.hair}"/>`) : '';
+  const topHair = f
+    ? `<path d="M57 96 Q56 46 100 45 Q144 46 143 96 Q132 64 104 63 Q78 66 57 96Z" fill="${a.hair}"/>`
+    : [`<path d="M58 90 Q56 44 100 44 Q144 44 142 90 Q134 66 100 66 Q68 66 58 90Z" fill="${a.hair}"/>`,
+       `<path d="M60 86 Q62 52 100 49 Q138 52 140 86 Q122 74 100 75 Q78 74 60 86Z" fill="${a.hair}"/>`,
+       `<path d="M58 92 Q55 44 102 44 Q146 46 142 88 Q128 60 84 70 Q66 76 58 92Z" fill="${a.hair}"/>`][a.style];
+  const glasses = a.glasses ? `<g fill="none" stroke="#333" stroke-width="2.5"><circle cx="84" cy="99" r="11"/><circle cx="116" cy="99" r="11"/><path d="M95 99h10M73 97l-12-3M127 97l12-3"/></g>` : '';
+  const cheeks = f ? `<circle cx="76" cy="113" r="6" fill="#f08a8a" opacity=".35"/><circle cx="124" cy="113" r="6" fill="#f08a8a" opacity=".35"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200"><rect width="200" height="200" fill="${a.bg}"/>${backHair}
+<path d="M26 200 Q28 152 100 146 Q172 152 174 200Z" fill="${a.shirt}"/><path d="M86 146 L100 162 L114 146Z" fill="#fff" opacity=".85"/>
+<rect x="87" y="118" width="26" height="32" rx="10" fill="${a.skin}"/><circle cx="60" cy="100" r="8" fill="${a.skin}"/><circle cx="140" cy="100" r="8" fill="${a.skin}"/>
+<ellipse cx="100" cy="96" rx="40" ry="46" fill="${a.skin}"/>${topHair}
+<path d="M76 ${f?88:87} q8 -5 16 0M108 ${f?88:87} q8 -5 16 0" stroke="${a.hair}" stroke-width="${f?2.5:3.5}" fill="none" stroke-linecap="round"/>
+<circle cx="84" cy="99" r="4.2" fill="#222"/><circle cx="116" cy="99" r="4.2" fill="#222"/>${cheeks}
+<path d="M98 104 q2 7 -2 9" stroke="#000" stroke-opacity=".18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M88 121 Q100 ${f?131:129} 112 121" stroke="${f?'#c0505a':'#8a4b3a'}" stroke-width="3.2" fill="none" stroke-linecap="round"/>${glasses}</svg>`;
+}
+function svgToPng(svg, w=512, h=w){
+  return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(im,0,0,w,h); c.toBlob(res,'image/png'); }; im.onerror=rej; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); });
+}
+
+const DL_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>`;
+/* ---------- COMPANY ---------- */
+const BRAND = [['สยาม','Siam'],['ไทย','Thai'],['บางกอก','Bangkok'],['โกลเด้น','Golden'],['สมาร์ท','Smart'],['เอเชีย','Asia'],['แปซิฟิค','Pacific'],['ยูไนเต็ด','United'],['ซันไรส์','Sunrise'],['กรีน','Green'],['บลู','Blue'],['ไบรท์','Bright'],['ท็อป','Top'],['พรีเมียร์','Premier'],['เอส.พี.','S.P.'],['ที.เค.','T.K.'],['เค.ซี.','K.C.'],['ไทยรุ่งเรือง','Thai Rungruang'],['ศรีสวัสดิ์','Srisawat'],['เจริญกิจ','Charoenkit'],['มั่นคง','Mankong'],['นิว','New'],['เมกะ','Mega'],['โปร','Pro'],['ดิจิทัล','Digital'],['อัลฟ่า','Alpha'],['ทรู','True'],['ลานนา','Lanna'],['อันดามัน','Andaman'],['อีสาน','Isan']];
+const INDUSTRY = [['เทคโนโลยี','Technology','พัฒนาซอฟต์แวร์และให้บริการระบบสารสนเทศ'],['ซอฟต์แวร์','Software','พัฒนาและจำหน่ายซอฟต์แวร์'],['เอ็นจิเนียริ่ง','Engineering','รับเหมางานวิศวกรรมไฟฟ้าและเครื่องกล'],['คอนสตรัคชั่น','Construction','รับเหมาก่อสร้างอาคารและงานโยธา'],['อิเล็กทริค','Electric','จำหน่ายอุปกรณ์ไฟฟ้าและติดตั้งระบบไฟฟ้า'],['พาวเวอร์','Power','ผลิตและจำหน่ายพลังงานไฟฟ้า'],['เทรดดิ้ง','Trading','นำเข้าและจัดจำหน่ายสินค้าทั่วไป'],['ซัพพลาย','Supply','จำหน่ายวัสดุอุปกรณ์สำนักงานและครุภัณฑ์'],['โลจิสติกส์','Logistics','ขนส่งสินค้าและบริการคลังสินค้า'],['ฟู้ดส์','Foods','ผลิตและจำหน่ายอาหารแปรรูป'],['เมดิคอล','Medical','จำหน่ายเครื่องมือและอุปกรณ์การแพทย์'],['ดีเวลลอปเม้นท์','Development','พัฒนาอสังหาริมทรัพย์'],['เซอร์วิส','Service','ให้บริการบำรุงรักษาและซ่อมแซม'],['คอนซัลแทนท์','Consultant','ที่ปรึกษาด้านการบริหารและวิศวกรรม'],['อินดัสทรี','Industry','ผลิตชิ้นส่วนอุตสาหกรรม'],['เซฟตี้','Safety','จำหน่ายอุปกรณ์ความปลอดภัยและฝึกอบรม'],['โซลาร์','Solar','ติดตั้งระบบผลิตไฟฟ้าพลังงานแสงอาทิตย์'],['เน็ตเวิร์ค','Network','ติดตั้งระบบเครือข่ายและสื่อสาร'],['กรุ๊ป','Group','ลงทุนและบริหารธุรกิจในเครือ'],['ออโตโมทีฟ','Automotive','จำหน่ายและซ่อมบำรุงยานยนต์']];
+const PCODE = {'กรุงเทพมหานคร':'10','สมุทรปราการ':'11','นนทบุรี':'12','ปทุมธานี':'13','พระนครศรีอยุธยา':'14','ชลบุรี':'20','ระยอง':'21','นครราชสีมา':'30','อุบลราชธานี':'34','ขอนแก่น':'40','อุดรธานี':'41','เชียงใหม่':'50','เชียงราย':'57','พิษณุโลก':'65','นครปฐม':'73','ประจวบคีรีขันธ์':'77','ภูเก็ต':'83','สุราษฎร์ธานี':'84','สงขลา':'90'};
+const AREA = {'ชลบุรี':'038','ระยอง':'038','พระนครศรีอยุธยา':'035','นครปฐม':'034','ประจวบคีรีขันธ์':'032','เชียงใหม่':'053','เชียงราย':'053','พิษณุโลก':'055','ขอนแก่น':'043','นครราชสีมา':'044','อุดรธานี':'042','อุบลราชธานี':'045','ภูเก็ต':'076','สงขลา':'074','สุราษฎร์ธานี':'077'};
+const CTYPE = {co:{code:5,th:n=>`บริษัท ${n} จำกัด`,en:n=>`${n} Co., Ltd.`,label:'บริษัทจำกัด',cap:()=>rint(1,50)*1e6},
+               pcl:{code:7,th:n=>`บริษัท ${n} จำกัด (มหาชน)`,en:n=>`${n} Public Company Limited`,label:'บริษัทมหาชนจำกัด',cap:()=>rint(10,500)*1e7},
+               lp:{code:3,th:n=>`ห้างหุ้นส่วนจำกัด ${n}`,en:n=>`${n} Limited Partnership`,label:'ห้างหุ้นส่วนจำกัด',cap:()=>rint(2,50)*1e5}};
+const POSITIONS = ['กรรมการผู้จัดการ','ผู้จัดการฝ่ายขาย','ผู้จัดการฝ่ายบุคคล','เจ้าหน้าที่จัดซื้อ','ผู้จัดการฝ่ายบัญชี','ผู้ประสานงานโครงการ'];
+function taxIdDigits(prov, typeCode, yearBE, invalid=false){
+  const d = '0' + prov + typeCode + String(yearBE).slice(1) + pad(rint(1,99999),5);
+  const c = idCheckDigit(d);
+  return d + (invalid ? (c + rint(1,9))%10 : c);
+}
+function company(typeSel, region, invalid, fmt){
+  const tk = typeSel==='any' ? pick(['co','co','co','co','lp','lp','pcl']) : typeSel; const T = CTYPE[tk];
+  const b1 = pick(BRAND); const b2 = Math.random()<0.35 ? pick(BRAND.filter(b=>b!==b1)) : null; const ind = pick(INDUSTRY);
+  const useLast = Math.random()<0.2; const ln = pick(LAST);
+  const nTh = useLast ? `${ln[0]} ${ind[0]}` : `${b1[0]}${b2?b2[0]:''} ${ind[0]}`;
+  const nEn = useLast ? `${ln[1]} ${ind[1]}` : `${b1[1]}${b2?' '+b2[1]:''} ${ind[1]}`;
+  const addr = address(region); const yearBE = rint(2530, new Date().getFullYear()+543-1);
+  const est = new Date(yearBE-543, R(12), rint(1,28));
+  const tax = taxIdDigits(PCODE[addr.province]||'10', T.code, yearBE, invalid);
+  const hq = Math.random()<0.7; const branchNo = hq ? '00000' : pad(rint(1,30),5);
+  const area = AREA[addr.province];
+  const tel = area ? `${area}-${pad(R(1000),3)}-${pad(R(1000),3)}` : `02-${pad(rint(100,999),3)}-${pad(R(10000),4)}`;
+  const domain = (nEn.replace(/\b(Co|Ltd|Public|Company|Limited|Partnership)\b/g,'').replace(/[^A-Za-z]/g,'').toLowerCase().slice(0,22)) + (tk==='pcl'?'.com':'.co.th');
+  const p = person('any','any');
+  return {
+    type:T.label, nameTh:T.th(nTh), nameEn:T.en(nEn), shortNameTh:nTh, shortNameEn:nEn,
+    taxId:fmtId(tax,fmt), branch: hq ? 'สำนักงานใหญ่' : `สาขาที่ ${branchNo}`, branchNo,
+    business:ind[2], registeredCapital:T.cap(), establishedDate:isoDate(est), establishedDateTh:thDate(est),
+    vatRegistered: tk!=='lp' || Math.random()<0.6 ? 'จดทะเบียน VAT' : 'ไม่ได้จดทะเบียน VAT',
+    phone:tel, fax: Math.random()<0.4 ? tel.replace(/\d$/, d=>(+d+1)%10) : '', mobile:phone(),
+    email:`${pick(['info','contact','sales','admin','hr'])}@${domain}`, website:`www.${domain}`,
+    address:addr, contactName:p.fullNameTh, contactPosition:pick(POSITIONS), contactEmail:`${p.firstNameEn.toLowerCase()}.${p.lastNameEn.slice(0,1).toLowerCase()}@${domain}`,
+    logo:{ color:pick(COLORS), shape:R(3) }
+  };
+}
+function logoSvg(c){
+  const ini = c.shortNameEn.replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('') || 'C';
+  const shape = [`<rect width="200" height="200" rx="44" fill="${c.logo.color}"/>`,`<circle cx="100" cy="100" r="100" fill="${c.logo.color}"/>`,`<path d="M100 0 L200 100 L100 200 L0 100Z" fill="${c.logo.color}"/>`][c.logo.shape];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">${shape}<path d="M40 140 Q100 110 160 140" stroke="#fff" stroke-opacity=".35" stroke-width="8" fill="none" stroke-linecap="round"/><text x="100" y="${c.logo.shape===2?112:108}" font-family="Segoe UI,Arial,sans-serif" font-size="${ini.length>1?72:90}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="middle">${ini}</text></svg>`;
+}
+
+/* ---------- BANK ACCOUNT ---------- */
+// [short, Thai name, English name, BOT bank code, SWIFT, digits, color]
+const BANKS = [
+ ['KBANK','ธนาคารกสิกรไทย','Kasikornbank','004','KASITHBK',10,'#138f2d'],
+ ['SCB','ธนาคารไทยพาณิชย์','Siam Commercial Bank','014','SICOTHBK',10,'#4e2e7f'],
+ ['BBL','ธนาคารกรุงเทพ','Bangkok Bank','002','BKKBTHBK',10,'#1e4598'],
+ ['KTB','ธนาคารกรุงไทย','Krungthai Bank','006','KRTHTHBK',10,'#1ba5e1'],
+ ['BAY','ธนาคารกรุงศรีอยุธยา','Bank of Ayudhya (Krungsri)','025','AYUDTHBK',10,'#c99a06'],
+ ['TTB','ธนาคารทหารไทยธนชาต','TMBThanachart Bank','011','TMBKTHBK',10,'#0050f0'],
+ ['GSB','ธนาคารออมสิน','Government Savings Bank','030','GSBATHBK',12,'#eb198d'],
+ ['BAAC','ธนาคารเพื่อการเกษตรและสหกรณ์การเกษตร','Bank for Agriculture and Agricultural Cooperatives','034','BAABTHBK',12,'#4b9b2e'],
+ ['UOB','ธนาคารยูโอบี','United Overseas Bank (Thai)','024','UOVBTHBK',10,'#0b3979'],
+ ['CIMBT','ธนาคารซีไอเอ็มบี ไทย','CIMB Thai Bank','022','CIBBTHBK',10,'#7e2f36'],
+];
+const ACC_TYPES = ['ออมทรัพย์','ออมทรัพย์','ออมทรัพย์','กระแสรายวัน','ฝากประจำ'];
+const ACC_TYPE_EN = {'ออมทรัพย์':'Savings','กระแสรายวัน':'Current','ฝากประจำ':'Fixed Deposit'};
+function fmtAcc(d, f){
+  if(f==='plain') return d;
+  return d.length===10 ? `${d.slice(0,3)}-${d[3]}-${d.slice(4,9)}-${d[9]}` : `${d.slice(0,4)}-${d.slice(4,8)}-${d.slice(8)}`;
+}
+function bankAccount(bankSel, typeSel, holderSel, fmt){
+  const b = bankSel==='any' ? pick(BANKS) : BANKS.find(x=>x[0]===bankSel);
+  const type = typeSel==='any' ? pick(ACC_TYPES) : typeSel;
+  const holder = holderSel==='any' ? (type==='กระแสรายวัน' || Math.random()<0.2 ? 'company' : 'person') : holderSel;
+  const digits = Array.from({length:b[5]},(_,i)=>i===0?rint(0,9):R(10)).join('');
+  const addr = address('any');
+  const opened = new Date(Date.now() - R(365*15)*864e5);
+  let hTh, hEn, ref, promptPay='';
+  if(holder==='company'){ const c=company('any','any',false,'dash'); hTh=c.nameTh; hEn=c.nameEn; ref=c.taxId; if(Math.random()<0.5) promptPay=`เลขผู้เสียภาษี ${c.taxId}`; }
+  else { const p=person('any','any'); hTh=p.fullNameTh; hEn=p.fullNameEn.toUpperCase(); ref=p.citizenId; const r=Math.random(); promptPay = r<0.4 ? `เบอร์โทร ${p.phone}` : r<0.7 ? `เลขบัตร ${p.citizenId}` : ''; }
+  const balance = type==='ฝากประจำ' ? rint(10,500)*1000 : holder==='company' ? rint(50000,9000000)+R(100)/100 : rint(0,300000)+R(100)/100;
+  return {
+    bankShort:b[0], bankNameTh:b[1], bankNameEn:b[2], bankCode:b[3], swiftCode:b[4],
+    accountNo:fmtAcc(digits,fmt), accountNoPlain:digits, accountType:type, accountTypeEn:ACC_TYPE_EN[type],
+    accountNameTh:hTh, accountNameEn:hEn, holderType: holder==='company'?'นิติบุคคล':'บุคคลธรรมดา', holderIdNo:ref,
+    branch:`สาขา${addr.district==='พระนครศรีอยุธยา'?'อยุธยา':addr.district.replace(/^เมือง/,'')}`, branchCode:digits.slice(0,3).padStart(4,'0'),
+    promptPay, balance:+balance.toFixed(2), openDate:isoDate(opened), status:pick(['ปกติ','ปกติ','ปกติ','ปกติ','ระงับชั่วคราว','ปิดบัญชี']),
+    color:b[6]
+  };
+}
+function renderBanks(){
+  const n=clamp($('bCount').value,1,1000);
+  state.bank = Array.from({length:n},()=>bankAccount($('bBank').value,$('bType').value,$('bHolder').value,$('bFmt').value));
+  const money = v => v.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+  if($('bView').value==='table'){
+    const cols=[['ธนาคาร',a=>a.bankNameTh],['Bank Code',a=>a.bankCode],['SWIFT',a=>a.swiftCode],['เลขที่บัญชี',a=>a.accountNo],['ชื่อบัญชี (TH)',a=>a.accountNameTh],['Account Name (EN)',a=>a.accountNameEn],
+      ['ประเภทบัญชี',a=>a.accountType],['สาขา',a=>a.branch],['พร้อมเพย์',a=>a.promptPay],['ยอดคงเหลือ',a=>money(a.balance)],['วันที่เปิด',a=>a.openDate],['สถานะ',a=>a.status]];
+    $('bOut').innerHTML=`<div class="tablewrap"><table><thead><tr><th>#</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
+      state.bank.map((a,i)=>`<tr><td>${i+1}</td>${cols.map(c=>`<td class="v" data-copy="${esc(c[1](a))}">${esc(c[1](a))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
+  $('bOut').innerHTML=`<div class="grid">${state.bank.map((a,i)=>`<div class="card">
+    <div style="background:linear-gradient(135deg,${a.color},${a.color}cc);color:#fff;padding:14px 16px 16px;position:relative;border-bottom:2.5px solid #000">
+      <button class="copy-card" data-copyobj="bank:${i}">คัดลอก</button>
+      <div style="font-weight:700;font-size:13px;opacity:.9;padding-right:70px">${a.bankShort} · ${esc(a.bankNameTh)}</div>
+      <div class="v" data-copy="${a.accountNoPlain}" title="คลิกเพื่อคัดลอก (ตัวเลขล้วน)" style="font-family:ui-monospace,Consolas,monospace;font-size:24px;letter-spacing:1px;margin:10px 0 4px">${a.accountNo}</div>
+      <div class="v" data-copy="${esc(a.accountNameTh)}" style="font-weight:600">${esc(a.accountNameTh)}</div>
+      <div class="v" data-copy="${esc(a.accountNameEn)}" style="font-size:12px;opacity:.85">${esc(a.accountNameEn)}</div>
+    </div>
+    <div class="body">
+      <div style="margin:0 0 8px"><span class="badge">${a.accountType}</span><span class="badge">${a.holderType}</span><span class="badge">${a.status}</span></div>
+      ${kv('เลขบัญชี',a.accountNo)}${kv('ธนาคาร (EN)',a.bankNameEn)}${kv('Bank Code',a.bankCode)}${kv('SWIFT Code',a.swiftCode)}${kv('สาขา',a.branch)}
+      ${kv('พร้อมเพย์',a.promptPay)}${kv(a.holderType==='นิติบุคคล'?'เลขผู้เสียภาษี':'เลขบัตร ปชช.',a.holderIdNo)}${kv('ยอดคงเหลือ',money(a.balance)+' บาท')}${kv('วันที่เปิดบัญชี',a.openDate)}
+    </div></div>`).join('')}</div>`;
+}
+
+/* ---------- DEVICE DATA ---------- */
+const DEVICES = [
+ {cat:'คอมพิวเตอร์', icon:'💻', kw:'laptop', name:'โน้ตบุ๊ก', brands:['Dell Latitude 5450','Lenovo ThinkPad T14','HP EliteBook 840','ASUS ExpertBook B5','Acer TravelMate P4'],
+  desc:'คอมพิวเตอร์พกพาสำหรับงานสำนักงานและงานภาคสนาม', specs:()=>[`CPU Intel Core i${pick([5,7])} Gen ${rint(12,14)}`,`RAM ${pick([8,16,32])} GB`,`SSD ${pick([256,512,1024])} GB`,`จอ ${pick(['14"','15.6"'])} Full HD`,'Windows 11 Pro']},
+ {cat:'คอมพิวเตอร์', icon:'🖥️', kw:'computer', name:'คอมพิวเตอร์ตั้งโต๊ะ', brands:['Dell OptiPlex 7010','HP ProDesk 400 G9','Lenovo ThinkCentre M70s','Acer Veriton X'],
+  desc:'เครื่องคอมพิวเตอร์ประจำโต๊ะทำงาน พร้อมจอและอุปกรณ์ต่อพ่วง', specs:()=>[`CPU Intel Core i${pick([3,5,7])}`,`RAM ${pick([8,16])} GB`,`SSD ${pick([256,512])} GB`,`จอ ${pick([22,24,27])}"`,'Windows 11 Pro']},
+ {cat:'คอมพิวเตอร์', icon:'🖨️', kw:'printer', name:'เครื่องพิมพ์', brands:['Canon imageCLASS MF655Cdw','HP LaserJet Pro M404dn','Epson EcoTank L6290','Brother HL-L2375DW'],
+  desc:'เครื่องพิมพ์สำหรับงานเอกสารภายในหน่วยงาน', specs:()=>[`ระบบ ${pick(['เลเซอร์ขาวดำ','เลเซอร์สี','อิงค์แท็งก์'])}`,`ความเร็ว ${rint(20,40)} แผ่น/นาที`,'พิมพ์ 2 หน้าอัตโนมัติ','เชื่อมต่อ LAN / Wi-Fi']},
+ {cat:'คอมพิวเตอร์', icon:'📽️', kw:'projector', name:'เครื่องฉายโปรเจคเตอร์', brands:['Epson EB-X51','BenQ MW560','Optoma W400LVe','ViewSonic PA503W'],
+  desc:'โปรเจคเตอร์สำหรับห้องประชุมและการฝึกอบรม', specs:()=>[`ความสว่าง ${pick([3600,3800,4000,4500])} lumens`,`ความละเอียด ${pick(['XGA','WXGA','Full HD'])}`,'HDMI x2','อายุหลอด 10,000 ชม.']},
+ {cat:'เครือข่าย', icon:'📡', kw:'router', name:'เราเตอร์ไร้สาย', brands:['Cisco RV340','TP-Link Archer AX55','Ubiquiti UniFi U6+','MikroTik hAP ax3'],
+  desc:'อุปกรณ์กระจายสัญญาณเครือข่ายไร้สายในอาคาร', specs:()=>[`มาตรฐาน Wi-Fi ${pick(['6','6E','7'])}`,`พอร์ต LAN ${pick([4,8])} พอร์ต`,'รองรับ VLAN','จัดการผ่านเว็บ']},
+ {cat:'เครือข่าย', icon:'🔀', kw:'network switch', name:'สวิตช์เครือข่าย', brands:['Cisco Catalyst 1000','HPE Aruba 1930','TP-Link TL-SG3428','Ruijie RG-S2910'],
+  desc:'สวิตช์สำหรับเชื่อมต่อเครือข่ายภายในสำนักงาน', specs:()=>[`${pick([24,48])} พอร์ต Gigabit`,`SFP ${pick([2,4])} ช่อง`,'Managed Layer 2','PoE+']},
+ {cat:'เครื่องมือวัดไฟฟ้า', icon:'📟', kw:'multimeter', name:'มัลติมิเตอร์ดิจิทัล', brands:['Fluke 117','Fluke 87V','Hioki DT4282','Kyoritsu 1062'],
+  desc:'เครื่องมือวัดแรงดัน กระแส และความต้านทานไฟฟ้า', specs:()=>['วัด AC/DC สูงสุด 1000 V','True RMS',`มาตรฐาน CAT ${pick(['III 600V','IV 600V'])}`,'มีใบสอบเทียบ']},
+ {cat:'เครื่องมือวัดไฟฟ้า', icon:'🔌', kw:'clamp meter', name:'แคลมป์มิเตอร์', brands:['Fluke 376 FC','Hioki CM4375','Kyoritsu 2056R','UNI-T UT219E'],
+  desc:'เครื่องวัดกระแสไฟฟ้าแบบคล้องสาย ไม่ต้องตัดวงจร', specs:()=>[`วัดกระแสสูงสุด ${pick([600,1000,2000])} A`,'True RMS','วัดแรงดัน 1000 V','จอแสดงผลมีไฟส่องหลัง']},
+ {cat:'เครื่องมือวัดไฟฟ้า', icon:'📈', kw:'insulation tester', name:'เครื่องทดสอบความเป็นฉนวน', brands:['Megger MIT430','Kyoritsu 3025A','Hioki IR4057','Fluke 1587'],
+  desc:'ใช้ทดสอบค่าความต้านทานฉนวนของสายไฟและอุปกรณ์ไฟฟ้า', specs:()=>[`แรงดันทดสอบ ${pick(['1 kV','5 kV','10 kV'])}`,'วัดได้ถึง 2 TΩ','บันทึกข้อมูลได้','สอบเทียบทุก 1 ปี']},
+ {cat:'อุปกรณ์ความปลอดภัย', icon:'⛑️', kw:'safety helmet', name:'หมวกนิรภัย', brands:['3M H-700','MSA V-Gard','Honeywell North','Protos Integral'],
+  desc:'หมวกนิรภัยป้องกันศีรษะสำหรับงานภาคสนาม', specs:()=>[`สี ${pick(['ขาว','เหลือง','น้ำเงิน','ส้ม'])}`,'มาตรฐาน มอก. 368','ทนแรงดันไฟฟ้า 20 kV','สายรัดคาง 4 จุด']},
+ {cat:'อุปกรณ์ความปลอดภัย', icon:'🧤', kw:'rubber gloves', name:'ถุงมือยางกันไฟฟ้า', brands:['Salisbury Class 2','Honeywell Class 0','Catu CG-10','Novax Class 3'],
+  desc:'ถุงมือยางสำหรับงานไฟฟ้าแรงสูง ใช้คู่กับถุงมือหนังสวมทับ', specs:()=>[`Class ${rint(0,4)}`,`ใช้งานได้ถึง ${pick(['1,000 V','7,500 V','17,000 V','26,500 V'])}`,`ขนาด ${pick([9,10,11])}`,'มาตรฐาน IEC 60903']},
+ {cat:'อุปกรณ์ความปลอดภัย', icon:'🦺', kw:'safety vest', name:'เสื้อสะท้อนแสง', brands:['3M Scotchlite','Portwest RT21','Uvex HV','ไทยเซฟตี้ HV-01'],
+  desc:'เสื้อกั๊กสะท้อนแสงสำหรับการปฏิบัติงานบริเวณถนน', specs:()=>[`สี ${pick(['ส้ม','เหลืองมะนาว'])}`,`ไซซ์ ${pick(['M','L','XL','XXL'])}`,'แถบสะท้อนแสง 2 แถบ','มาตรฐาน EN ISO 20471']},
+ {cat:'อุปกรณ์ความปลอดภัย', icon:'🪢', kw:'safety harness', name:'เข็มขัดนิรภัยแบบเต็มตัว', brands:['3M DBI-SALA ExoFit','Petzl Volt','MSA V-FORM','Honeywell Miller'],
+  desc:'อุปกรณ์ป้องกันการตกจากที่สูงสำหรับงานปีนเสา', specs:()=>['Full Body Harness 5 จุด','ตะขอ 2 ชั้น','รับน้ำหนัก 140 kg','มาตรฐาน EN 361']},
+ {cat:'อุปกรณ์ความปลอดภัย', icon:'🧯', kw:'fire extinguisher', name:'ถังดับเพลิง', brands:['Mitsubishi CO2','Amerex B456','Zeus ABC','Bonpet'],
+  desc:'ถังดับเพลิงประจำอาคารและรถปฏิบัติงาน', specs:()=>[`ชนิด ${pick(['ผงเคมีแห้ง ABC','CO2','สารสะอาด HCFC-123'])}`,`ขนาด ${pick([10,15,20])} ปอนด์`,'มาตรฐาน มอก. 332','ตรวจเช็คทุก 6 เดือน']},
+ {cat:'ยานพาหนะ', icon:'🚚', kw:'truck', name:'รถกระบะปฏิบัติงาน', brands:['Toyota Hilux Revo','Isuzu D-Max','Ford Ranger','Mitsubishi Triton'],
+  desc:'รถกระบะสำหรับออกปฏิบัติงานซ่อมบำรุงระบบไฟฟ้า', specs:()=>[`เครื่องยนต์ ${pick(['2.4','2.8','3.0'])} ลิตร ดีเซล`,`ทะเบียน ${pick(['กข','ขค','ฒต','ผย'])} ${rint(1000,9999)}`,`เลขไมล์ ${rint(5,180)},${pad(R(1000),3)} กม.`,'ติดตั้ง GPS Tracking']},
+ {cat:'ยานพาหนะ', icon:'🏗️', kw:'crane truck', name:'รถกระเช้า', brands:['Hino 500 + Aichi','Isuzu FTR + Tadano','UD Quester + Palfinger'],
+  desc:'รถกระเช้าสำหรับงานไฟฟ้าบนที่สูง', specs:()=>[`ความสูงทำงาน ${pick([12,14,16,18])} เมตร`,'กระเช้าฉนวนไฟฟ้า 46 kV','ขาค้ำยัน 4 ขา','ตรวจสภาพประจำปี']},
+ {cat:'สำนักงาน', icon:'🪑', kw:'office chair', name:'เก้าอี้สำนักงาน', brands:['Modernform Series 15','Bewell Embrace','Ergotrend Vertu','Index Living Mall'],
+  desc:'เก้าอี้ทำงานเพื่อสุขภาพ ปรับระดับได้', specs:()=>['ปรับความสูงด้วยโช้คแก๊ส','พนักพิงตาข่าย','ที่วางแขนปรับได้',`สี ${pick(['ดำ','เทา','น้ำเงิน'])}`]},
+ {cat:'สำนักงาน', icon:'❄️', kw:'air conditioner', name:'เครื่องปรับอากาศ', brands:['Daikin Smash II','Mitsubishi Electric Happy Inverter','Carrier X Inverter','Samsung WindFree'],
+  desc:'เครื่องปรับอากาศแบบแขวนผนังสำหรับห้องทำงาน', specs:()=>[`${pick(['9,000','12,000','18,000','24,000'])} BTU`,'ระบบ Inverter','ฉลากประหยัดไฟเบอร์ 5','น้ำยา R32']},
+ {cat:'สำนักงาน', icon:'📠', kw:'scanner', name:'เครื่องสแกนเอกสาร', brands:['Fujitsu fi-8170','Epson DS-530 II','Canon DR-C230','Brother ADS-4300N'],
+  desc:'เครื่องสแกนเอกสารความเร็วสูงสำหรับงานสารบรรณ', specs:()=>[`ความเร็ว ${rint(30,70)} แผ่น/นาที`,'สแกน 2 หน้าพร้อมกัน','ADF 50 แผ่น','บันทึกเป็น PDF ค้นหาได้']},
+];
+
+function device(cat){
+  const pool = cat==='any' ? DEVICES : DEVICES.filter(d=>d.cat===cat);
+  const d = pick(pool); const bm = pick(d.brands);
+  const price = Math.round((d.cat==='ยานพาหนะ'? rint(800,3500)*1000 : d.cat==='อุปกรณ์ความปลอดภัย'? rint(3,90)*100 : rint(30,900)*100));
+  return {
+    category:d.cat, name:`${d.name} ${bm}`, type:d.name, brandModel:bm,
+    description:d.desc, specs:d.specs(), price, icon:d.icon, keyword:d.kw
+  };
+}
+
+/* ---------- ACTIVITY DATA ---------- */
+const ACTIVITIES = [
+ {cat:'ความปลอดภัย', icon:'🦺', kw:'safety training', names:['อบรมความปลอดภัยในการทำงานกับไฟฟ้าแรงสูง','ซ้อมแผนอพยพหนีไฟประจำปี','Safety Talk ก่อนเริ่มงาน','อบรมการใช้อุปกรณ์ป้องกันอันตรายส่วนบุคคล (PPE)','ซ้อมแผนกู้ภัยบนเสาไฟฟ้า','อบรมการทำงานบนที่สูง'],
+  desc:'เพื่อเสริมสร้างความรู้และความตระหนักด้านความปลอดภัย ลดอุบัติเหตุจากการปฏิบัติงาน พร้อมฝึกปฏิบัติจริงกับวิทยากรผู้เชี่ยวชาญ'},
+ {cat:'อบรม / สัมมนา', icon:'🎓', kw:'seminar', names:['สัมมนาการใช้งานระบบบริหารทรัพย์สิน','อบรม Excel ขั้นสูงสำหรับงานวิเคราะห์ข้อมูล','Workshop การเขียนรายงานอย่างมืออาชีพ','อบรม Cyber Security Awareness','สัมมนาการบริหารโครงการแบบ Agile'],
+  desc:'เพื่อพัฒนาทักษะของบุคลากรให้ทันต่อการเปลี่ยนแปลง ประกอบด้วยการบรรยาย กิจกรรมกลุ่ม และแบบทดสอบหลังอบรม'},
+ {cat:'CSR / จิตอาสา', icon:'🌱', kw:'volunteer', names:['ปลูกป่าชายเลนเฉลิมพระเกียรติ','จิตอาสาซ่อมแซมระบบไฟฟ้าโรงเรียน','บริจาคโลหิตประจำไตรมาส','ทำความสะอาดชายหาด','มอบทุนการศึกษาแก่เยาวชน','ตรวจสายไฟฟรีให้ชุมชน'],
+  desc:'กิจกรรมเพื่อสังคมและสิ่งแวดล้อม ส่งเสริมการมีส่วนร่วมของพนักงานกับชุมชนรอบพื้นที่ปฏิบัติงาน'},
+ {cat:'กีฬา / สุขภาพ', icon:'🏃', kw:'running', names:['วิ่งมินิมาราธอนเพื่อการกุศล','แข่งขันฟุตบอลกระชับมิตรระหว่างหน่วยงาน','ตรวจสุขภาพประจำปี','กิจกรรมโยคะยามเย็น','แข่งขันแบดมินตันภายในองค์กร'],
+  desc:'ส่งเสริมสุขภาพกายและใจของบุคลากร สร้างความสามัคคีและความสัมพันธ์อันดีระหว่างหน่วยงาน'},
+ {cat:'ประชุม', icon:'🤝', kw:'meeting', names:['ประชุมทบทวนแผนงานประจำไตรมาส','ประชุมคณะกรรมการความปลอดภัย (คปอ.)','ประชุมเปิดโครงการ (Kick-off)','ประชุมสรุปผลการดำเนินงานประจำปี','ประชุมตรวจรับงานงวดที่ 2'],
+  desc:'ประชุมเพื่อติดตามความคืบหน้า สรุปประเด็นปัญหา และกำหนดแนวทางการดำเนินงานในระยะถัดไป'},
+ {cat:'สันทนาการ', icon:'🎉', kw:'party', names:['งานเลี้ยงสังสรรค์ปีใหม่','กิจกรรมทำบุญตักบาตรวันขึ้นปีใหม่','รดน้ำดำหัวผู้บริหารเนื่องในวันสงกรานต์','ทัศนศึกษาดูงานนอกสถานที่','กิจกรรม Team Building'],
+  desc:'กิจกรรมสร้างความสุขในการทำงาน เสริมสร้างวัฒนธรรมองค์กรและความผูกพันของพนักงาน'},
+];
+const VENUES = ['ห้องประชุมใหญ่ ชั้น 5','หอประชุมอาคาร 1','ลานกิจกรรมหน้าสำนักงาน','ศูนย์ฝึกอบรมบางเขน','โรงแรมเซ็นทารา แกรนด์','สนามกีฬากลาง','ห้องอบรม 301','ออนไลน์ผ่าน MS Teams'];
+
+function activity(cat){
+  const pool = cat==='any' ? ACTIVITIES : ACTIVITIES.filter(a=>a.cat===cat);
+  const a = pick(pool);
+  const p = person('any','any');
+  return {
+    category:a.cat, name:pick(a.names), description:a.desc,
+    venue:pick(VENUES), speaker:p.fullNameTh, icon:a.icon, keyword:a.kw,
+    slogan:pick(ACT_THEME[a.cat].slogans), highlights:shuffle(ACT_THEME[a.cat].points).slice(0,3),
+    note:pick(ACT_THEME[a.cat].notes), cta:pick(ACT_THEME[a.cat].ctas)
+  };
+}
+
+/* ---------- BANNER GENERATOR (flat illustration, 1600x900 SVG) ---------- */
+const ACT_THEME = {
+ 'ความปลอดภัย':{sky:['#1f87d6','#9fd6f6'],ink:'#0d2a4a',ground:'road',art:'helmet',kicker:'กิจกรรมความปลอดภัย',
+   slogans:['สวมทุกครั้ง ปลอดภัยทุกเส้นทาง','ปลอดภัยไว้ก่อน ทุกงาน ทุกวัน','ใส่ใจความปลอดภัย ใส่ใจคนที่คุณรัก','หยุด คิด ก่อนลงมือทำงาน'],
+   points:['สวมอุปกรณ์ PPE ให้ครบทุกชิ้น','ตรวจสอบเครื่องมือก่อนใช้งาน','ทำ Safety Talk ก่อนเริ่มงาน','ฝึกปฏิบัติกับวิทยากรมืออาชีพ','ผ่านแบบทดสอบ รับใบประกาศ','พบจุดเสี่ยง แจ้งทันที'],
+   notes:['ผู้เข้าร่วมทุกคนต้องลงทะเบียนก่อนเข้าอบรม','แต่งกายชุดปฏิบัติงานพร้อมอุปกรณ์ส่วนตัว'], ctas:['สะสมแต้ม · แลกของรางวัล','ลงทะเบียนเลย · ที่นั่งจำกัด']},
+ 'อบรม / สัมมนา':{sky:['#5143c9','#b3a9f5'],ink:'#21185e',ground:'floor',art:'board',kicker:'อบรม · สัมมนา',
+   slogans:['เรียนรู้วันนี้ เติบโตไปด้วยกัน','อัปสกิลให้ทันโลก','ความรู้ใหม่ เริ่มต้นที่นี่'],
+   points:['บรรยายโดยผู้เชี่ยวชาญตัวจริง','Workshop ลงมือทำจริง','รับเอกสารประกอบการอบรม','แบบทดสอบก่อน-หลังเรียน','รับใบประกาศนียบัตร','นับชั่วโมงพัฒนาบุคลากร'],
+   notes:['รับจำนวนจำกัด สมัครผ่านระบบ HR','อาหารว่างและอาหารกลางวันพร้อม'], ctas:['สมัครเลย · ฟรีสำหรับพนักงาน','เก็บชั่วโมงอบรม · รับเกียรติบัตร']},
+ 'CSR / จิตอาสา':{sky:['#2aa36b','#c4f0d3'],ink:'#0e3b25',ground:'grass',art:'tree',kicker:'CSR · จิตอาสา',
+   slogans:['ร่วมแรง ร่วมใจ เพื่อชุมชน','ให้ด้วยใจ ไม่สิ้นสุด','ทำดีวันละนิด โลกน่าอยู่ขึ้น'],
+   points:['ร่วมกิจกรรมกับชุมชนรอบพื้นที่','รับเสื้อจิตอาสาที่ระลึก','นับเป็นชั่วโมงจิตอาสา','มีรถรับ-ส่งจากสำนักงาน','ร่วมได้ทั้งครอบครัว','ช่วยลดโลกร้อนด้วยมือเรา'],
+   notes:['เตรียมหมวก ร่ม และขวดน้ำส่วนตัว','กิจกรรมเลื่อนได้หากฝนตกหนัก'], ctas:['ร่วมเป็นจิตอาสา · สมัครเลย','ทำดีด้วยกัน · รับเสื้อที่ระลึก']},
+ 'กีฬา / สุขภาพ':{sky:['#ff7a2f','#ffd8a8'],ink:'#5a2108',ground:'track',art:'medal',kicker:'กีฬา · สุขภาพ',
+   slogans:['สุขภาพดี เริ่มที่ตัวเรา','ฟิตกาย ฟิตใจ ไปด้วยกัน','ขยับวันละนิด ชีวิตดีขึ้น'],
+   points:['รับเหรียญที่ระลึกทุกคน','มีจุดบริการน้ำตลอดเส้นทาง','ตรวจสุขภาพเบื้องต้นฟรี','ชิงรางวัลตามรุ่นอายุ','เก็บระยะผ่านแอปสะสมแต้ม','ทีมแพทย์ดูแลตลอดงาน'],
+   notes:['งดดื่มแอลกอฮอล์ก่อนเข้าร่วมกิจกรรม','ผู้มีโรคประจำตัวโปรดปรึกษาแพทย์'], ctas:['สมัครวิ่ง · รับเหรียญพิเศษ','สะสมแต้มสุขภาพ · แลกรางวัล']},
+ 'ประชุม':{sky:['#0c8792','#a6e5e8'],ink:'#06363b',ground:'floor',art:'meeting',kicker:'ประชุม',
+   slogans:['คุยให้ชัด ทำให้ถึง','ทุกความเห็นมีค่า','วางแผนร่วมกัน ก้าวไปพร้อมกัน'],
+   points:['สรุปผลการดำเนินงานล่าสุด','ทบทวนแผนงานไตรมาสถัดไป','อัปเดตความเสี่ยงและปัญหา','ลงมติและมอบหมายงาน','แจ้งวาระล่วงหน้า 3 วัน','บันทึกรายงานการประชุม'],
+   notes:['เข้าร่วมผ่าน MS Teams ได้','โปรดเตรียมเอกสารตามวาระ'], ctas:['ยืนยันการเข้าร่วม · ตอบกลับ','ดูวาระการประชุม · ดาวน์โหลด']},
+ 'สันทนาการ':{sky:['#e23d7c','#ffc2da'],ink:'#4d0d27',ground:'stage',art:'party',kicker:'สันทนาการ',
+   slogans:['สนุกด้วยกัน สุขทั้งองค์กร','ปลดล็อกความสุขหลังเลิกงาน','รวมพลคนทำงาน มาสนุกกัน'],
+   points:['ลุ้นรางวัลใหญ่ตลอดงาน','อาหารและเครื่องดื่มไม่อั้น','ดนตรีสดและการแสดง','เกมสนุกแบ่งทีมชิงรางวัล','แต่งกายตามธีมรับของที่ระลึก','ถ่ายรูปบูธพร้อมพร็อพ'],
+   notes:['ลงทะเบียนหน้างานรับบัตรจับรางวัล','ธีมการแต่งกายแจ้งทางอีเมล'], ctas:['ลงชื่อร่วมงาน · ลุ้นรางวัล','มาสนุกด้วยกัน · ฟรีทุกคน']},
+};
+const DEV_THEME = {
+ 'คอมพิวเตอร์':{sky:['#2563eb','#a9c6ff'],ink:'#0b2259',ground:'desk',kicker:'ครุภัณฑ์คอมพิวเตอร์'},
+ 'เครือข่าย':{sky:['#0f766e','#99e2d6'],ink:'#06352f',ground:'desk',kicker:'อุปกรณ์เครือข่าย'},
+ 'เครื่องมือวัดไฟฟ้า':{sky:['#d97706','#fde1a3'],ink:'#4a2503',ground:'bench',kicker:'เครื่องมือวัดไฟฟ้า'},
+ 'อุปกรณ์ความปลอดภัย':{sky:['#1f87d6','#9fd6f6'],ink:'#0d2a4a',ground:'road',kicker:'อุปกรณ์ความปลอดภัย'},
+ 'ยานพาหนะ':{sky:['#0369a1','#bae6fd'],ink:'#062c45',ground:'road',kicker:'ยานพาหนะ'},
+ 'สำนักงาน':{sky:['#7c3aed','#d9c8ff'],ink:'#2a0f5c',ground:'floor',kicker:'ครุภัณฑ์สำนักงาน'},
+};
+const BN_FONT = `'Leelawadee UI','Kanit','IBM Plex Sans Thai',Tahoma,sans-serif`;
+const thUnits = s => [...String(s)].filter(ch=>!/[ัิ-ฺ็-๎]/.test(ch)).reduce((a,ch)=>a+(/[A-Z0-9]/.test(ch)?1.15:/[a-z]/.test(ch)?0.95:/\s/.test(ch)?0.5:1),0);
+const wordSeg = (typeof Intl!=='undefined' && Intl.Segmenter) ? new Intl.Segmenter('th',{granularity:'word'}) : null;
+// measure with the same system font the SVG image will use
+const _mctx = document.createElement('canvas').getContext('2d');
+function textW(s, fs, weight=800){ _mctx.font = `${weight} ${fs}px ${BN_FONT}`; return _mctx.measureText(s).width; }
+function wrapText2(text, maxW, fs){
+  const words = wordSeg ? Array.from(wordSeg.segment(text), s=>s.segment) : text.split(/(\s+)/);
+  const lines=['']; for(const w of words){ const t=lines[lines.length-1]+w; if(textW(t.trim(),fs)>maxW && lines[lines.length-1].trim()) lines.push(w.trimStart()); else lines[lines.length-1]=t; }
+  return lines.map(l=>l.trim()).filter(Boolean);
+}
+function balancedSplit(text, fs){ // best 2-line break at a word boundary (smallest widest line)
+  const words = wordSeg ? Array.from(wordSeg.segment(text), s=>s.segment) : text.split(/(\s+)/);
+  let best=null;
+  for(let k=1;k<words.length;k++){
+    const a=words.slice(0,k).join('').trim(), b=words.slice(k).join('').trim(); if(!a||!b) continue;
+    const m=Math.max(textW(a,fs),textW(b,fs)); if(!best||m<best.m) best={m,lines:[a,b]};
+  }
+  return best;
+}
+function fitTitle(text, maxW){
+  for(let fs=124; fs>=80; fs-=4) if(textW(text,fs)<=maxW) return {fs, lines:[text]};
+  for(let fs=72; fs>=48; fs-=2){ const b=balancedSplit(text,fs); if(b && b.m<=maxW) return {fs, lines:b.lines}; }
+  return {fs:48, lines:wrapText2(text,maxW,48).slice(0,2)};
+}
+function fitSize(text, maxW, start, min, weight=700){ for(let fs=start; fs>min; fs--) if(textW(text,fs,weight)<=maxW) return fs; return min; }
+function bnGround(type){
+  const city = `<g fill="#fff" opacity=".18"><rect x="40" y="520" width="90" height="140"/><rect x="140" y="470" width="70" height="190"/><rect x="1360" y="500" width="100" height="160"/><rect x="1470" y="450" width="80" height="210"/></g>`;
+  const clouds = `<g fill="#fff" opacity=".82"><ellipse cx="1400" cy="110" rx="110" ry="28"/><ellipse cx="200" cy="258" rx="110" ry="30"/><ellipse cx="280" cy="244" rx="70" ry="28"/></g>`;
+  if(type==='road') return clouds+city+`<rect y="660" width="1600" height="14" fill="#e6ebf2"/><rect y="674" width="1600" height="226" fill="#2d3340"/>`+Array.from({length:7},(_,i)=>`<rect x="${40+i*220}" y="775" width="140" height="14" rx="7" fill="#ffd34d"/>`).join('');
+  if(type==='grass') return clouds+city+`<rect y="660" width="1600" height="240" fill="#4caf50"/><rect y="660" width="1600" height="22" fill="#7fd36f"/>`+Array.from({length:14},(_,i)=>`<path d="M${60+i*112} 760 l10 -28 l8 28 l10 -20 l6 20z" fill="#3b8f3f"/>`).join('');
+  if(type==='track') return clouds+city+`<rect y="660" width="1600" height="240" fill="#c8553a"/><rect y="660" width="1600" height="14" fill="#f2e8dc"/>`+[730,800,870].map(y=>`<rect y="${y}" width="1600" height="6" fill="#fff" opacity=".85"/>`).join('');
+  if(type==='stage') return `<g opacity=".25" fill="#fff"><path d="M300 0 L420 0 L620 660 L120 660Z"/><path d="M1180 0 L1300 0 L1480 660 L980 660Z"/></g><rect y="660" width="1600" height="240" fill="#3b2457"/><rect y="660" width="1600" height="16" fill="#ffcf5a"/>`+Array.from({length:40},()=>{ const x=R(1600), y=R(640); return `<rect x="${x}" y="${y}" width="10" height="18" rx="3" fill="${pick(['#ffd34d','#fff','#7ee0ff','#b9ff66'])}" transform="rotate(${R(90)} ${x+5} ${y+9})" opacity=".85"/>`; }).join('');
+  if(type==='desk') return `<g fill="#fff" opacity=".14"><rect x="1180" y="80" width="300" height="200" rx="12"/><rect x="90" y="330" width="120" height="330" rx="10"/></g><rect y="640" width="1600" height="26" fill="#c98f58"/><rect y="666" width="1600" height="234" fill="#9b6537"/>`;
+  if(type==='bench') return `<g fill="#fff" opacity=".16">${Array.from({length:6},(_,i)=>`<circle cx="${1250+(i%3)*90}" cy="${150+Math.floor(i/3)*90}" r="26"/>`).join('')}</g><rect y="640" width="1600" height="26" fill="#6b7280"/><rect y="666" width="1600" height="234" fill="#4b5563"/>`+Array.from({length:8},(_,i)=>`<rect x="${i*200}" y="666" width="100" height="234" fill="#000" opacity=".06"/>`).join('');
+  return `<rect y="660" width="1600" height="240" fill="#e7d3b6"/><rect y="660" width="1600" height="12" fill="#cdb38f"/>`+Array.from({length:9},(_,i)=>`<rect x="${i*190}" y="672" width="3" height="228" fill="#cdb38f"/>`).join('');
+}
+const BN_ART = {
+ helmet:`<g transform="translate(240,300)">
+  <ellipse cx="205" cy="372" rx="190" ry="22" fill="#000" opacity=".22"/>
+  <clipPath id="hc"><path d="M0 340 Q-6 60 190 24 Q380 0 410 220 L410 340 Z"/></clipPath>
+  <path d="M0 340 Q-6 60 190 24 Q380 0 410 220 L410 340 Z" fill="url(#gHel)" stroke="#c27400" stroke-width="7"/>
+  <g clip-path="url(#hc)"><rect x="172" y="0" width="80" height="350" fill="#fff7ea"/><rect x="200" y="0" width="26" height="350" fill="#e0402f"/></g>
+  <g stroke="#c27400" stroke-width="13" stroke-linecap="round"><path d="M66 124 L84 170"/><path d="M104 104 L122 150"/><path d="M142 90 L158 132"/></g>
+  <rect x="252" y="188" width="160" height="104" rx="10" fill="#2b3240"/><path d="M290 198 L322 198 L304 280 L272 280Z" fill="#fff" opacity=".22"/>
+  <path d="M252 292 L412 292 L412 318 Q412 346 384 346 L252 346Z" fill="#e8edf5" stroke="#98a3b5" stroke-width="5"/>
+  <rect x="40" y="240" width="112" height="40" rx="10" fill="#5b2d8e"/><text x="96" y="270" text-anchor="middle" font-size="25" font-weight="800" fill="#fff" font-family="Segoe UI,Arial">SAFETY</text></g>`,
+ board:`<g transform="translate(230,300)">
+  <ellipse cx="220" cy="372" rx="200" ry="20" fill="#000" opacity=".2"/>
+  <g stroke="#6b4a2b" stroke-width="14" stroke-linecap="round"><path d="M110 250 L60 370"/><path d="M330 250 L380 370"/><path d="M220 250 L220 372"/></g>
+  <rect x="20" y="20" width="400" height="250" rx="16" fill="#fff" stroke="#2b3240" stroke-width="8"/>
+  <rect x="190" y="0" width="60" height="26" rx="8" fill="#2b3240"/>
+  <rect x="60" y="56" width="170" height="16" rx="8" fill="#c9cff9"/><rect x="60" y="84" width="120" height="12" rx="6" fill="#e2e5fb"/>
+  <g><rect x="70" y="190" width="44" height="54" rx="6" fill="#ffb84d"/><rect x="130" y="160" width="44" height="84" rx="6" fill="#5b8cff"/><rect x="190" y="130" width="44" height="114" rx="6" fill="#2ec27e"/><rect x="250" y="100" width="44" height="144" rx="6" fill="#ff6b8a"/></g>
+  <path d="M300 96 L360 60" stroke="#2b3240" stroke-width="6" stroke-linecap="round"/><circle cx="360" cy="60" r="8" fill="#e0402f"/></g>`,
+ tree:`<g transform="translate(250,250)">
+  <ellipse cx="200" cy="420" rx="170" ry="20" fill="#000" opacity=".2"/>
+  <rect x="182" y="230" width="36" height="140" rx="12" fill="#8a5a2f"/>
+  <circle cx="200" cy="150" r="120" fill="#2e9e4f"/><circle cx="110" cy="200" r="80" fill="#38b35b"/><circle cx="292" cy="200" r="80" fill="#38b35b"/><circle cx="200" cy="90" r="78" fill="#4cc56c"/>
+  <circle cx="150" cy="120" r="26" fill="#fff" opacity=".16"/>
+  <path d="M120 360 L280 360 L258 420 L142 420Z" fill="#d9773a"/><rect x="110" y="344" width="180" height="26" rx="8" fill="#b85f2b"/>
+  <path d="M330 70 c0 -16 22 -16 22 0 c0 -16 22 -16 22 0 c0 18 -22 28 -22 34 c0 -6 -22 -16 -22 -34z" fill="#ff5d7a"/>
+  <path d="M40 90 c0 -12 16 -12 16 0 c0 -12 16 -12 16 0 c0 13 -16 20 -16 25 c0 -5 -16 -12 -16 -25z" fill="#ff8aa0"/></g>`,
+ medal:`<g transform="translate(250,250)">
+  <ellipse cx="200" cy="420" rx="150" ry="18" fill="#000" opacity=".2"/>
+  <path d="M110 0 L190 0 L240 150 L170 170Z" fill="#2563eb"/><path d="M290 0 L210 0 L160 150 L230 170Z" fill="#e0402f"/>
+  <circle cx="200" cy="270" r="140" fill="#c98a00"/><circle cx="200" cy="270" r="122" fill="url(#gGold)"/><circle cx="200" cy="270" r="92" fill="none" stroke="#c98a00" stroke-width="6" stroke-dasharray="10 10"/>
+  <path d="M200 205 L219 248 L266 252 L230 283 L241 329 L200 305 L159 329 L170 283 L134 252 L181 248Z" fill="#fff6c9" stroke="#c98a00" stroke-width="5" stroke-linejoin="round"/></g>`,
+ meeting:`<g transform="translate(200,280)">
+  <ellipse cx="240" cy="380" rx="230" ry="20" fill="#000" opacity=".2"/>
+  <rect x="20" y="250" width="440" height="34" rx="14" fill="#7a4b2a"/><rect x="60" y="284" width="20" height="96" fill="#5e3920"/><rect x="400" y="284" width="20" height="96" fill="#5e3920"/>
+  <path d="M150 250 L180 160 L320 160 L300 250Z" fill="#2b3240"/><rect x="186" y="168" width="126" height="74" rx="4" fill="#9fe3e6" transform="skewX(-12) translate(36 0)"/>
+  <rect x="120" y="244" width="200" height="12" rx="6" fill="#4a5262"/>
+  <rect x="360" y="206" width="44" height="46" rx="8" fill="#fff"/><path d="M404 216 q20 4 0 26" stroke="#fff" stroke-width="7" fill="none"/>
+  <g><rect x="0" y="20" width="200" height="110" rx="28" fill="#fff"/><path d="M60 128 L50 170 L100 128Z" fill="#fff"/><circle cx="60" cy="75" r="11" fill="#0c8792"/><circle cx="100" cy="75" r="11" fill="#0c8792"/><circle cx="140" cy="75" r="11" fill="#0c8792"/></g>
+  <g><rect x="260" y="-20" width="190" height="100" rx="26" fill="#ffd34d"/><path d="M400 78 L420 116 L370 78Z" fill="#ffd34d"/><rect x="292" y="14" width="126" height="12" rx="6" fill="#06363b" opacity=".7"/><rect x="292" y="40" width="90" height="12" rx="6" fill="#06363b" opacity=".45"/></g></g>`,
+ party:`<g transform="translate(230,230)">
+  <ellipse cx="220" cy="440" rx="190" ry="20" fill="#000" opacity=".22"/>
+  <path d="M110 200 Q100 300 160 330" stroke="#fff" stroke-width="3" fill="none"/><path d="M220 150 Q240 280 200 330" stroke="#fff" stroke-width="3" fill="none"/><path d="M330 210 Q330 300 260 330" stroke="#fff" stroke-width="3" fill="none"/>
+  <ellipse cx="110" cy="140" rx="66" ry="80" fill="#ffd34d"/><ellipse cx="220" cy="90" rx="70" ry="86" fill="#7ee0ff"/><ellipse cx="330" cy="150" rx="64" ry="78" fill="#b9ff66"/>
+  <ellipse cx="90" cy="110" rx="14" ry="22" fill="#fff" opacity=".5"/><ellipse cx="198" cy="58" rx="14" ry="22" fill="#fff" opacity=".5"/><ellipse cx="312" cy="122" rx="12" ry="20" fill="#fff" opacity=".5"/>
+  <rect x="110" y="320" width="220" height="120" rx="12" fill="#ff5d7a"/><rect x="96" y="296" width="248" height="40" rx="10" fill="#ff7d96"/>
+  <rect x="204" y="296" width="32" height="144" fill="#ffd34d"/><path d="M220 296 C180 250 150 280 220 296 C290 280 260 250 220 296Z" fill="#ffd34d" stroke="#e0a800" stroke-width="4"/></g>`,
+};
+function emojiArt(icon){
+  return `<g transform="translate(450,480)"><ellipse cx="0" cy="190" rx="170" ry="20" fill="#000" opacity=".2"/><circle r="175" fill="#fff" opacity=".95"/><circle r="175" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="10"/>
+    <text y="12" text-anchor="middle" dominant-baseline="middle" font-size="210" font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif">${icon}</text></g>`;
+}
+function bannerSvg(o){
+  const {fs, lines} = fitTitle(o.title, 1400);
+  const b1 = lines.length===1 ? 92 + fs*0.86 : 88 + fs*0.86, lh = fs*1.08;
+  const titleSvg = lines.map((l,k)=>`<text x="800" y="${b1 + k*lh}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" stroke="${o.ink}" stroke-width="${Math.round(fs*0.13)}" stroke-linejoin="round" paint-order="stroke" font-family="${BN_FONT}">${esc(l)}</text>`).join('');
+  const subFs = lines.length===1 ? 40 : 34;
+  const subY = Math.min(b1 + (lines.length-1)*lh + (lines.length===1?62:50), 292);
+  const pts = o.points.slice(0,3).map((p,k)=>{
+    const y=402+k*70, pfs=fitSize(p, 520, 34, 20);
+    return `<circle cx="920" cy="${y-11}" r="22" fill="#22a45d"/><path d="M909 ${y-11} l8 8 l14 -16" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="960" y="${y}" font-size="${pfs}" font-weight="700" fill="#16324f" font-family="${BN_FONT}">${esc(p)}</text>`;}).join('');
+  const ctaFs=fitSize(o.cta, 900, 34, 22, 800), ctaW=Math.max(360, textW(o.cta,ctaFs,800)+110);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.sky[0]}"/><stop offset="1" stop-color="${o.sky[1]}"/></linearGradient>
+<radialGradient id="gGlow"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="gHel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd650"/><stop offset="1" stop-color="#f4a31b"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f2b000"/></linearGradient>
+<linearGradient id="gCta" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd86b"/><stop offset="1" stop-color="#f2b22a"/></linearGradient>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity=".18"/></filter></defs>
+<rect width="1600" height="900" fill="url(#gSky)"/>
+${bnGround(o.ground)}
+<circle cx="450" cy="480" r="300" fill="url(#gGlow)"/>
+<text x="800" y="62" text-anchor="middle" font-size="34" font-weight="700" fill="#fff" letter-spacing="2" font-family="${BN_FONT}">${esc(o.kicker)}</text>
+${titleSvg}
+<text x="800" y="${subY}" text-anchor="middle" font-size="${fitSize(o.subtitle,1200,subFs,22)}" font-weight="700" fill="${o.ink}" font-family="${BN_FONT}">${esc(o.subtitle)}</text>
+${o.art}
+<g transform="translate(620,350)"><circle r="56" fill="#fff"/><circle r="45" fill="#22a45d"/><path d="M-20 0 l13 14 l28 -30" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="860" y="330" width="650" height="300" rx="36" fill="#fff" filter="url(#sh)"/>
+${pts}
+<text x="1185" y="600" text-anchor="middle" font-size="${fitSize(o.note,600,22,14,400)}" fill="#6b7a8c" font-family="${BN_FONT}">${esc(o.note)}</text>
+<rect x="${800-ctaW/2}" y="800" width="${ctaW}" height="62" rx="31" fill="url(#gCta)"/>
+<text x="800" y="842" text-anchor="middle" font-size="${ctaFs}" font-weight="800" fill="#16324f" font-family="${BN_FONT}">${esc(o.cta)}</text>
+</svg>`;
+}
+function activityBanner(a){
+  const t=ACT_THEME[a.category];
+  return bannerSvg({sky:t.sky, ink:t.ink, ground:t.ground, art:BN_ART[t.art], kicker:t.kicker, title:a.name,
+    subtitle:a.slogan, points:a.highlights, note:`วิทยากร ${a.speaker} · ${a.venue}`, cta:a.cta});
+}
+const svgUrl = s => 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+
+/* ---------- DEVICE ILLUSTRATIONS (flat vector, 800x600) ---------- */
+const DEV_ART_KEY = {'โน้ตบุ๊ก':'laptop','คอมพิวเตอร์ตั้งโต๊ะ':'desktop','เครื่องพิมพ์':'printer','เครื่องฉายโปรเจคเตอร์':'projector','เราเตอร์ไร้สาย':'router',
+  'สวิตช์เครือข่าย':'switch','มัลติมิเตอร์ดิจิทัล':'multimeter','แคลมป์มิเตอร์':'clamp','เครื่องทดสอบความเป็นฉนวน':'insulation','หมวกนิรภัย':'helmet',
+  'ถุงมือยางกันไฟฟ้า':'gloves','เสื้อสะท้อนแสง':'vest','เข็มขัดนิรภัยแบบเต็มตัว':'harness','ถังดับเพลิง':'extinguisher','รถกระบะปฏิบัติงาน':'pickup',
+  'รถกระเช้า':'bucket','เก้าอี้สำนักงาน':'chair','เครื่องปรับอากาศ':'aircon','เครื่องสแกนเอกสาร':'scanner'};
+const TH_COLOR = {'ขาว':'#f4f6f8','เหลือง':'#ffc928','น้ำเงิน':'#2563eb','ส้ม':'#f97316','ดำ':'#2d3440','เทา':'#8a93a3','เหลืองมะนาว':'#c6f432'};
+function specColor(d, fallback){ const s=d.specs.find(x=>x.startsWith('สี ')); return s ? (TH_COLOR[s.slice(3)]||fallback) : fallback; }
+const shadeOf = (hex, f) => '#'+hex.slice(1).match(/../g).map(h=>Math.max(0,Math.min(255,Math.round(parseInt(h,16)*f))).toString(16).padStart(2,'0')).join('');
+const DEV_ART = {
+ laptop:c=>`<ellipse cx="400" cy="468" rx="300" ry="20" fill="#000" opacity=".15"/>
+  <rect x="225" y="105" width="350" height="250" rx="18" fill="${c}"/><rect x="244" y="124" width="312" height="212" rx="6" fill="url(#scr)"/>
+  <rect x="268" y="150" width="140" height="14" rx="7" fill="#fff" opacity=".85"/><rect x="268" y="176" width="100" height="10" rx="5" fill="#fff" opacity=".5"/>
+  <rect x="268" y="210" width="120" height="96" rx="10" fill="#fff" opacity=".25"/><rect x="402" y="210" width="130" height="44" rx="10" fill="#fff" opacity=".35"/><rect x="402" y="262" width="130" height="44" rx="10" fill="#fff" opacity=".2"/>
+  <path d="M190 355 L610 355 L680 440 Q684 456 668 456 L132 456 Q116 456 120 440 Z" fill="#cfd5de"/><path d="M190 355 L610 355 L650 405 L150 405 Z" fill="#e3e7ed"/>
+  ${Array.from({length:3},(_,r)=>Array.from({length:12},(_,k)=>`<rect x="${205+k*33+r*-7}" y="${364+r*13}" width="26" height="9" rx="2" fill="#9aa3b1"/>`).join('')).join('')}
+  <rect x="350" y="414" width="100" height="30" rx="5" fill="#d3d8e0"/><rect x="132" y="452" width="536" height="6" rx="3" fill="#aab2bf"/>`,
+ desktop:c=>`<ellipse cx="400" cy="480" rx="320" ry="18" fill="#000" opacity=".14"/>
+  <rect x="160" y="80" width="400" height="260" rx="16" fill="${c}"/><rect x="178" y="98" width="364" height="216" rx="6" fill="url(#scr)"/>
+  <rect x="200" y="124" width="160" height="16" rx="8" fill="#fff" opacity=".85"/><rect x="200" y="160" width="320" height="120" rx="10" fill="#fff" opacity=".22"/>
+  <rect x="340" y="340" width="40" height="70" fill="#9aa3b1"/><ellipse cx="360" cy="414" rx="90" ry="16" fill="#b8c0cc"/>
+  <rect x="590" y="190" width="120" height="270" rx="14" fill="#3b4252"/><rect x="606" y="214" width="88" height="10" rx="5" fill="#2d3440"/><rect x="606" y="234" width="88" height="10" rx="5" fill="#2d3440"/><circle cx="650" cy="290" r="9" fill="#22c55e"/>
+  <rect x="190" y="440" width="330" height="30" rx="8" fill="#e3e7ed"/>${Array.from({length:14},(_,k)=>`<rect x="${200+k*22.5}" y="447" width="17" height="8" rx="2" fill="#aab2bf"/>`).join('')}
+  <rect x="550" y="440" width="34" height="50" rx="17" fill="#e3e7ed"/>`,
+ printer:c=>`<ellipse cx="400" cy="470" rx="250" ry="18" fill="#000" opacity=".14"/>
+  <rect x="270" y="80" width="260" height="150" rx="6" fill="#fff" stroke="#d6dbe3" stroke-width="3" transform="rotate(-6 400 160)"/>
+  <rect x="190" y="190" width="420" height="210" rx="26" fill="${c}"/><rect x="190" y="190" width="420" height="58" rx="26" fill="${shadeOf(c,.9)}"/>
+  <rect x="470" y="206" width="100" height="28" rx="6" fill="#3b82f6"/><circle cx="586" cy="220" r="8" fill="#22c55e"/>
+  <rect x="240" y="300" width="320" height="14" rx="7" fill="#2d3440"/>
+  <rect x="270" y="308" width="260" height="92" fill="#fff" stroke="#e3e7ed" stroke-width="2"/>${[330,350,370].map(y=>`<rect x="295" y="${y}" width="${R(120)+90}" height="7" rx="3" fill="#cbd2dc"/>`).join('')}
+  <rect x="220" y="400" width="360" height="40" rx="12" fill="${shadeOf(c,.82)}"/>`,
+ projector:c=>`<path d="M245 270 L10 140 L10 470 L245 340 Z" fill="#fff" opacity=".35"/><ellipse cx="400" cy="440" rx="230" ry="16" fill="#000" opacity=".15"/>
+  <rect x="210" y="230" width="400" height="190" rx="34" fill="${c}"/><rect x="210" y="230" width="400" height="60" rx="30" fill="#fff" opacity=".25"/>
+  <circle cx="300" cy="325" r="70" fill="#2d3440"/><circle cx="300" cy="325" r="50" fill="url(#lens)"/><circle cx="284" cy="308" r="14" fill="#fff" opacity=".6"/>
+  ${Array.from({length:6},(_,k)=>`<rect x="430" y="${300+k*16}" width="140" height="7" rx="3.5" fill="#000" opacity=".18"/>`).join('')}
+  <circle cx="560" cy="262" r="7" fill="#22c55e"/><rect x="240" y="420" width="40" height="18" rx="5" fill="#2d3440"/><rect x="540" y="420" width="40" height="18" rx="5" fill="#2d3440"/>`,
+ router:c=>`<ellipse cx="400" cy="440" rx="240" ry="18" fill="#000" opacity=".15"/>
+  ${[250,340,460,550].map((x,k)=>`<rect x="${x-11}" y="110" width="22" height="210" rx="11" fill="${shadeOf(c,.85)}" transform="rotate(${[-14,-5,5,14][k]} ${x} 320)"/>`).join('')}
+  <rect x="190" y="300" width="420" height="110" rx="30" fill="${c}"/><path d="M220 300 L580 300 Q610 300 610 330 L190 330 Q190 300 220 300Z" fill="#fff" opacity=".18"/>
+  ${Array.from({length:6},(_,k)=>`<circle cx="${280+k*48}" cy="370" r="8" fill="${k<4?'#22c55e':'#3b82f6'}"/>`).join('')}`,
+ switch:c=>`<ellipse cx="400" cy="420" rx="330" ry="16" fill="#000" opacity=".14"/>
+  <rect x="80" y="230" width="640" height="150" rx="12" fill="${c}"/><rect x="60" y="240" width="30" height="130" rx="6" fill="#9aa3b1"/><rect x="710" y="240" width="30" height="130" rx="6" fill="#9aa3b1"/>
+  <circle cx="75" cy="262" r="6" fill="#5b6472"/><circle cx="75" cy="348" r="6" fill="#5b6472"/><circle cx="725" cy="262" r="6" fill="#5b6472"/><circle cx="725" cy="348" r="6" fill="#5b6472"/>
+  ${[0,1].map(r=>Array.from({length:12},(_,k)=>`<rect x="${130+k*44}" y="${270+r*52}" width="34" height="30" rx="3" fill="#161a21"/><rect x="${137+k*44}" y="${273+r*52}" width="20" height="4" fill="#d4a72c"/><circle cx="${142+k*44}" cy="${308+r*52-46+38}" r="3" fill="${Math.random()<.7?'#22c55e':'#f59e0b'}"/>`).join('')).join('')}
+  <path d="M170 360 C 170 430 230 470 260 520" stroke="#3b82f6" stroke-width="10" fill="none"/><path d="M302 360 C 302 440 340 480 360 540" stroke="#f2b705" stroke-width="10" fill="none"/><path d="M478 360 C 478 440 520 470 560 530" stroke="#3b82f6" stroke-width="10" fill="none"/>`,
+ multimeter:c=>`<ellipse cx="400" cy="500" rx="230" ry="16" fill="#000" opacity=".14"/>
+  <path d="M360 430 C 300 520 200 470 150 520" stroke="#e0402f" stroke-width="9" fill="none"/><path d="M440 430 C 500 520 600 470 650 520" stroke="#222" stroke-width="9" fill="none"/>
+  <rect x="120" y="500" width="90" height="22" rx="11" fill="#e0402f" transform="rotate(-20 165 511)"/><rect x="600" y="500" width="90" height="22" rx="11" fill="#222" transform="rotate(20 645 511)"/>
+  <rect x="290" y="70" width="220" height="390" rx="36" fill="${c}"/><rect x="310" y="90" width="180" height="350" rx="24" fill="#2d3440"/>
+  <rect x="330" y="112" width="140" height="72" rx="8" fill="#c8e6b5"/><text x="400" y="163" text-anchor="middle" font-family="Consolas,monospace" font-size="38" font-weight="700" fill="#1b1f27">${(Math.random()*400).toFixed(2)}</text>
+  <circle cx="400" cy="290" r="62" fill="#4a5262"/><circle cx="400" cy="290" r="44" fill="#2d3440"/><rect x="394" y="232" width="12" height="40" rx="6" fill="${c}" transform="rotate(${R(360)} 400 290)"/>
+  ${[355,400,445].map((x,k)=>`<circle cx="${x}" cy="400" r="15" fill="#111"/><circle cx="${x}" cy="400" r="8" fill="${k===0?'#e0402f':'#555'}"/>`).join('')}`,
+ clamp:c=>`<ellipse cx="400" cy="500" rx="150" ry="14" fill="#000" opacity=".14"/>
+  <path d="M362 96 A82 82 0 1 0 438 96" stroke="#2d3440" stroke-width="36" fill="none" stroke-linecap="round" transform="translate(0 70)"/>
+  <rect x="320" y="230" width="160" height="270" rx="32" fill="${c}"/><rect x="336" y="248" width="128" height="234" rx="20" fill="#2d3440"/>
+  <rect x="350" y="264" width="100" height="56" rx="6" fill="#c8e6b5"/><text x="400" y="303" text-anchor="middle" font-family="Consolas,monospace" font-size="28" font-weight="700" fill="#1b1f27">${R(600)}A</text>
+  <circle cx="400" cy="380" r="38" fill="#4a5262"/><circle cx="400" cy="380" r="26" fill="#2d3440"/><rect x="396" y="350" width="8" height="26" rx="4" fill="${c}"/>
+  <rect x="470" y="250" width="34" height="80" rx="14" fill="${shadeOf(c,.8)}"/><circle cx="380" cy="452" r="9" fill="#e0402f"/><circle cx="420" cy="452" r="9" fill="#111"/>`,
+ insulation:c=>`<ellipse cx="400" cy="470" rx="270" ry="18" fill="#000" opacity=".15"/>
+  <path d="M300 190 Q300 120 400 120 Q500 120 500 190" stroke="#2d3440" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <rect x="160" y="180" width="480" height="270" rx="26" fill="${c}"/><rect x="182" y="202" width="436" height="226" rx="16" fill="#2d3440"/>
+  <rect x="206" y="222" width="230" height="140" rx="10" fill="#f6f2e4"/><path d="M236 340 A90 90 0 0 1 406 340" stroke="#1b1f27" stroke-width="3" fill="none"/>
+  ${Array.from({length:9},(_,k)=>{const a=Math.PI*(1+k/8);return `<line x1="${321+Math.cos(a)*84}" y1="${340+Math.sin(a)*84}" x2="${321+Math.cos(a)*72}" y2="${340+Math.sin(a)*72}" stroke="#1b1f27" stroke-width="3"/>`;}).join('')}
+  <line x1="321" y1="340" x2="${321+Math.cos(Math.PI*1.3)*80}" y2="${340+Math.sin(Math.PI*1.3)*80}" stroke="#e0402f" stroke-width="5" stroke-linecap="round"/><circle cx="321" cy="340" r="8" fill="#1b1f27"/>
+  <circle cx="530" cy="280" r="50" fill="#4a5262"/><circle cx="530" cy="280" r="34" fill="#1b1f27"/><rect x="525" y="240" width="10" height="34" rx="5" fill="${c}"/>
+  ${['#e0402f','#111','#22c55e'].map((f,k)=>`<circle cx="${250+k*70}" cy="398" r="17" fill="#111"/><circle cx="${250+k*70}" cy="398" r="10" fill="${f}"/>`).join('')}<rect x="470" y="380" width="120" height="30" rx="8" fill="#e0402f"/>`,
+ helmet:c=>`<ellipse cx="400" cy="460" rx="250" ry="20" fill="#000" opacity=".16"/>
+  <path d="M170 400 Q170 140 400 120 Q630 140 630 400 Z" fill="${c}"/><path d="M370 122 L430 122 Q440 260 430 400 L370 400 Q360 260 370 122Z" fill="${shadeOf(c,.88)}"/>
+  <path d="M230 380 Q240 220 330 160" stroke="#fff" stroke-width="18" fill="none" opacity=".35" stroke-linecap="round"/>
+  <path d="M110 400 Q110 380 140 378 L660 378 Q700 380 700 410 Q700 428 670 428 L140 428 Q110 428 110 400Z" fill="${shadeOf(c,.8)}"/>
+  <rect x="250" y="300" width="100" height="36" rx="8" fill="#fff" opacity=".9"/><text x="300" y="326" text-anchor="middle" font-family="Segoe UI,Arial" font-size="20" font-weight="800" fill="${shadeOf(c,.5)}">SAFETY</text>`,
+ gloves:c=>{ const g=(fill)=>`<path d="M330 470 L330 300 Q300 290 290 260 L262 205 Q252 182 272 174 Q290 168 302 186 L336 244 L346 150 Q348 126 371 127 Q393 128 392 152 L394 240 L398 118 Q400 94 423 95 Q446 96 445 120 L442 240 L452 138 Q455 114 477 116 Q499 119 496 143 L486 262 L496 196 Q500 174 520 176 Q540 179 537 202 L522 330 Q512 400 484 430 L480 470 Z" fill="${fill}"/><rect x="318" y="462" width="176" height="76" rx="12" fill="${shadeOf(fill,.82)}"/>`;
+   return `<ellipse cx="400" cy="548" rx="250" ry="16" fill="#000" opacity=".14"/><g transform="translate(-110 -20) rotate(-10 400 330)" opacity=".95">${g(shadeOf(c,.85))}</g><g transform="translate(90 10) rotate(8 400 330)">${g(c)}</g>`; },
+ vest:c=>`<ellipse cx="400" cy="548" rx="230" ry="16" fill="#000" opacity=".14"/>
+  <clipPath id="vc"><path d="M250 90 L335 90 L400 230 L465 90 L550 90 L565 190 Q610 220 612 300 L612 510 Q612 530 592 530 L208 530 Q188 530 188 510 L188 300 Q190 220 235 190 Z"/></clipPath>
+  <path d="M250 90 L335 90 L400 230 L465 90 L550 90 L565 190 Q610 220 612 300 L612 510 Q612 530 592 530 L208 530 Q188 530 188 510 L188 300 Q190 220 235 190 Z" fill="${c}"/>
+  <g clip-path="url(#vc)"><rect x="150" y="380" width="500" height="40" fill="#d8dde6"/><rect x="150" y="396" width="500" height="8" fill="#fff"/><rect x="150" y="450" width="500" height="40" fill="#d8dde6"/><rect x="150" y="466" width="500" height="8" fill="#fff"/>
+  <rect x="268" y="80" width="40" height="300" fill="#d8dde6"/><rect x="284" y="80" width="8" height="300" fill="#fff"/><rect x="492" y="80" width="40" height="300" fill="#d8dde6"/><rect x="508" y="80" width="8" height="300" fill="#fff"/></g>
+  <line x1="400" y1="232" x2="400" y2="530" stroke="${shadeOf(c,.7)}" stroke-width="4" stroke-dasharray="10 8"/>`,
+ harness:c=>`<ellipse cx="400" cy="560" rx="200" ry="14" fill="#000" opacity=".12"/>
+  <path d="M330 60 Q400 30 470 60 L520 120 Q600 140 600 220 L590 380 L540 380 L530 300 L520 560 L420 560 L400 400 L380 560 L280 560 L270 300 L260 380 L210 380 L200 220 Q200 140 280 120 Z" fill="#e5e9f0"/>
+  <g stroke="${c}" stroke-width="26" fill="none" stroke-linecap="round"><path d="M320 120 L330 400"/><path d="M480 120 L470 400"/><path d="M325 250 L475 250"/><path d="M290 400 L510 400"/><path d="M330 400 Q300 470 350 500 Q390 470 395 420"/><path d="M470 400 Q500 470 450 500 Q410 470 405 420"/></g>
+  <g fill="#2d3440"><rect x="380" y="238" width="40" height="24" rx="5"/><rect x="306" y="388" width="34" height="24" rx="5"/><rect x="460" y="388" width="34" height="24" rx="5"/></g>
+  <circle cx="400" cy="100" r="26" fill="none" stroke="#9aa3b1" stroke-width="10"/>`,
+ extinguisher:c=>`<ellipse cx="400" cy="528" rx="140" ry="14" fill="#000" opacity=".16"/>
+  <path d="M440 150 C 540 150 560 260 520 380 L505 420" stroke="#1b1f27" stroke-width="16" fill="none" stroke-linecap="round"/><rect x="490" y="410" width="34" height="60" rx="8" fill="#1b1f27" transform="rotate(10 507 440)"/>
+  <path d="M330 220 Q330 170 400 170 Q470 170 470 220 L470 500 Q470 520 450 520 L350 520 Q330 520 330 500 Z" fill="${c}"/>
+  <rect x="346" y="200" width="16" height="300" rx="8" fill="#fff" opacity=".3"/><rect x="352" y="300" width="96" height="130" rx="8" fill="#fff"/>
+  <path d="M400 320 c-20 26 -24 40 -12 60 c4 -14 8 -18 12 -26 c4 10 14 18 10 36 c18 -14 16 -44 -10 -70z" fill="${c}"/><rect x="368" y="400" width="64" height="8" rx="4" fill="#cbd2dc"/>
+  <rect x="378" y="118" width="44" height="56" rx="6" fill="#2d3440"/><path d="M380 122 L300 92 Q290 90 292 100 L300 110 L380 138Z" fill="#9aa3b1"/><path d="M420 122 L480 108 L482 122 L420 140Z" fill="#9aa3b1"/>
+  <circle cx="436" cy="190" r="0" fill="none"/><circle cx="452" cy="152" r="18" fill="#fff" stroke="#2d3440" stroke-width="5"/><line x1="452" y1="152" x2="462" y2="142" stroke="#22c55e" stroke-width="4"/>`,
+ pickup:c=>`<ellipse cx="410" cy="482" rx="330" ry="18" fill="#000" opacity=".16"/>
+  <path d="M110 420 L110 330 Q110 312 128 310 L250 298 L325 222 Q336 212 352 212 L480 212 Q496 212 502 226 L530 298 L700 298 Q714 298 714 312 L714 420 Q714 432 702 432 L122 432 Q110 432 110 420Z" fill="${c}"/>
+  <path d="M340 230 L478 230 L506 298 L272 298 Z" fill="#2d3440"/><rect x="398" y="230" width="10" height="68" fill="${c}"/>
+  <path d="M110 360 L714 360" stroke="#000" stroke-opacity=".12" stroke-width="4"/><rect x="530" y="298" width="6" height="134" fill="#000" opacity=".12"/>
+  <rect x="98" y="400" width="40" height="26" rx="6" fill="#9aa3b1"/><rect x="692" y="400" width="34" height="26" rx="6" fill="#9aa3b1"/><rect x="112" y="324" width="26" height="18" rx="5" fill="#fff6c9"/><rect x="700" y="320" width="14" height="28" rx="4" fill="#e0402f"/>
+  ${[230,600].map(x=>`<circle cx="${x}" cy="432" r="66" fill="#1b1f27"/><circle cx="${x}" cy="432" r="34" fill="#cfd5de"/><circle cx="${x}" cy="432" r="12" fill="#6b7280"/>`).join('')}
+  <rect x="420" y="312" width="40" height="8" rx="4" fill="#000" opacity=".25"/>`,
+ bucket:c=>`<ellipse cx="400" cy="500" rx="340" ry="16" fill="#000" opacity=".16"/>
+  <path d="M470 330 L640 120" stroke="#ffc928" stroke-width="30" stroke-linecap="round"/><path d="M640 120 L560 60" stroke="#ffc928" stroke-width="24" stroke-linecap="round"/>
+  <rect x="500" y="20" width="110" height="80" rx="10" fill="#f4f6f8" stroke="#2d3440" stroke-width="6"/><rect x="500" y="20" width="110" height="18" fill="#ffc928"/>
+  <rect x="300" y="330" width="410" height="90" rx="8" fill="#cfd5de"/><rect x="440" y="300" width="70" height="40" rx="6" fill="#4a5262"/>
+  <path d="M90 440 L90 330 Q90 300 120 296 L200 290 L230 230 Q236 220 250 220 L320 220 Q334 220 334 234 L334 440Z" fill="${c}"/><path d="M240 240 L316 240 L316 290 L214 290Z" fill="#2d3440"/>
+  <rect x="90" y="410" width="620" height="30" fill="#3b4252"/>${[170,520,640].map(x=>`<circle cx="${x}" cy="446" r="52" fill="#1b1f27"/><circle cx="${x}" cy="446" r="24" fill="#cfd5de"/>`).join('')}
+  <rect x="96" y="336" width="20" height="16" rx="4" fill="#fff6c9"/><rect x="150" y="270" width="60" height="10" rx="5" fill="#f97316"/>`,
+ chair:c=>`<ellipse cx="400" cy="540" rx="200" ry="16" fill="#000" opacity=".15"/>
+  <rect x="300" y="60" width="200" height="240" rx="70" fill="${c}"/>${Array.from({length:5},(_,k)=>`<rect x="330" y="${100+k*36}" width="140" height="6" rx="3" fill="#fff" opacity=".12"/>`).join('')}
+  <rect x="385" y="290" width="30" height="40" fill="#4a5262"/>
+  <path d="M250 320 L250 290 Q250 276 264 276 L300 276" stroke="#4a5262" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M550 320 L550 290 Q550 276 536 276 L500 276" stroke="#4a5262" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <rect x="260" y="318" width="280" height="64" rx="32" fill="${shadeOf(c,.9)}"/>
+  <rect x="388" y="380" width="24" height="90" fill="#9aa3b1"/>
+  ${[[250,505],[320,525],[480,525],[550,505],[400,510]].map(([x,y])=>`<path d="M400 470 L${x} ${y}" stroke="#4a5262" stroke-width="16" stroke-linecap="round"/><circle cx="${x}" cy="${y+12}" r="13" fill="#1b1f27"/>`).join('')}`,
+ aircon:c=>`<rect x="0" y="0" width="800" height="600" fill="#fff" opacity=".25"/>
+  <rect x="120" y="170" width="560" height="190" rx="40" fill="${c}" stroke="#d6dbe3" stroke-width="4"/><rect x="120" y="170" width="560" height="60" rx="40" fill="#fff" opacity=".6"/>
+  <rect x="160" y="318" width="480" height="24" rx="12" fill="#cfd5de"/><rect x="180" y="326" width="440" height="6" rx="3" fill="#aab2bf"/>
+  <text x="600" y="282" text-anchor="end" font-family="Segoe UI,Arial" font-size="26" font-weight="700" fill="#38bdf8">${rint(18,26)}°</text><circle cx="616" cy="274" r="5" fill="#22c55e"/>
+  ${[0,1,2].map(k=>`<path d="M${240+k*120} 380 q20 30 0 60 q-20 30 0 60" stroke="#7dd3fc" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/>`).join('')}`,
+ scanner:c=>`<ellipse cx="400" cy="470" rx="270" ry="18" fill="#000" opacity=".15"/>
+  <path d="M170 300 L630 300 L590 120 L210 120 Z" fill="${shadeOf(c,1.15)}"/><path d="M200 290 L600 290 L568 140 L232 140 Z" fill="#f4f6f8"/>
+  <rect x="160" y="300" width="480" height="140" rx="22" fill="${c}"/><rect x="190" y="316" width="420" height="18" rx="4" fill="#9fe3a7"/><rect x="190" y="320" width="420" height="5" fill="#22c55e"/>
+  <rect x="480" y="370" width="110" height="40" rx="8" fill="#1b1f27"/><circle cx="210" cy="400" r="10" fill="#22c55e"/><circle cx="244" cy="400" r="10" fill="#9aa3b1"/>`,
+};
+const DEV_DEFAULT_COLOR = {laptop:['#2d3440','#8a93a3','#1e3a8a'],desktop:['#2d3440','#1b1f27'],printer:['#eef1f5','#e3e7ed'],projector:['#eef1f5','#2d3440'],router:['#2d3440','#f4f6f8'],
+  switch:['#3b4252','#1e3a5f'],multimeter:['#ffc928','#e0402f','#f97316'],clamp:['#ffc928','#e0402f'],insulation:['#f97316','#2563eb','#e0402f'],helmet:['#ffc928','#f4f6f8','#2563eb','#f97316'],
+  gloves:['#e0402f','#ffc928','#f97316'],vest:['#f97316','#c6f432'],harness:['#f97316','#ffc928','#2563eb'],extinguisher:['#e0262f'],pickup:['#f4f6f8','#9aa3b1','#2d3440','#b91c1c','#1e3a8a'],
+  bucket:['#f4f6f8','#2563eb'],chair:['#2d3440','#8a93a3','#2563eb'],aircon:['#f4f6f8'],scanner:['#3b4252','#2d3440']};
+function deviceImage(d){
+  const key = DEV_ART_KEY[d.type], t = DEV_THEME[d.category];
+  const color = specColor(d, pick(DEV_DEFAULT_COLOR[key]||['#8a93a3']));
+  const art = key ? DEV_ART[key](color) : `<text x="400" y="320" text-anchor="middle" dominant-baseline="middle" font-size="260" font-family="'Segoe UI Emoji',sans-serif">${d.icon}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<defs><radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${t.sky[1]}"/></radialGradient>
+<linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8ef7"/><stop offset="1" stop-color="#8fd0ff"/></linearGradient>
+<radialGradient id="lens" cx="40%" cy="40%"><stop offset="0" stop-color="#9fd6ff"/><stop offset=".6" stop-color="#2563eb"/><stop offset="1" stop-color="#0b2259"/></radialGradient>
+<pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="${t.sky[0]}" opacity=".12"/></pattern></defs>
+<rect width="800" height="600" fill="url(#bg)"/><rect width="800" height="600" fill="url(#dots)"/>
+${art}</svg>`;
+}
+
+/* ---------- LOREM ---------- */
+const EN_WORDS = 'lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum curabitur pretium tincidunt lacus nunc pulvinar sapien vitae vestibulum faucibus orci luctus ultrices posuere cubilia integer feugiat scelerisque varius morbi blandit cursus risus viverra'.split(' ');
+const TH_WORDS = 'การ ทำงาน ระบบ ข้อมูล พัฒนา องค์กร บริการ ประชาชน ความ ปลอดภัย คุณภาพ มาตรฐาน โครงการ ดำเนินการ เพื่อ ให้ มี ประสิทธิภาพ สูงสุด และ สามารถ ตอบสนอง ต่อ ความต้องการ ของ ผู้ใช้งาน ทุก ภาคส่วน อย่าง ยั่งยืน ใน ปัจจุบัน เทคโนโลยี ได้ เข้ามา มีบทบาท สำคัญ ต่อ การ บริหาร จัดการ ทรัพยากร ทั้งนี้ จึง ควร ส่งเสริม ให้ บุคลากร เรียนรู้ ทักษะ ใหม่ อยู่เสมอ โดย คำนึงถึง ผลกระทบ ด้าน สิ่งแวดล้อม สังคม เศรษฐกิจ ชุมชน ร่วมกัน วางแผน ติดตาม ประเมินผล ปรับปรุง กระบวนการ อย่างต่อเนื่อง นอกจากนี้ ยัง ช่วย ลด ต้นทุน เพิ่ม ความ โปร่งใส สร้าง ความ เชื่อมั่น แก่ ผู้มีส่วนได้ส่วนเสีย ซึ่ง ถือเป็น หัวใจ หลัก ของ การ ขับเคลื่อน ไปสู่ เป้าหมาย ที่ ตั้งไว้ ภายใต้ นโยบาย ยุทธศาสตร์ ระยะยาว'.split(' ');
+const TH_ENDINGS = ['','','','ต่อไป','อย่างยั่งยืน','ได้อย่างมีประสิทธิภาพ','ในอนาคต'];
+function enSentence(first){
+  const n = rint(6,14); let w = Array.from({length:n},()=>pick(EN_WORDS));
+  if(first) w = ['lorem','ipsum','dolor','sit','amet,', ...w.slice(0, Math.max(2,n-5))];
+  else if(n>8 && Math.random()<0.5){ const c=rint(3,n-3); w[c]+=','; }
+  const s = w.join(' '); return s[0].toUpperCase()+s.slice(1)+'.';
+}
+function thSentence(first){
+  const n = rint(5,11); let w = Array.from({length:n},()=>pick(TH_WORDS)).join('');
+  if(first) w = 'โลเร็มอิปซัม' + w;
+  return w + pick(TH_ENDINGS);
+}
+function sentences(lang, n, start){
+  const out=[]; for(let i=0;i<n;i++) out.push(lang==='en' ? enSentence(start&&i===0) : thSentence(start&&i===0));
+  return out;
+}
+function joinSentences(lang, arr){ return arr.join(' '); }
+function paragraphs(lang, n, start){
+  const ps=[]; for(let i=0;i<n;i++) ps.push(joinSentences(lang, sentences(lang, rint(4,7), start&&i===0)));
+  return ps.join('\n\n');
+}
+function words(lang, n, start){
+  const pool = lang==='en'?EN_WORDS:TH_WORDS;
+  let w = Array.from({length:n},()=>pick(pool));
+  if(start){ const st = lang==='en'?['lorem','ipsum','dolor','sit','amet']:['โลเร็ม','อิปซัม']; w = [...st, ...w].slice(0,n); }
+  const s = w.join(' '); return lang==='en' ? s[0].toUpperCase()+s.slice(1)+'.' : s;
+}
+function chars(lang, n, start){
+  // exactly n characters by string length (same as maxlength / varchar counting);
+  // cut on grapheme boundaries so Thai vowels/tone marks never dangle, then top up with base consonants
+  let txt=''; let first=start;
+  while(txt.length < n+40){ txt += (txt?' ':'') + (lang==='en'?enSentence(first):thSentence(first)); first=false; }
+  let out='';
+  for(const g of seg(txt)){ if(out.length + g.length > n) break; out += g; }
+  const filler = lang==='en' ? 'x' : 'ก';
+  while(out.length < n) out += filler;
+  if(out.endsWith(' ')) out = out.slice(0,-1) + (lang==='en'?'.':filler);
+  return out;
+}
+const segmenter = (typeof Intl!=='undefined' && Intl.Segmenter) ? new Intl.Segmenter('th',{granularity:'grapheme'}) : null;
+function seg(s){ return segmenter ? Array.from(segmenter.segment(s), x=>x.segment) : Array.from(s); }
+
+/* ---------- RENDER ---------- */
+const state = { person:[], company:[], bank:[], device:[], activity:[] };
+const kv = (k,v) => v ? `<div class="row"><span class="k">${k}</span><span class="v" data-copy="${esc(v)}">${esc(v)}</span></div>` : '';
+
+function renderPersons(){
+  const n = clamp($('pCount').value,1,500);
+  state.person = Array.from({length:n},()=>person($('pGender').value,$('pRegion').value));
+  if($('pView').value==='table'){
+    const cols = [['ชื่อ-สกุล (TH)',p=>p.fullNameTh],['Name (EN)',p=>p.fullNameEn],['ชื่อเล่น',p=>p.nicknameTh],['เพศ',p=>p.gender],['เลขบัตรประชาชน',p=>p.citizenId],['วันเกิด',p=>p.birthDate],['อีเมล',p=>p.email],['เบอร์โทร',p=>p.phone],
+      ['บ้านเลขที่',p=>p.address.houseNo],['หมู่',p=>p.address.moo],['ถนน/ซอย',p=>[p.address.soi,p.address.road].filter(Boolean).join(' ')],['ตำบล/แขวง',p=>p.address.subdistrict],['อำเภอ/เขต',p=>p.address.district],['จังหวัด',p=>p.address.province],['รหัสไปรษณีย์',p=>p.address.zipcode]];
+    $('pOut').innerHTML = `<div class="tablewrap"><table><thead><tr><th>#</th><th>รูป</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
+      state.person.map((p,i)=>`<tr><td>${i+1}</td><td><div class="av-wrap" style="cursor:pointer" title="คลิกเพื่อดาวน์โหลด" data-dlimg="person:${i}"><span class="av-sm" style="position:relative">${avatarSvg(p)}</span></div></td>${cols.map(c=>`<td class="v" data-copy="${esc(c[1](p))}">${esc(c[1](p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
+  $('pOut').innerHTML = `<div class="grid">${state.person.map((p,i)=>{
+    const isBkk = p.address.province==='กรุงเทพมหานคร';
+    return `<div class="card"><button class="copy-card" data-copyobj="person:${i}">คัดลอก</button><div class="body">
+      <div class="head"><div class="av-wrap"><div class="avatar">${avatarSvg(p)}</div><button class="dl-av" data-dlimg="person:${i}" title="ดาวน์โหลดรูปโปรไฟล์">${DL_ICON}</button></div>
+      <div><div class="name-th v" data-copy="${esc(p.fullNameTh)}">${esc(p.fullNameTh)}</div><div class="name-en v" style="margin:0" data-copy="${esc(p.fullNameEn)}">${esc(p.fullNameEn)}</div></div></div>
+      <div style="margin:4px 0 8px"><span class="badge">${p.gender}</span><span class="badge">ชื่อเล่น ${esc(p.nicknameTh)} (${esc(p.nicknameEn)})</span><span class="badge">อายุ ${p.age} ปี</span></div>
+      ${kv('ชื่อ (TH)',p.firstNameTh)}${kv('นามสกุล (TH)',p.lastNameTh)}${kv('First name',p.firstNameEn)}${kv('Last name',p.lastNameEn)}
+      ${kv('เลขบัตร ปชช.',p.citizenId)}${kv('วันเกิด',p.birthDateTh)}${kv('อีเมล',p.email)}${kv('เบอร์โทร',p.phone)}
+      ${kv('ที่อยู่',p.address.full)}
+      ${kv(isBkk?'แขวง':'ตำบล',p.address.subdistrict)}${kv(isBkk?'เขต':'อำเภอ',p.address.district)}${kv('จังหวัด',p.address.province)}${kv('รหัสไปรษณีย์',p.address.zipcode)}
+    </div></div>`;}).join('')}</div>`;
+}
+
+function renderCompanies(){
+  const n = clamp($('cCount').value,1,500);
+  state.company = Array.from({length:n},()=>company($('cType').value,$('cRegion').value,$('cInvalid').checked,$('cFmt').value));
+  if($('cView').value==='table'){
+    const cols=[['ชื่อบริษัท (TH)',c=>c.nameTh],['Company (EN)',c=>c.nameEn],['เลขผู้เสียภาษี',c=>c.taxId],['สาขา',c=>c.branch],['ประเภท',c=>c.type],['ธุรกิจ',c=>c.business],
+      ['ทุนจดทะเบียน',c=>c.registeredCapital.toLocaleString('th-TH')],['วันที่จดทะเบียน',c=>c.establishedDate],['โทรศัพท์',c=>c.phone],['อีเมล',c=>c.email],['เว็บไซต์',c=>c.website],
+      ['ที่อยู่',c=>c.address.full],['ตำบล/แขวง',c=>c.address.subdistrict],['อำเภอ/เขต',c=>c.address.district],['จังหวัด',c=>c.address.province],['รหัสไปรษณีย์',c=>c.address.zipcode],['ผู้ติดต่อ',c=>c.contactName]];
+    $('cOut').innerHTML = `<div class="tablewrap"><table><thead><tr><th>#</th><th>โลโก้</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
+      state.company.map((c,i)=>`<tr><td>${i+1}</td><td><div class="av-wrap" style="cursor:pointer" title="คลิกเพื่อดาวน์โหลด" data-dlimg="company:${i}"><span class="av-sm" style="border-radius:6px">${logoSvg(c)}</span></div></td>${cols.map(col=>`<td class="v" data-copy="${esc(col[1](c))}">${esc(col[1](c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
+  $('cOut').innerHTML = `<div class="grid">${state.company.map((c,i)=>{
+    const isBkk=c.address.province==='กรุงเทพมหานคร';
+    return `<div class="card"><button class="copy-card" data-copyobj="company:${i}">คัดลอก</button><div class="body">
+    <div class="head"><div class="av-wrap"><div class="avatar" style="border-radius:14px;background:none">${logoSvg(c)}</div><button class="dl-av" data-dlimg="company:${i}" title="ดาวน์โหลดโลโก้">${DL_ICON}</button></div>
+    <div><div class="name-th v" style="font-size:15px" data-copy="${esc(c.nameTh)}">${esc(c.nameTh)}</div><div class="name-en v" style="margin:0" data-copy="${esc(c.nameEn)}">${esc(c.nameEn)}</div></div></div>
+    <div style="margin:4px 0 8px"><span class="badge">${c.type}</span><span class="badge">${esc(c.branch)}</span><span class="badge">${c.vatRegistered}</span></div>
+    ${kv('เลขผู้เสียภาษี',c.taxId)}${kv('รหัสสาขา',c.branchNo)}${kv('ประเภทธุรกิจ',c.business)}${kv('ทุนจดทะเบียน',c.registeredCapital.toLocaleString('th-TH')+' บาท')}${kv('จดทะเบียนเมื่อ',c.establishedDateTh)}
+    ${kv('โทรศัพท์',c.phone)}${kv('โทรสาร',c.fax)}${kv('มือถือ',c.mobile)}${kv('อีเมล',c.email)}${kv('เว็บไซต์',c.website)}
+    ${kv('ที่อยู่',c.address.full)}${kv(isBkk?'แขวง':'ตำบล',c.address.subdistrict)}${kv(isBkk?'เขต':'อำเภอ',c.address.district)}${kv('จังหวัด',c.address.province)}${kv('รหัสไปรษณีย์',c.address.zipcode)}
+    ${kv('ผู้ติดต่อ',`${c.contactName} (${c.contactPosition})`)}${kv('อีเมลผู้ติดต่อ',c.contactEmail)}
+    </div></div>`;}).join('')}</div>`;
+}
+
+function media(svg, ref){
+  return `<div class="media banner${ref.startsWith('device')?' photo':''}"><img alt="" src="${svgUrl(svg)}"><button class="copy-card in-media" data-copyobj="${ref}">คัดลอก</button><button class="dl-img" data-dlimg="${ref}">⬇️ ดาวน์โหลดรูป</button></div>`;
+}
+
+function renderDevices(){
+  const n = clamp($('dCount').value,1,200);
+  state.device = Array.from({length:n},()=>device($('dCat').value));
+  state.device.forEach(d=>d.banner=deviceImage(d));
+  $('dOut').innerHTML = state.device.map((d,i)=>`<div class="card">
+    ${media(d.banner,`device:${i}`)}
+    <div class="body"><p class="title v" data-copy="${esc(d.name)}">${esc(d.name)}</p><p class="desc">${esc(d.description)}</p>
+    ${kv('ยี่ห้อ/รุ่น',d.brandModel)}${kv('ราคา',d.price.toLocaleString('th-TH')+' บาท')}
+    <ul class="specs">${d.specs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>`).join('');
+}
+
+function renderActivities(){
+  const n = clamp($('aCount').value,1,200);
+  state.activity = Array.from({length:n},()=>activity($('aCat').value));
+  state.activity.forEach(a=>a.banner=activityBanner(a));
+  $('aOut').innerHTML = state.activity.map((a,i)=>`<div class="card">
+    ${media(a.banner,`activity:${i}`)}
+    <div class="body"><p class="title v" data-copy="${esc(a.name)}">${esc(a.name)}</p><p class="desc">${esc(a.description)}</p>
+    ${kv('สถานที่',a.venue)}${kv('วิทยากร',a.speaker)}</div></div>`).join('');
+}
+
+function renderLorem(){
+  const lang=$('lLang').value, unit=$('lUnit').value, n=clamp($('lCount').value,1,100000), st=$('lStart').checked;
+  let txt;
+  if(unit==='sentence') txt = joinSentences(lang, sentences(lang,n,st));
+  else if(unit==='paragraph') txt = paragraphs(lang,n,st);
+  else if(unit==='word') txt = words(lang,n,st);
+  else txt = chars(lang,n,st);
+  $('lOut').textContent = txt;
+  const bytes = new TextEncoder().encode(txt).length;
+  $('lStat').textContent = `${txt.length.toLocaleString()} ตัวอักษร (รวมช่องว่าง) · ${txt.replace(/\s/g,'').length.toLocaleString()} ไม่รวมช่องว่าง · ${seg(txt).length.toLocaleString()} ตัวที่มองเห็น · ${bytes.toLocaleString()} bytes (UTF-8) · ${txt.split(/\n\n/).length} ย่อหน้า`;
+  $('lStartLbl').textContent = lang==='en' ? 'ขึ้นต้นด้วย "Lorem ipsum"' : 'ขึ้นต้นด้วย "โลเร็มอิปซัม"';
+}
+function clamp(v,a,b){ v=parseInt(v,10); if(isNaN(v)) v=a; return Math.max(a,Math.min(b,v)); }
+
+/* ---------- EXPORT ---------- */
+function flat(o, pre='', out={}){
+  for(const [k,v] of Object.entries(o)){
+    if(['icon','keyword','full'].includes(k) && pre==='' && k!=='full') continue;
+    if(v && typeof v==='object' && !Array.isArray(v)) flat(v, pre+k+'.', out);
+    else out[pre+k] = Array.isArray(v) ? v.join(' | ') : v;
+  }
+  return out;
+}
+function toCSV(arr){
+  const rows = arr.map(o=>flat(o)); const cols = Object.keys(rows[0]||{});
+  const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
+  return '﻿' + [cols.map(q).join(','), ...rows.map(r=>cols.map(c=>q(r[c])).join(','))].join('\r\n');
+}
+function clean(o){ const {icon,keyword,avatar,logo,color,banner,svg,styleKey,...rest}=o; return rest; }
+document.addEventListener('click', e=>{
+  const ex = e.target.closest('[data-export]');
+  if(ex){
+    const key=ex.dataset.export, data=state[key].map(clean);
+    if(ex.dataset.fmt==='json') copy(JSON.stringify(data,null,2));
+    else { const blob=new Blob([toCSV(data)],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`random-${key}-${Date.now()}.csv`; a.click(); URL.revokeObjectURL(a.href); toast('ดาวน์โหลด CSV แล้ว'); }
+    return;
+  }
+  const co = e.target.closest('[data-copyobj]');
+  if(co){ const [k,i]=co.dataset.copyobj.split(':'); copy(JSON.stringify(clean(state[k][+i]),null,2)); return; }
+  const c = e.target.closest('[data-copy]'); if(c) copy(c.dataset.copy);
+});
+
+/* ---------- CARD IMAGE DOWNLOAD ---------- */
+function wrapText(ctx, text, maxW){
+  const parts = seg(text); const lines=[''];
+  for(const g of parts){ const t=lines[lines.length-1]+g; if(ctx.measureText(t).width>maxW && lines[lines.length-1]) lines.push(g.trimStart()); else lines[lines.length-1]=t; }
+  return lines;
+}
+async function drawnImageBlob(item, gi, w=800, h=600){
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d');
+  const g=GRADS[gi%GRADS.length]; const gr=ctx.createLinearGradient(0,0,w,h);
+  gr.addColorStop(0,g[0]); gr.addColorStop(1,g[1]); ctx.fillStyle=gr; ctx.fillRect(0,0,w,h);
+  try{ await document.fonts.ready; }catch(_){}
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font=`${h*0.36}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+  ctx.fillText(item.icon, w/2, h*0.4);
+  // category pill
+  ctx.font=`600 ${h*0.04}px "IBM Plex Sans Thai",sans-serif`;
+  const cw=ctx.measureText(item.category).width+h*0.06;
+  ctx.fillStyle='rgba(0,0,0,.55)'; ctx.beginPath(); ctx.roundRect(h*0.035,h*0.035,cw,h*0.07,h*0.035); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(item.category, h*0.065, h*0.072);
+  // name band
+  ctx.textAlign='center'; ctx.font=`700 ${h*0.055}px "IBM Plex Sans Thai",sans-serif`;
+  const lines=wrapText(ctx,item.name,w*0.88).slice(0,2); const lh=h*0.075; const bandH=lines.length*lh+h*0.06;
+  ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,h-bandH,w,bandH);
+  ctx.fillStyle='#fff'; lines.forEach((l,k)=>ctx.fillText(l, w/2, h-bandH+h*0.03+lh*(k+0.5)));
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+function imgName(key,item,i){
+  const n = key==='person' ? `${pad(i+1,3)}_${item.firstNameEn}_${item.lastNameEn}`
+          : key==='company' ? `${item.taxId.replace(/\D/g,'')}_${item.shortNameEn}`
+          : `${pad(i+1,3)}_${item.name}`;
+  return n.replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,80);
+}
+async function cardImage(key,i){
+  const item=state[key][i]; const gi = key==='device'? i : i+3;
+  const el=document.querySelector(`[data-dlimg="${key}:${i}"]`)?.closest('.av-wrap,.media')?.querySelector('img');
+  if(key==='company') return {blob:await svgToPng(logoSvg(item)), name:imgName(key,item,i)+'.png'};
+  if(key==='person'){
+    return {blob:await svgToPng(avatarSvg(item)), name:imgName(key,item,i)+'.png'};
+  }
+  if(key==='signature'){
+    const f=$('sFmt').value, nm=`${pad(i+1,3)}_signature_${item.nameEn}`.replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,80);
+    if(f==='svg') return {blob:new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+item.svg],{type:'image/svg+xml'}), name:nm+'.svg'};
+    const svg = f==='pngw' ? item.svg.replace('viewBox="0 0 600 220">','viewBox="0 0 600 220"><rect width="100%" height="100%" fill="#fff"/>') : item.svg;
+    return {blob:await svgToPng(svg,1200,440), name:nm+'.png'};
+  }
+  if(key==='device' && $('dImgFmt').value==='svg')
+    return {blob:new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+item.banner],{type:'image/svg+xml'}), name:imgName(key,item,i)+'.svg'};
+  const [w,h] = key==='device' ? [1200,900] : [1600,900];
+  return {blob:await svgToPng(item.banner,w,h), name:imgName(key,item,i)+'.png'};
+}
+function saveBlob(blob,name){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+// minimal ZIP writer (store, no compression) with UTF-8 file names
+const CRC_T=(()=>{const t=new Uint32Array(256); for(let n=0;n<256;n++){let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0;} return t;})();
+function crc32(u8){ let c=0xFFFFFFFF; for(let i=0;i<u8.length;i++) c=CRC_T[(c^u8[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+async function makeZip(files){
+  const parts=[], central=[]; let off=0; const now=new Date();
+  const dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1)), dd=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate());
+  for(const f of files){
+    const data=new Uint8Array(await f.blob.arrayBuffer()), name=enc(f.name), crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,dt,2],[12,dd,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,name.length,2],[28,0,2]]
+      .forEach(([o,v,s])=>s===4?lh.setUint32(o,v,true):lh.setUint16(o,v,true));
+    const ch=new DataView(new ArrayBuffer(46));
+    [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,dt,2],[14,dd,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,name.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]]
+      .forEach(([o,v,s])=>s===4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+    parts.push(lh,name,data); central.push(ch,name); off+=30+name.length+data.length;
+  }
+  const cdSize=central.reduce((a,p)=>a+p.byteLength,0);
+  const end=new DataView(new ArrayBuffer(22));
+  [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,files.length,2],[10,files.length,2],[12,cdSize,4],[16,off,4],[20,0,2]]
+    .forEach(([o,v,s])=>s===4?end.setUint32(o,v,true):end.setUint16(o,v,true));
+  return new Blob([...parts,...central,end],{type:'application/zip'});
+}
+async function zipAll(key){
+  if(!state[key].length) return;
+  toast('กำลังเตรียมไฟล์ zip…');
+  const files=[]; const used=new Set();
+  for(let i=0;i<state[key].length;i++){
+    const f=await cardImage(key,i); let n=f.name, k=2; while(used.has(n)){ n=f.name.replace(/(\.\w+)$/,`_${k++}$1`); } used.add(n); files.push({...f,name:n});
+  }
+  files.push({name:`${key}.json`, blob:new Blob([JSON.stringify(state[key].map((x,i)=>({...clean(x), imageFile:files[i].name})),null,2)])});
+  saveBlob(await makeZip(files), `${{device:'devices',activity:'activities',person:'profiles',company:'company-logos',signature:'signatures'}[key]}-images-${Date.now()}.zip`);
+}
+document.addEventListener('click', async e=>{
+  const d=e.target.closest('[data-dlimg]');
+  if(d){ e.stopPropagation(); const [k,i]=d.dataset.dlimg.split(':'); const f=await cardImage(k,+i); saveBlob(f.blob,f.name); toast('ดาวน์โหลดรูปแล้ว'); return; }
+  const z=e.target.closest('[data-zip]'); if(z) zipAll(z.dataset.zip);
+});
+
+/* ---------- SIGNATURE ---------- */
+const INKS = {blue:'#1b3a93', navy:'#0f2a6b', black:'#16181d'};
+const SIG_FONTS = "'Segoe Script','Ink Free','Lucida Handwriting','Brush Script MT','Snell Roundhand','Apple Chancery',cursive";
+const SIG_W = 600, SIG_H = 220;
+function catmull(pts, seg=12){
+  const out=[];
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||p2;
+    for(let t=0;t<seg;t++){ const s=t/seg, s2=s*s, s3=s2*s;
+      out.push([0,1].map(k=>0.5*(2*p1[k]+(-p0[k]+p2[k])*s+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*s2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*s3))); }
+  }
+  out.push(pts[pts.length-1]); return out;
+}
+// ink stroke with a slanted pen nib and tapered ends, returned as a filled outline path
+function inkPath(pts, w, nib=-0.7){
+  const d=catmull(pts), n=d.length, L=[], Rt=[];
+  for(let i=0;i<n;i++){
+    const a=d[Math.max(0,i-1)], b=d[Math.min(n-1,i+1)], ang=Math.atan2(b[1]-a[1], b[0]-a[0]);
+    const taper=Math.min(1, i/6, (n-1-i)/16);
+    const ww=w*(0.3+0.7*Math.abs(Math.sin(ang-nib)))*(0.2+0.8*taper)/2;
+    const nx=-Math.sin(ang)*ww, ny=Math.cos(ang)*ww;
+    L.push([d[i][0]+nx, d[i][1]+ny]); Rt.push([d[i][0]-nx, d[i][1]-ny]);
+  }
+  const f=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+  return 'M'+L.map(f).join('L')+'L'+Rt.reverse().map(f).join('L')+'Z';
+}
+function scribblePts(){
+  const b=120, pts=[]; let x=20; const H=rint(60,100);
+  pts.push([x,b+14],[x+8,b-H*0.6],[x+22,b-H],[x+34,b-H*0.72],[x+18,b-H*0.2],[x+6,b+8],[x+30,b-6]); x+=36;
+  const n=rint(4,8);
+  for(let i=0;i<n;i++){
+    const r=Math.random(), st=rint(16,28);
+    if(r<0.24){ const rr=rint(5,9), cx=x+rr, cy=b-rint(14,30);           // Thai-style head loop
+      pts.push([x+2,cy+rr],[cx-rr,cy],[cx,cy-rr],[cx+rr,cy],[cx,cy+rr],[cx+rr*0.4,b+4]); x+=rr*2+6; }
+    else if(r<0.4){ const hh=rint(50,85);                                  // tall ascender loop
+      pts.push([x+st*0.4,b-hh],[x+st*0.8,b-hh+12],[x+st*0.3,b-8],[x+st,b-4]); x+=st; }
+    else if(r<0.52){                                                        // descender
+      pts.push([x+st*0.4,b-20],[x+st*0.6,b+rint(30,50)],[x+st*0.15,b+rint(18,32)],[x+st,b-6]); x+=st; }
+    else { pts.push([x+st*0.5,b-rint(14,34)],[x+st,b+rint(-3,6)]); x+=st; }
+  }
+  const back=rint(40, Math.max(60, Math.round(x*0.8)));                    // flourish back under the name
+  pts.push([x+20,b-rint(20,40)],[x+28,b+10],[x+4,b+rint(28,40)],[x-back,b+rint(32,48)],[x-back-rint(20,50),b+rint(18,36)]);
+  return pts;
+}
+function underlinePts(x0, x1, y){ const m=(x0+x1)/2; return [[x0,y+rint(-4,4)],[m,y+rint(-10,6)],[x1,y+rint(-14,-2)],[x1+rint(10,30),y-rint(14,30)]]; }
+const _sigCtx = document.createElement('canvas').getContext('2d');
+function sigTextW(t, fs){ _sigCtx.font=`${fs}px ${SIG_FONTS}`; return _sigCtx.measureText(t).width; }
+function fitGroup(allPts){ // scale/translate a drawing into the signature box
+  const d=allPts.flatMap(p=>catmull(p,6)); const xs=d.map(p=>p[0]), ys=d.map(p=>p[1]);
+  const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const s=Math.min((SIG_W-60)/(x1-x0), (SIG_H-40)/(y1-y0), 1.7);
+  return `translate(${(SIG_W-(x1-x0)*s)/2-x0*s} ${(SIG_H-(y1-y0)*s)/2-y0*s}) scale(${s.toFixed(3)})`;
+}
+function signatureSvg(style, text, color, white=false){
+  let body='';
+  if(style==='scribble'){
+    const main=scribblePts(), strokes=[main]; const xs=main.map(p=>p[0]);
+    if(Math.random()<0.5) strokes.push(underlinePts(Math.min(...xs)+10, Math.max(...xs)-10, 175));
+    body=`<g transform="${fitGroup(strokes)}">${strokes.map((p,k)=>`<path d="${inkPath(p,k?3.2:4.4)}" fill="${color}"/>`).join('')}${Math.random()<0.4?`<circle cx="${Math.max(...xs)+rint(6,20)}" cy="${rint(70,100)}" r="3" fill="${color}"/>`:''}</g>`;
+  } else {
+    let fs=style==='initials'?110:76; while(fs>30 && sigTextW(text,fs)>SIG_W-90) fs-=2;
+    const w=sigTextW(text,fs), x0=(SIG_W-w)/2, base=style==='initials'?150:135;
+    const ul = style==='initials' ? [[x0+w*0.6,base-10],[x0+w+20,base-40],[x0+w+40,base-5],[x0+w+120,base-20],[x0+w+150,base-35]] : underlinePts(x0-10, x0+w*0.9, base+24);
+    body=`<text x="${x0}" y="${base}" font-family="${esc(SIG_FONTS)}" font-size="${fs}" fill="${color}" transform="rotate(-4 ${SIG_W/2} ${base})">${esc(text)}</text><path d="${inkPath(ul,3.4)}" fill="${color}"/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIG_W}" height="${SIG_H}" viewBox="0 0 ${SIG_W} ${SIG_H}">${white?`<rect width="100%" height="100%" fill="#fff"/>`:''}${body}</svg>`;
+}
+function signature(styleSel, inkSel, custom){
+  const p=person('any','any');
+  const style = styleSel==='any' ? pick(['scribble','scribble','name','initials']) : styleSel;
+  const inkKey = inkSel==='any' ? pick(Object.keys(INKS)) : inkSel, color=INKS[inkKey];
+  const nameTh = custom || p.fullNameTh, nameEn = custom || p.fullNameEn.replace(/^(Mr|Mrs|Ms|Miss)\.?\s+/,'');
+  const words = nameEn.trim().split(/\s+/);
+  const text = style==='name' ? (words.length>1 ? `${words[0]} ${words[words.length-1][0]}.` : words[0])
+             : style==='initials' ? words.slice(0,2).map(w=>w[0].toUpperCase()).join('') : '';
+  return { name:nameTh, nameEn, style:{scribble:'ขีดเขียน (แบบไทย)',name:'ชื่อตัวเขียน',initials:'อักษรย่อ'}[style],
+    styleKey:style, text, ink:{blue:'น้ำเงิน',navy:'กรมท่า',black:'ดำ'}[inkKey], inkColor:color, svg:signatureSvg(style,text,color) };
+}
+function renderSignatures(){
+  const n=clamp($('sCount').value,1,200), custom=$('sName').value.trim();
+  state.signature = Array.from({length:n},()=>signature($('sStyle').value,$('sInk').value,custom));
+  $('sOut').innerHTML = state.signature.map((s,i)=>`<div class="card"><div class="sig-paper"><img alt="" src="${svgUrl(s.svg)}">
+    <button class="copy-card in-media" data-copyobj="signature:${i}">คัดลอก</button><button class="dl-img" data-dlimg="signature:${i}">⬇️ ดาวน์โหลดรูป</button></div>
+    <div class="body" style="text-align:center"><div class="sig-line">ลงชื่อ</div>
+    <div class="v" data-copy="${esc(s.name)}" style="font-weight:700">( ${esc(s.name)} )</div>
+    <div style="margin-top:6px"><span class="badge">${s.style}</span><span class="badge">หมึก${s.ink}</span></div></div></div>`).join('');
+}
+
+/* ---------- ID CARD ---------- */
+let idList=[];
+function renderIds(){
+  const n=clamp($('iCount').value,1,10000), f=$('iFmt').value;
+  idList = Array.from({length:n},()=>fmtId(thaiIdDigits($('iFirst').value,$('iInvalid').checked),f));
+  $('iOut').innerHTML = idList.map(x=>`<span class="v" data-copy="${x}">${x}</span>`).join('');
+}
+function checkId(){
+  const raw=$('iCheck').value, d=raw.replace(/\D/g,'');
+  if(!raw.trim()){ $('iResult').innerHTML=''; return; }
+  if(d.length!==13){ $('iResult').innerHTML=`<span class="bad">✗ ต้องเป็นตัวเลข 13 หลัก (ตอนนี้ ${d.length} หลัก)</span>`; return; }
+  const c=idCheckDigit(d);
+  $('iResult').innerHTML = c===+d[12]
+    ? `<span class="ok">✓ เลขบัตรถูกต้อง</span><br><span class="sub">${fmtId(d)}</span>`
+    : `<span class="bad">✗ checksum ไม่ถูกต้อง</span><br><span class="sub">หลักที่ 13 ควรเป็น ${c} → ${fmtId(d.slice(0,12)+c)}</span>`;
+}
+
+/* ---------- TEST FILES ---------- */
+const MB=1024*1024, GB=1024*MB, MAX_BYTES=100*GB;
+const enc = s => new TextEncoder().encode(s);
+const human = b => b<1024? `${b} B` : b<MB? `${(b/1024).toFixed(2)} KB` : b<1024*MB? `${(b/MB).toFixed(2)} MB` : `${(b/1024/MB).toFixed(2)} GB`;
+function targetBytes(){
+  const v=parseFloat($('fSize').value); if(!(v>0)) return 0;
+  return Math.round(v*{B:1,KB:1024,MB:MB,GB:1024*MB}[$('fUnit').value]);
+}
+// n bytes made of `u8` repeated; whole copies share ONE Blob, so even 100 GB uses almost no RAM
+function repeatParts(u8, n){
+  if(n<=0 || !u8.length) return [];
+  if(u8.length<MB && n>u8.length*2){ // grow small units to ~1MB first (fewer parts)
+    const k=Math.min(Math.floor(MB/u8.length), Math.floor(n/u8.length)); const big=new Uint8Array(u8.length*k);
+    for(let i=0;i<k;i++) big.set(u8,i*u8.length); u8=big;
+  }
+  // binary doubling: log2(n) Blob compositions instead of n/1MB parts (100 GB builds in milliseconds)
+  let k=Math.floor(n/u8.length), unit=new Blob([u8]), acc=null;
+  while(k>0){ if(k&1) acc=acc?new Blob([acc,unit]):unit; k>>=1; if(k) unit=new Blob([unit,unit]); }
+  const parts=acc?[acc]:[]; const r=n%u8.length; if(r>0) parts.push(u8.subarray(0,r));
+  return parts;
+}
+function fillerParts(n, byte=0){ return repeatParts(new Uint8Array(Math.min(Math.max(n,1),MB)).fill(byte), n); }
+function padBlob(blob, target){
+  if(!target || blob.size>=target) return blob;
+  return new Blob([blob, ...fillerParts(target-blob.size)], {type:blob.type});
+}
+function drawFrame(ctx,w,h,t,label){
+  const hue=(t*40)%360;
+  const g=ctx.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,`hsl(${hue},70%,55%)`); g.addColorStop(1,`hsl(${(hue+80)%360},70%,40%)`);
+  ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  // noise blocks make the image less compressible (more realistic sizes)
+  for(let i=0;i<60;i++){ ctx.fillStyle=`hsla(${R(360)},70%,60%,.25)`; ctx.fillRect(R(w),R(h),rint(4,w/8),rint(4,h/8)); }
+  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath();
+  ctx.arc(w/2+Math.cos(t*2)*w/4, h/2+Math.sin(t*2)*h/4, Math.min(w,h)/12, 0, Math.PI*2); ctx.fill();
+  const fs=Math.max(12,Math.min(w,h)/9);
+  ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font=`700 ${fs}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(`${w} × ${h}`, w/2, h/2-fs*0.6);
+  ctx.font=`500 ${fs*0.4}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(label, w/2, h/2+fs*0.5);
+}
+async function makeImage(fmt,w,h,target){
+  const label=`TEST IMAGE · ${fmt.toUpperCase()} · ${new Date().toLocaleString('th-TH')}`;
+  if(fmt==='svg'){
+    const svg=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#667eea"/><stop offset="1" stop-color="#764ba2"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="48%" font-family="sans-serif" font-size="${Math.min(w,h)/9}" font-weight="700" fill="#fff" text-anchor="middle">${w} × ${h}</text><text x="50%" y="62%" font-family="sans-serif" font-size="${Math.min(w,h)/24}" fill="#fff" text-anchor="middle">${esc(label)}</text>\n`;
+    const end='</svg>\n'; const body=enc(svg).length+enc(end).length; const diff=target-body;
+    const filler = diff>=8 ? '<!--'+' '.repeat(diff-8)+'-->\n' : diff>0 ? ' '.repeat(diff) : '';
+    return new Blob([svg,filler,end],{type:'image/svg+xml'});
+  }
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  drawFrame(c.getContext('2d'),w,h,R(100)/10,label);
+  const type='image/'+fmt;
+  const toBlob=q=>new Promise(r=>c.toBlob(r,type,q));
+  let blob=await toBlob(0.92);
+  if(target && blob.size>target && fmt!=='png'){
+    let lo=0.02, hi=0.92, best=null;
+    for(let i=0;i<8;i++){ const q=(lo+hi)/2; const b=await toBlob(q); if(b.size<=target){best=b;lo=q;} else hi=q; }
+    blob = best || await toBlob(0.02);
+  }
+  return padBlob(blob,target);
+}
+function videoTypes(){
+  if(typeof MediaRecorder==='undefined') return [];
+  return [['video/mp4;codecs=avc1','mp4','MP4 (H.264)'],['video/webm;codecs=vp9','webm','WEBM (VP9)'],['video/webm;codecs=vp8','webm','WEBM (VP8)'],['video/webm','webm','WEBM'],['video/mp4','mp4','MP4']]
+    .filter(t=>MediaRecorder.isTypeSupported(t[0]));
+}
+function makeVideo(mime,w,h,dur,fps,target,onProg){
+  return new Promise((resolve,reject)=>{
+    const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d');
+    const stream=c.captureStream(fps);
+    const opts={mimeType:mime};
+    if(target) opts.videoBitsPerSecond=Math.max(100000,Math.min(50e6,Math.floor(target*8/dur*0.85)));
+    let rec; try{ rec=new MediaRecorder(stream,opts); }catch(e){ return reject(e); }
+    const chunks=[]; rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    rec.onstop=()=>{ clearInterval(timer); stream.getTracks().forEach(t=>t.stop()); resolve(new Blob(chunks,{type:mime.split(';')[0]})); };
+    const t0=performance.now(); const label=`TEST VIDEO · ${fps}fps · ${dur}s`;
+    const timer=setInterval(()=>{
+      const t=(performance.now()-t0)/1000;
+      drawFrame(ctx,w,h,t,`${label} · ${t.toFixed(1)}s`);
+      onProg(Math.min(1,t/dur));
+      if(t>=dur && rec.state==='recording') rec.stop();
+    },1000/fps);
+    drawFrame(ctx,w,h,0,label); rec.start(500);
+  });
+}
+// text-like files: prefix + repeated lines + whitespace pad + suffix  => exactly `target` bytes, still valid format
+function fillLines(prefix, lines, suffix, target, padByte=0x20){
+  const P=enc(prefix), S=enc(suffix), L=lines.map(enc);
+  if(!target){ return [P,...L,S]; }
+  const budget=target-P.length-S.length;
+  if(budget<0) throw new Error(`ขนาดเล็กเกินไป ต้องอย่างน้อย ${P.length+S.length} bytes`);
+  const total=L.reduce((a,b)=>a+b.length,0); const chunk=new Uint8Array(total); let o=0; L.forEach(l=>{chunk.set(l,o);o+=l.length;});
+  const parts=[P]; let used=0;
+  if(chunk.length && budget>=chunk.length){ const n=Math.floor(budget/chunk.length)*chunk.length; parts.push(...repeatParts(chunk,n)); used=n; }
+  for(const l of L){ if(used+l.length<=budget){ parts.push(l); used+=l.length; } else break; }
+  parts.push(...fillerParts(budget-used,padByte)); parts.push(S);
+  return parts;
+}
+function sampleRows(n){ return Array.from({length:n},()=>person('any','any')); }
+function makeText(fmt,target){
+  if(fmt==='txt'){
+    const lines=[]; for(let i=0;i<300;i++) lines.push((i%2?thSentence(false):enSentence(false))+'\n');
+    return new Blob(fillLines('TEST TEXT FILE\n\n',lines,'',target),{type:'text/plain'});
+  }
+  const rows=sampleRows(target? 500 : 50);
+  if(fmt==='csv'){
+    const head='id,first_name_th,last_name_th,first_name_en,last_name_en,gender,citizen_id,email,phone,subdistrict,district,province,zipcode\r\n';
+    const lines=rows.map((p,i)=>[i+1,p.firstNameTh,p.lastNameTh,p.firstNameEn,p.lastNameEn,p.gender,fmtId(p.citizenId.replace(/\D/g,''),'plain'),p.email,p.phone,p.address.subdistrict,p.address.district,p.address.province,p.address.zipcode].join(',')+'\r\n');
+    return new Blob(fillLines('﻿'+head,lines,'',target,0x0a),{type:'text/csv'});
+  }
+  // json
+  const objs=rows.map(p=>{const {address,...r}=p; return JSON.stringify({...r,address:{...address}});});
+  return new Blob(fillLines('[\n'+objs[0], objs.slice(1).map(o=>',\n'+o), '\n]\n', target),{type:'application/json'});
+}
+function makePdf(target){
+  const text=['Test PDF File','Generated: '+new Date().toISOString(),'Target size: '+(target?target+' bytes':'auto'),'',
+    ...Array.from({length:18},()=>enSentence(false))];
+  const stream='BT /F1 22 Tf 56 780 Td ('+text[0]+') Tj /F1 11 Tf 0 -30 Td '+text.slice(1).map(t=>'('+t.replace(/[()\\]/g,'')+') Tj 0 -16 Td').join(' ')+' ET';
+  const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+  const header='%PDF-1.4\n';
+  // padding sits between the objects and the xref, so object offsets stay small (xref allows only 10 digits)
+  let off=header.length, body='', xref='xref\n0 6\n0000000000 65535 f \n';
+  objs.forEach((o,i)=>{ const s=`${i+1} 0 obj\n${o}\nendobj\n`; xref+=String(off).padStart(10,'0')+' 00000 n \n'; body+=s; off+=s.length; });
+  const build=padLen=>xref+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${off+padLen}\n%%EOF\n`;
+  let pad=0, tail=build(0);
+  if(target){
+    for(let i=0;i<5;i++){ pad=target-off-tail.length; if(pad<0) throw new Error(`PDF ต้องมีขนาดอย่างน้อย ${off+tail.length} bytes`); tail=build(pad); }
+  }
+  // padding = PDF comment lines (ignored by readers)
+  const padParts=[]; if(pad>0){
+    const line=enc('%'+'0'.repeat(62)+'\n'), n=Math.floor(pad/64)*64;
+    padParts.push(...repeatParts(line,n)); let r=pad-n;
+    if(r>=2) padParts.push(enc('%'+'0'.repeat(r-2)+'\n')); else if(r===1) padParts.push(enc('\n'));
+  }
+  return new Blob([header,body,...padParts,tail],{type:'application/pdf'});
+}
+function makeWav(target){
+  const rate=22050, hdr=44; let dataLen = target ? target-hdr : rate*2*3; // default 3s 16-bit mono
+  if(dataLen<0) throw new Error('WAV ต้องมีขนาดอย่างน้อย 44 bytes');
+  if(dataLen>0xFFFFFFF0-36) throw new Error('WAV ใหญ่ได้สูงสุด 4 GB ตามมาตรฐานไฟล์ — ถ้าต้องการใหญ่กว่านี้ใช้ BIN, TXT, CSV, JSON หรือ PDF');
+  const odd=dataLen%2; dataLen-=odd;
+  const b=new ArrayBuffer(hdr), v=new DataView(b); const ws=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  ws(0,'RIFF'); v.setUint32(4,36+dataLen+odd,true); ws(8,'WAVE'); ws(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); ws(36,'data'); v.setUint32(40,dataLen,true);
+  const sec=new Int16Array(rate); const f=rint(300,900); for(let i=0;i<rate;i++) sec[i]=Math.sin(2*Math.PI*f*i/rate)*8000;
+  const parts=[b, ...repeatParts(new Uint8Array(sec.buffer), dataLen)]; if(odd) parts.push(new Uint8Array(1));
+  return new Blob(parts,{type:'audio/wav'});
+}
+function makeBin(target){
+  const n=target||MB; const chunk=new Uint8Array(Math.min(n,MB));
+  for(let i=0;i<chunk.length;i+=65536) crypto.getRandomValues(chunk.subarray(i,Math.min(i+65536,chunk.length)));
+  return new Blob(repeatParts(chunk,n),{type:'application/octet-stream'});
+}
+let lastUrl=null, busy=false;
+async function genFile(){
+  if(busy) return;
+  const kind=$('fKind').value, target=targetBytes();
+  if(target>MAX_BYTES){ toast('ขนาดสูงสุด 100 GB'); return; }
+  const w=clamp($('fW').value,16,8192), h=clamp($('fH').value,16,8192);
+  const base=($('fName').value.trim()||'test-file').replace(/[\\/:*?"<>|]/g,'_');
+  busy=true; $('fGen').disabled=true; $('fInfo').innerHTML='<span class="sub">กำลังสร้างไฟล์…</span>';
+  const prog=$('fProg'); prog.style.display='none';
+  try{
+    let blob, ext, previewHtml='';
+    if(kind==='image'){
+      const fmt=$('fImgFmt').value; blob=await makeImage(fmt,w,h,target); ext=fmt==='jpeg'?'jpg':fmt;
+    } else if(kind==='video'){
+      const vt=videoTypes().find(t=>t[0]===$('fVidFmt').value); if(!vt) throw new Error('เบราว์เซอร์นี้ไม่รองรับการบันทึกวีดีโอ');
+      prog.style.display='block'; const bar=prog.firstElementChild;
+      blob=await makeVideo(vt[0],w,h,clamp($('fDur').value,1,600),+$('fFps').value,target,p=>bar.style.width=(p*100)+'%');
+      if(target && blob.size>target) toast('วีดีโอใหญ่กว่าที่กำหนด — ลองลดความละเอียดหรือความยาว');
+      blob=padBlob(blob,target); ext=vt[1];
+    } else {
+      const fmt=$('fFileFmt').value; ext=fmt;
+      blob = fmt==='pdf'?makePdf(target) : fmt==='wav'?makeWav(target) : fmt==='bin'?makeBin(target) : makeText(fmt,target);
+    }
+    if(lastUrl) URL.revokeObjectURL(lastUrl);
+    const url=lastUrl=URL.createObjectURL(blob); const fname=`${base}.${ext}`;
+    const big=blob.size>200*MB;
+    if(big && !['bin','txt','csv','json'].includes(ext)) previewHtml=`<p class="sub">ไฟล์ใหญ่ ${human(blob.size)} — ไม่แสดงตัวอย่าง กดดาวน์โหลดได้เลย</p>`;
+    else if(kind==='image') previewHtml=`<img src="${url}" alt="">`;
+    else if(kind==='video') previewHtml=`<video src="${url}" controls autoplay muted loop></video>`;
+    else if(ext==='wav') previewHtml=`<audio src="${url}" controls></audio>`;
+    else if(ext==='pdf') previewHtml=`<iframe src="${url}" style="width:100%;height:420px;border:0"></iframe>`;
+    else if(ext==='bin') previewHtml=`<pre>${[...new Uint8Array(await blob.slice(0,512).arrayBuffer())].map(b=>pad(b.toString(16))).join(' ')}</pre>`;
+    else previewHtml=`<pre>${esc(await blob.slice(0,3000).text())}${blob.size>3000?'\n…':''}</pre>`;
+    $('fPreview').innerHTML=previewHtml;
+    const match = target ? (blob.size===target?'<span class="ok">✓ ตรงตามที่กำหนด</span>':`<span class="bad">ต่างจากที่กำหนด ${human(Math.abs(blob.size-target))}</span>`) : '';
+    $('fInfo').innerHTML=`${kv('ชื่อไฟล์',fname)}${kv('ประเภท',blob.type||'-')}${kind!=='file'?kv('ขนาดภาพ',`${w} × ${h} px`):''}
+      <div class="row"><span class="k">ขนาดไฟล์</span><span>${human(blob.size)} (${blob.size.toLocaleString()} bytes) ${match}</span></div>
+      <div style="margin-top:10px"><a class="btn primary" href="${url}" download="${esc(fname)}" style="text-decoration:none;display:inline-block">⬇️ ดาวน์โหลด ${esc(fname)}</a></div>`;
+  }catch(e){ $('fInfo').innerHTML=`<span class="bad">เกิดข้อผิดพลาด: ${esc(e.message||e)}</span>`; }
+  busy=false; $('fGen').disabled=false;
+}
+function syncFileKind(){
+  const k=$('fKind').value;
+  document.querySelectorAll('[data-for]').forEach(el=>el.style.display=el.dataset.for.split(' ').includes(k)?'':'none');
+  if(k==='video' && !$('fSize').value) $('fUnit').value='MB';
+}
+const PRESETS=[['QVGA',320,240],['VGA',640,480],['HD',1280,720],['Full HD',1920,1080],['2K',2560,1440],['4K',3840,2160],['สี่เหลี่ยม',1080,1080],['Story',1080,1920],['Avatar',256,256],['A4 @150dpi',1240,1754]];
+$('fPresets').innerHTML=PRESETS.map(p=>`<button data-w="${p[1]}" data-h="${p[2]}">${p[0]} ${p[1]}×${p[2]}</button>`).join('');
+$('fPresets').onclick=e=>{const b=e.target.closest('button'); if(b){ $('fW').value=b.dataset.w; $('fH').value=b.dataset.h; }};
+const VT=videoTypes(); $('fVidFmt').innerHTML = VT.length ? VT.map(t=>`<option value="${t[0]}">${t[2]}</option>`).join('') : '<option value="">ไม่รองรับ</option>';
+$('fKind').onchange=syncFileKind; syncFileKind();
+$('fGen').onclick=genFile;
+$('iGen').onclick=renderIds; ['iFmt','iFirst','iInvalid'].forEach(id=>$(id).onchange=renderIds);
+$('iCheck').oninput=checkId;
+$('iCopy').onclick=()=>copy(idList.join('\n'));
+$('iDl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([idList.join('\r\n')],{type:'text/plain'})); a.download='thai-citizen-id.txt'; a.click(); toast('ดาวน์โหลดแล้ว'); };
+renderIds();
+
+/* ---------- SECTION HEADINGS ---------- */
+const HEADS = {
+  person:['People','สุ่ม','บุคคล'], company:['Companies','สุ่ม','บริษัท'], bank:['Bank accounts','สุ่ม','บัญชีธนาคาร'],
+  device:['Equipment','สุ่ม','อุปกรณ์'], activity:['Activities','สุ่ม','กิจกรรม'], signature:['Signatures','สุ่ม','ลายเซ็น'], idcard:['Citizen ID','สุ่ม','เลขบัตร'],
+  lorem:['Placeholder text','สุ่ม','ข้อความ'], files:['Test files','สร้าง','ไฟล์ทดสอบ']
+};
+document.querySelectorAll('.panel').forEach((p,i)=>{
+  const h=HEADS[p.id]; if(!h) return;
+  p.insertAdjacentHTML('afterbegin',`<div class="sec-head"><div class="kick">Section ${pad(i+1)} · ${h[0]}</div><h2>${h[1]} <span class="hl">${h[2]}</span></h2></div>`);
+});
+document.querySelector('main').insertAdjacentHTML('afterend','<footer style="text-align:center;padding:26px 16px 40px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;border-top:2.5px solid #000;background:var(--pink)">No real data was harmed · ข้อมูลทั้งหมดเป็นข้อมูลสมมติสำหรับทดสอบระบบ</footer>');
+
+/* ---------- INIT ---------- */
+$('tabs').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab));
+  try{ localStorage.setItem('rd-tab',b.dataset.tab); }catch(_){}
+});
+$('dCat').innerHTML = '<option value="any">ทั้งหมด</option>' + [...new Set(DEVICES.map(d=>d.cat))].map(c=>`<option>${c}</option>`).join('');
+$('aCat').innerHTML = '<option value="any">ทั้งหมด</option>' + ACTIVITIES.map(a=>`<option>${a.cat}</option>`).join('');
+$('pGen').onclick=renderPersons; $('dGen').onclick=renderDevices; $('aGen').onclick=renderActivities; $('lGen').onclick=renderLorem;
+['pGender','pRegion','pView'].forEach(id=>$(id).onchange=renderPersons);
+$('bBank').innerHTML='<option value="any">สุ่มทุกธนาคาร</option>'+BANKS.map(b=>`<option value="${b[0]}">${b[0]} — ${b[1]}</option>`).join('');
+$('bGen').onclick=renderBanks; ['bBank','bType','bHolder','bFmt','bView'].forEach(id=>$(id).onchange=renderBanks);
+$('bCopyNo').onclick=()=>copy(state.bank.map(a=>a.accountNo).join('\n'));
+renderBanks();
+$('cGen').onclick=renderCompanies; ['cType','cRegion','cFmt','cView','cInvalid'].forEach(id=>$(id).onchange=renderCompanies); renderCompanies();
+['dCat'].forEach(id=>$(id).onchange=renderDevices);
+['aCat'].forEach(id=>$(id).onchange=renderActivities);
+['lLang','lUnit','lStart'].forEach(id=>$(id).onchange=renderLorem);
+$('lCount').oninput=renderLorem;
+$('lCopy').onclick=()=>copy($('lOut').textContent);
+$('sGen').onclick=renderSignatures; ['sStyle','sInk'].forEach(id=>$(id).onchange=renderSignatures); $('sName').onchange=renderSignatures;
+renderPersons(); renderDevices(); renderActivities(); renderSignatures(); renderLorem();
+try{ const t=localStorage.getItem('rd-tab'); if(t) document.querySelector(`#tabs button[data-tab="${t}"]`)?.click(); }catch(_){}
+</script>
+</body>
+</html>
