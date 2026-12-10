@@ -147,6 +147,14 @@ table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
 th,td{border-bottom:1.5px solid #000;padding:9px 12px;text-align:left;white-space:nowrap}
 th{background:var(--lime);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;z-index:1}
 tbody tr:nth-child(even) td{background:#fbf6ee}
+.cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.cv-grid{grid-template-columns:1fr}}
+.cv-box{display:flex;flex-direction:column;gap:6px}
+.cv-lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.cv-lbl .badge:empty{display:none}
+.cv-box textarea{min-height:380px;resize:vertical;font:14px/1.6 ui-monospace,Consolas,monospace;padding:14px 16px;border:var(--b);border-radius:14px;background:#fff;box-shadow:var(--sh);box-sizing:border-box;width:100%;outline:none}
+#cvOut{background:#fbfbf4}
+.cv-err{margin-top:12px;padding:10px 14px;border:var(--b);border-radius:12px;background:#ffe1e1;font-weight:700;font-size:14px}
 .lorem-out{background:#fff;border:var(--b);border-radius:16px;padding:22px 24px;min-height:200px;white-space:pre-wrap;font-size:16px;line-height:1.9;box-shadow:var(--sh)}
 .stat{color:#000;font-size:12px;margin:12px 2px;text-transform:uppercase;letter-spacing:.04em}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#000;color:var(--lime);font-weight:700;padding:9px 20px;border-radius:12px;border:2px solid var(--lime);font-size:14px;transition:.25s;opacity:0;z-index:10}
@@ -208,6 +216,7 @@ select{max-width:100%}
       <button data-kw="reward level rank icon criteria รางวัล ระดับ เกณฑ์ อันดับ ไอคอน" data-tab="reward">🏆 เกณฑ์ระดับรางวัล</button>
       <button data-kw="citizen id card บัตรประชาชน เลขบัตร 13 หลัก" data-tab="idcard">🪪 เลขบัตรประชาชน</button>
       <button data-kw="lorem ipsum text placeholder ข้อความ" data-tab="lorem">📝 Lorem Text</button>
+      <button data-kw="convert json html text plain strip tag escape string minify แปลง ข้อความ แท็ก" data-tab="convert">🔄 แปลง JSON / HTML เป็นข้อความ</button>
       <button data-kw="file upload image picture video png jpg jpeg webp gif svg mp4 webm pdf docx doc rtf txt xlsx xlsm xlsb xls csv pptx ppt msg zip 7z json wav bin ไฟล์ รูป ภาพ วีดีโอ เอกสาร ขนาด" data-tab="files">📁 ไฟล์ทดสอบ</button>
     </nav>
 </aside>
@@ -369,6 +378,27 @@ select{max-width:100%}
     </div>
     <div id="tOut"></div>
     <div class="note">* เลขทะเบียนสุ่มตามรูปแบบและสีป้ายของกรมการขนส่งทางบก (ตัวอักษร 2 ตัว + เลข 1–4 หลัก, ป้ายรถตู้/รถบรรทุกแบบ xx-xxxx) — เป็นข้อมูลทดสอบ อาจบังเอิญตรงกับทะเบียนจริงได้ ห้ามนำไปใช้อ้างอิงจริง</div>
+  </section>
+
+  <!-- CONVERT -->
+  <section class="panel" id="convert">
+    <div class="toolbar">
+      <div class="field">ข้อมูลเข้า<select id="cvType"><option value="auto">ตรวจอัตโนมัติ</option><option value="json">JSON</option><option value="html">HTML</option><option value="text">ข้อความ</option></select></div>
+      <div class="field">แปลงเป็น<select id="cvMode"></select></div>
+      <button class="btn" id="cvSampleJson">ตัวอย่าง JSON</button>
+      <button class="btn" id="cvSampleHtml">ตัวอย่าง HTML</button>
+      <div class="spacer"></div>
+      <button class="btn" id="cvClear">ล้าง</button>
+      <button class="btn primary" id="cvCopy">คัดลอกผลลัพธ์</button>
+      <button class="btn" id="cvDl">ดาวน์โหลด .txt</button>
+    </div>
+    <div class="cv-grid">
+      <label class="cv-box"><span class="cv-lbl">วาง JSON หรือ HTML ที่นี่ <span class="badge" id="cvDetected"></span></span><textarea id="cvIn" spellcheck="false" placeholder='{"name":"สมชาย","age":30}  หรือ  <p>สวัสดี <b>ครับ</b></p>'></textarea></label>
+      <label class="cv-box"><span class="cv-lbl">ผลลัพธ์ (ข้อความ)</span><textarea id="cvOut" spellcheck="false" readonly></textarea></label>
+    </div>
+    <div class="cv-err" id="cvErr" style="display:none"></div>
+    <div class="stat" id="cvStat"></div>
+    <div class="note">* แปลงในเบราว์เซอร์ทั้งหมด ไม่ส่งข้อมูลออกไปที่ไหน — HTML จะไม่ถูกรัน (สคริปต์และรูปภาพไม่ทำงาน)</div>
   </section>
 
   <!-- LOREM -->
@@ -1707,6 +1737,96 @@ async function zipRewardIcons(){
 }
 const rewardRows=()=>state.reward.flatMap(s=>s.levels.map(l=>({set:state.reward.indexOf(s)+1, period:s.period, theme:s.theme, levelCount:s.levelCount, ...l})));
 
+/* ---------- CONVERT JSON / HTML -> TEXT ---------- */
+const CV_MODES = {
+  json:[['readable','ข้อความอ่านง่าย (key: value)'],['values','เฉพาะค่า (ไม่มีชื่อ key)'],['pretty','JSON จัดรูปแบบ (เยื้อง 2 ช่อง)'],['minify','JSON บรรทัดเดียว (minify)'],['escape','Escape เป็น string (ใส่ใน "...")']],
+  html:[['text','ข้อความล้วน (ตัดแท็กออก)'],['oneline','ข้อความล้วนบรรทัดเดียว'],['entities','Escape HTML (&lt;p&gt;…)'],['escape','Escape เป็น string (ใส่ใน "...")']],
+  text:[['escape','Escape เป็น string (ใส่ใน "...")'],['entities','Escape HTML (&lt;p&gt;…)']]
+};
+function cvDetect(s){
+  const t=s.trim(); if(!t) return 'text';
+  if(/^[\[{"]/.test(t) || /^(true|false|null|-?\d)/.test(t)){ try{ JSON.parse(t); return 'json'; }catch(_){ if(/^[\[{]/.test(t)) return 'json'; } }
+  return /<\/?[a-z][\s\S]*?>/i.test(t) ? 'html' : 'text';
+}
+function jsonReadable(v,ind=''){
+  const scalar=x=>x===null?'(ว่าง)':typeof x==='string'?x:String(x);
+  if(Array.isArray(v)) return v.length? v.map(x=>x!==null&&typeof x==='object' ? `${ind}-\n${jsonReadable(x,ind+'  ')}` : `${ind}- ${scalar(x)}`).join('\n') : `${ind}(ไม่มีรายการ)`;
+  if(v!==null && typeof v==='object'){ const ks=Object.keys(v); if(!ks.length) return `${ind}(ว่าง)`;
+    return ks.map(k=>{ const x=v[k]; return x!==null&&typeof x==='object' ? `${ind}${k}:\n${jsonReadable(x,ind+'  ')}` : `${ind}${k}: ${scalar(x)}`; }).join('\n'); }
+  return ind+scalar(v);
+}
+function jsonValues(v,out=[]){
+  if(Array.isArray(v)) v.forEach(x=>jsonValues(x,out));
+  else if(v!==null && typeof v==='object') Object.values(v).forEach(x=>jsonValues(x,out));
+  else if(v!==null && v!=='') out.push(String(v));
+  return out;
+}
+// HTML -> plain text without rendering it: DOMParser never runs scripts or loads images
+const CV_BLOCK=new Set(['ADDRESS','ARTICLE','ASIDE','BLOCKQUOTE','DD','DIV','DL','DT','FIELDSET','FIGCAPTION','FIGURE','FOOTER','FORM','H1','H2','H3','H4','H5','H6','HEADER','HR','LI','MAIN','NAV','OL','P','PRE','SECTION','TABLE','TR','UL','TBODY','THEAD','TFOOT','CAPTION','DETAILS','SUMMARY','OPTION']);
+function htmlToText(html){
+  const doc=new DOMParser().parseFromString(html,'text/html'); let out='';
+  const nl=(n=1)=>{ out=out.replace(/[ \t]+$/,''); const have=(out.match(/\n*$/)[0]).length; if(out && have<n) out+='\n'.repeat(n-have); };
+  const walk=(node,pre)=>{
+    for(const c of node.childNodes){
+      if(c.nodeType===3){ out+= pre ? c.data : c.data.replace(/\s+/g,' ').replace(/^ /, /[\s\n]$|^$/.test(out)?'':' '); continue; }
+      if(c.nodeType!==1) continue;
+      const tag=c.tagName;
+      if(['SCRIPT','STYLE','NOSCRIPT','TEMPLATE','HEAD','svg','SVG'].includes(tag)) continue;
+      if(tag==='BR'){ out+='\n'; continue; }
+      if(tag==='IMG'){ const a=c.getAttribute('alt'); if(a) out+=`[${a}]`; continue; }
+      const block=CV_BLOCK.has(tag), para=/^(P|H[1-6]|TABLE|UL|OL|BLOCKQUOTE|PRE)$/.test(tag);
+      if(block) nl(para?2:1);
+      if(tag==='LI') out+=(c.parentElement?.tagName==='OL' ? `${[...c.parentElement.children].indexOf(c)+1}. ` : '• ');
+      if(tag==='TD'||tag==='TH'){ if(c.previousElementSibling) out+='\t'; }
+      walk(c, pre||tag==='PRE'||tag==='TEXTAREA');
+      if(tag==='A'){ const h=c.getAttribute('href'); if(h && /^https?:/.test(h) && !c.textContent.includes(h)) out+=` (${h})`; }
+      if(block) nl(para?2:1);
+    }
+  };
+  walk(doc.body||doc,false);
+  return out.split('\n').map(l=>l.replace(/[ \t]+$/,'').replace(/^ +/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+const htmlEntities=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+function cvSyncModes(type){
+  $('cvMode').innerHTML=CV_MODES[type].map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');   // new type: start from its main mode
+}
+let cvLastType='';
+function runConvert(){
+  const src=$('cvIn').value, forced=$('cvType').value, type=forced==='auto'?cvDetect(src):forced;
+  if(type!==cvLastType){ cvSyncModes(type); cvLastType=type; }
+  $('cvDetected').textContent = forced==='auto' && src.trim() ? `ตรวจพบ: ${type.toUpperCase()}` : '';
+  const mode=$('cvMode').value; let res='', err='';
+  try{
+    if(!src.trim()) res='';
+    else if(mode==='escape') res=JSON.stringify(type==='json'? JSON.stringify(JSON.parse(src)) : src);
+    else if(mode==='entities') res=htmlEntities(src);
+    else if(type==='json'){ const v=JSON.parse(src);
+      res= mode==='readable'?jsonReadable(v) : mode==='values'?jsonValues(v).join('\n') : mode==='pretty'?JSON.stringify(v,null,2) : JSON.stringify(v); }
+    else if(type==='html'){ res=htmlToText(src); if(mode==='oneline') res=res.replace(/\s*\n\s*/g,' ').replace(/\t/g,' '); }
+    else res=src;
+  }catch(e){
+    const m=String(e.message).match(/position (\d+)/), pos=m?+m[1]:-1;
+    if(pos>=0){ const before=src.slice(0,pos), line=before.split('\n').length, col=pos-before.lastIndexOf('\n'); err=`JSON ไม่ถูกต้อง — บรรทัด ${line} ตำแหน่ง ${col}: ${e.message}`; }
+    else err='JSON ไม่ถูกต้อง: '+String(e.message).replace(/,\s*"[\s\S]*$/,'').slice(0,200);
+  }
+  $('cvOut').value=res; $('cvErr').textContent=err; $('cvErr').style.display=err?'':'none';
+  $('cvStat').textContent = res ? `ผลลัพธ์ ${res.length.toLocaleString()} ตัวอักษร · ${res.split('\n').length.toLocaleString()} บรรทัด` : '';
+}
+function cvSample(kind){
+  const p=person('any','any');
+  if(kind==='json'){ const {avatar,icon,keyword,...x}=p; $('cvIn').value=JSON.stringify({...x, tags:['ทดสอบ','sample'], active:true},null,2); }
+  else $('cvIn').value=`<!DOCTYPE html>
+<html><head><title>ตัวอย่าง</title><style>p{color:red}<\/style><script>alert('x')<\/script></head>
+<body>
+  <h1>ข้อมูลผู้ติดต่อ</h1>
+  <p>ชื่อ: <b>${esc(p.fullNameTh)}</b> (${esc(p.fullNameEn)})<br>อีเมล: <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></p>
+  <ul><li>เบอร์โทร ${esc(p.phone)}</li><li>จังหวัด ${esc(p.address.province)}</li></ul>
+  <table><tr><th>รหัสไปรษณีย์</th><th>อำเภอ/เขต</th></tr><tr><td>${esc(p.address.zipcode)}</td><td>${esc(p.address.district)}</td></tr></table>
+  <p>ราคา &amp; ค่าบริการ &gt; 1,000&nbsp;บาท</p>
+</body></html>`;
+  $('cvType').value='auto'; runConvert();
+}
+
 /* ---------- ID CARD ---------- */
 let idList=[];
 function renderIds(){
@@ -2274,7 +2394,7 @@ renderIds();
 const HEADS = {
   person:['People','สุ่ม','บุคคล'], company:['Companies','สุ่ม','บริษัท'], bank:['Bank accounts','สุ่ม','บัญชีธนาคาร'],
   device:['Equipment','สุ่ม','อุปกรณ์'], activity:['Activities','สุ่ม','กิจกรรม'], signature:['Signatures','สุ่ม','ลายเซ็น'], plate:['License plates','สุ่ม','ทะเบียนรถ'], bonus:['Special points','สุ่ม','คะแนนพิเศษ'], reward:['Reward levels','สุ่ม','เกณฑ์ระดับรางวัล'], idcard:['Citizen ID','สุ่ม','เลขบัตร'],
-  lorem:['Placeholder text','สุ่ม','ข้อความ'], files:['Test files','สร้าง','ไฟล์ทดสอบ']
+  lorem:['Placeholder text','สุ่ม','ข้อความ'], convert:['Converter','แปลง','เป็นข้อความ'], files:['Test files','สร้าง','ไฟล์ทดสอบ']
 };
 document.querySelectorAll('.panel').forEach((p,i)=>{
   const h=HEADS[p.id]; if(!h) return;
@@ -2341,6 +2461,12 @@ $('bpGen').onclick=renderBonus; ['bpCat','bpView'].forEach(id=>$(id).onchange=re
 $('bpCopy').onclick=()=>copy(state.bonus.map(b=>b.name).join('\n'));
 $('rwTheme').innerHTML='<option value="any">สุ่มธีม</option>'+REWARD_THEMES.map(t=>`<option value="${t.key}">${t.label}</option>`).join('');
 $('rwGen').onclick=renderRewards; ['rwLevels','rwTheme','rwView'].forEach(id=>$(id).onchange=renderRewards); $('rwZip').onclick=zipRewardIcons;
+$('cvIn').addEventListener('input',runConvert); ['cvType','cvMode'].forEach(id=>$(id).onchange=runConvert);
+$('cvSampleJson').onclick=()=>cvSample('json'); $('cvSampleHtml').onclick=()=>cvSample('html');
+$('cvClear').onclick=()=>{ $('cvIn').value=''; runConvert(); $('cvIn').focus(); };
+$('cvCopy').onclick=()=>$('cvOut').value&&copy($('cvOut').value);
+$('cvDl').onclick=()=>{ if(!$('cvOut').value) return; saveBlob(new Blob([$('cvOut').value],{type:'text/plain;charset=utf-8'}),`converted-${Date.now()}.txt`); toast('ดาวน์โหลดแล้ว'); };
+runConvert();
 renderPersons(); renderDevices(); renderActivities(); renderSignatures(); renderPlates(); renderBonus(); renderRewards(); renderLorem();
 try{ const t=localStorage.getItem('rd-tab'); if(t) document.querySelector(`#tabs button[data-tab="${t}"]`)?.click(); }catch(_){}
 </script>
