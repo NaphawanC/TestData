@@ -1745,12 +1745,23 @@ function padBlob(blob, target){
 // smooth abstract artwork: gradient sky, soft glowing orbs, translucent waves (same seed = same scene across frames)
 let FRAME_SEED = Math.random();
 const newFrameSeed = () => { FRAME_SEED = Math.random(); };
+// detail 0 = full artwork, 1 = gradient + text, 2 = flat colour + text, 3 = flat colour only (used to fit small target sizes)
+let FRAME_DETAIL = 0;
 function drawFrame(ctx,w,h,t,label){
+  if(FRAME_DETAIL>=2){
+    const rnd0=Math.sin(12.9898+FRAME_SEED*78.233)*43758.5453; ctx.fillStyle=`hsl(${Math.floor((rnd0-Math.floor(rnd0))*360)},60%,50%)`; ctx.fillRect(0,0,w,h);
+    if(FRAME_DETAIL===2){ const fs=Math.max(12,Math.min(w,h)/9); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font=`700 ${fs}px sans-serif`; ctx.fillText(`${w} × ${h}`, w/2, h/2-fs*0.6); ctx.font=`500 ${fs*0.4}px sans-serif`; ctx.fillText(label, w/2, h/2+fs*0.5); }
+    return;
+  }
   const rnd = k => { const x=Math.sin((k+1)*12.9898 + FRAME_SEED*78.233)*43758.5453; return x-Math.floor(x); };
   const base = rnd(0)*360 + t*12, m = Math.min(w,h);
   const g=ctx.createLinearGradient(0,0,w,h);
   g.addColorStop(0,`hsl(${base%360},75%,62%)`); g.addColorStop(.55,`hsl(${(base+45)%360},70%,52%)`); g.addColorStop(1,`hsl(${(base+95)%360},65%,38%)`);
   ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  if(FRAME_DETAIL===1){ const fs=Math.max(12,m/9); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font=`700 ${fs}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(`${w} × ${h}`, w/2, h/2-fs*0.6);
+    ctx.font=`500 ${fs*0.4}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(label, w/2, h/2+fs*0.5); return; }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){                                   // soft orbs
     const x=w*(rnd(k*3+1)+0.12*Math.sin(t*0.9+k)), y=h*(rnd(k*3+2)+0.12*Math.cos(t*0.7+k*1.7)), r=m*(0.25+rnd(k*3+3)*0.45);
@@ -1864,27 +1875,51 @@ async function makeImage(fmt,w,h,target){
   const label=`TEST IMAGE · ${fmt.toUpperCase()} · ${new Date().toLocaleString('th-TH')}`;
   if(fmt==='svg'){
     const svg=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#667eea"/><stop offset="1" stop-color="#764ba2"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="48%" font-family="sans-serif" font-size="${Math.min(w,h)/9}" font-weight="700" fill="#fff" text-anchor="middle">${w} × ${h}</text><text x="50%" y="62%" font-family="sans-serif" font-size="${Math.min(w,h)/24}" fill="#fff" text-anchor="middle">${esc(label)}</text>\n`;
-    const end='</svg>\n'; const body=enc(svg).length+enc(end).length; const diff=target-body;
-    const filler = diff>=8 ? '<!--'+' '.repeat(diff-8)+'-->\n' : diff>0 ? ' '.repeat(diff) : '';
-    return new Blob([svg,filler,end],{type:'image/svg+xml'});
+    const end='</svg>\n'; const body=enc(svg).length+enc(end).length, diff=target?target-body:0;
+    if(diff<0) throw new Error(`SVG ต้องมีขนาดอย่างน้อย ${body.toLocaleString()} bytes`);
+    // padding = one XML comment of spaces, built from shared Blob parts so even 100 GB works
+    const filler = diff>=8 ? [enc('<!--'), ...fillerParts(diff-8,0x20), enc('-->\n')] : fillerParts(diff,0x20);
+    return new Blob([svg,...filler,end],{type:'image/svg+xml'});
   }
-  if(fmt==='gif'){
-    let frames=+$('fGifFrames').value, blob=makeGif(w,h,frames,target,label);
-    while(target && blob.size>target && frames>1){ frames=Math.max(1,Math.floor(frames/2)); blob=makeGif(w,h,frames,target,label); } // too big: fewer frames
-    if(target && blob.size>target) toast('GIF ใหญ่กว่าที่กำหนด — ลองลดขนาดภาพ');
-    return blob;
-  }
+  let smallest=Infinity;
+  try{
+    for(let d=0; d<=3; d++){
+      FRAME_DETAIL=d;
+      const blob = fmt==='gif' ? gifFit(w,h,target,label) : await rasterFit(fmt,w,h,target,label);
+      if(blob && (!target || blob.size<=target)) return padBlob(blob,target);
+      if(blob) smallest=Math.min(smallest,blob.size);
+    }
+  } finally { FRAME_DETAIL=0; }
+  if(fmt==='png'){ const b=await tinyPng(w,h); if(b.size<=target) return padBlob(b,target); smallest=Math.min(smallest,b.size); }
+  throw new Error(`ขนาดไฟล์เล็กเกินไปสำหรับ ${fmt.toUpperCase()} ${w}×${h} — เล็กสุดที่ทำได้ประมาณ ${human(smallest)} ลดขนาดภาพ (กว้าง/สูง) หรือเพิ่มขนาดไฟล์`);
+}
+// last resort for PNG: one-colour, 1-bit palette image, zlib-compressed by the browser (a few hundred bytes even at 4K)
+async function tinyPng(w,h){
+  const row=1+Math.ceil(w/8), raw=new Uint8Array(row*h);          // filter byte 0 + all-zero pixels
+  const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+  const chunk=(type,data)=>{ const b=new Uint8Array(12+data.length), v=new DataView(b.buffer); v.setUint32(0,data.length);
+    b.set([...type].map(c=>c.charCodeAt(0)),4); b.set(data,8); v.setUint32(8+data.length,crc32(b.subarray(4,8+data.length))); return b; };
+  const ihdr=new Uint8Array(13), iv=new DataView(ihdr.buffer); iv.setUint32(0,w); iv.setUint32(4,h); ihdr.set([1,3,0,0,0],8);
+  const hue=Math.random()*360, [r,g,b]=[0,8,4].map(n=>{ const k=(n+hue/30)%12; return Math.round(255*(0.5-0.3*Math.max(-1,Math.min(k-3,9-k,1)))); });
+  return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]), chunk('IHDR',ihdr), chunk('PLTE',new Uint8Array([r,g,b])), chunk('IDAT',z), chunk('IEND',new Uint8Array(0))],{type:'image/png'});
+}
+// GIF: fewer frames first, keeps a still image as the last resort
+function gifFit(w,h,target,label){
+  let frames=+$('fGifFrames').value, blob=makeGif(w,h,frames,target,label);
+  while(target && blob.size>target && frames>1){ frames=Math.max(1,Math.floor(frames/2)); blob=makeGif(w,h,frames,target,label); }
+  return blob;
+}
+async function rasterFit(fmt,w,h,target,label){
   const c=document.createElement('canvas'); c.width=w; c.height=h;
   newFrameSeed(); drawFrame(c.getContext('2d'),w,h,R(100)/10,label);
-  const type='image/'+fmt;
-  const toBlob=q=>new Promise(r=>c.toBlob(r,type,q));
+  const type='image/'+fmt, toBlob=q=>new Promise(r=>c.toBlob(r,type,q));
   let blob=await toBlob(0.92);
-  if(target && blob.size>target && fmt!=='png'){
+  if(target && blob.size>target && fmt!=='png'){      // lower quality first, keep the most detailed version that fits
     let lo=0.02, hi=0.92, best=null;
     for(let i=0;i<8;i++){ const q=(lo+hi)/2; const b=await toBlob(q); if(b.size<=target){best=b;lo=q;} else hi=q; }
     blob = best || await toBlob(0.02);
   }
-  return padBlob(blob,target);
+  return blob;
 }
 function videoTypes(){
   if(typeof MediaRecorder==='undefined') return [];
@@ -1921,12 +1956,12 @@ document.addEventListener('click', async e=>{
   }catch(err){ toast('สร้างคลิปไม่สำเร็จ: '+(err.message||err)); }
   b.disabled=false; b.textContent=label;
 });
-function makeVideo(mime,w,h,dur,fps,target,onProg){
+function makeVideo(mime,w,h,dur,fps,target,onProg,scale=0.85){
   return new Promise((resolve,reject)=>{
     const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d');
     newFrameSeed(); const stream=c.captureStream(fps);
     const opts={mimeType:mime};
-    if(target) opts.videoBitsPerSecond=Math.max(100000,Math.min(50e6,Math.floor(target*8/dur*0.85)));
+    if(target) opts.videoBitsPerSecond=Math.max(20000,Math.min(50e6,Math.floor(target*8/dur*scale)));
     let rec; try{ rec=new MediaRecorder(stream,opts); }catch(e){ return reject(e); }
     const chunks=[]; rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
     rec.onstop=()=>{ clearInterval(timer); stream.getTracks().forEach(t=>t.stop()); resolve(new Blob(chunks,{type:mime.split(';')[0]})); };
@@ -2170,8 +2205,18 @@ async function genFile(){
     } else if(kind==='video'){
       const vt=videoTypes().find(t=>t[0]===$('fVidFmt').value); if(!vt) throw new Error('เบราว์เซอร์นี้ไม่รองรับการบันทึกวีดีโอ');
       prog.style.display='block'; const bar=prog.firstElementChild;
-      blob=await makeVideo(vt[0],w,h,clamp($('fDur').value,1,600),+$('fFps').value,target,p=>bar.style.width=(p*100)+'%');
-      if(target && blob.size>target) toast('วีดีโอใหญ่กว่าที่กำหนด — ลองลดความละเอียดหรือความยาว');
+      const dur=clamp($('fDur').value,1,600), fps=+$('fFps').value; let scale=0.85, smallest=Infinity;
+      try{
+        for(let attempt=0; attempt<4; attempt++){           // too big: lower the bitrate and simplify the frames, record again
+          FRAME_DETAIL=[0,0,2,3][attempt];
+          if(attempt) $('fInfo').innerHTML=`<span class="sub">ไฟล์ใหญ่เกินที่กำหนด — กำลังบันทึกใหม่ (ครั้งที่ ${attempt+1})…</span>`;
+          blob=await makeVideo(vt[0],w,h,dur,fps,target,p=>bar.style.width=(p*100)+'%',scale);
+          if(!target || blob.size<=target) break;
+          smallest=Math.min(smallest,blob.size);
+          scale*=Math.min(0.7,target/blob.size*0.8);
+        }
+      } finally { FRAME_DETAIL=0; }
+      if(target && blob.size>target) throw new Error(`ขนาดไฟล์เล็กเกินไปสำหรับวีดีโอนี้ — เล็กสุดที่ทำได้ประมาณ ${human(smallest)} ลดความละเอียด ความยาว หรือ FPS หรือเพิ่มขนาดไฟล์`);
       blob=padBlob(blob,target); ext=vt[1];
     } else {
       const fmt=$('fFileFmt').value; ext=fmt;
