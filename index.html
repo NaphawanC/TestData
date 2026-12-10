@@ -125,7 +125,6 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:#000;padd
 .rw-level{display:flex;gap:12px;align-items:center;border:2px solid #000;border-radius:12px;padding:8px 10px;background:var(--cream)}
 .rw-name{font-weight:800;font-size:15px}.rw-range{font-size:13px;font-weight:700}
 .rw-level{align-items:flex-start}.rw-desc{font-size:13px;margin-top:4px;line-height:1.55}
-.rw-crit{margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.5}.rw-next{font-size:12px;font-weight:700;margin-top:4px;opacity:.8}
 .specs{margin:8px 0 0;padding-left:18px;font-size:14px}
 .copy-card,.dl-img{position:absolute;z-index:2;font-family:inherit;font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:2px solid #000;cursor:pointer;box-shadow:2px 2px 0 #000}
 .copy-card{right:12px;top:12px;background:#fff;color:#000}
@@ -1778,14 +1777,10 @@ function rewardIcon(st,color,rank,total=1){
 }
 // detail text pools by tier: 0 = top band … 3 = entry band
 const RW_DETAIL = [
-  { desc:['ระดับสูงสุดของเกณฑ์ สำหรับผู้ที่มีผลงานด้านความปลอดภัยโดดเด่นอย่างต่อเนื่องตลอดช่วงประเมิน','เป็นแบบอย่างด้านความปลอดภัยของหน่วยงาน และมีส่วนผลักดันวัฒนธรรมความปลอดภัยให้เกิดขึ้นจริง','ผู้ที่ทุ่มเทและเป็นผู้นำด้านความปลอดภัย ทั้งการปฏิบัติตนและการชักชวนเพื่อนร่วมงาน'],
-    traits:['เข้าร่วมกิจกรรมความปลอดภัยครบทุกครั้งตลอดช่วงประเมิน','เป็นผู้นำหรือวิทยากรในกิจกรรมความปลอดภัยของหน่วยงาน','รายงาน Near Miss พร้อมเสนอแนวทางแก้ไขที่นำไปใช้ได้จริง','ไม่มีอุบัติเหตุจากการทำงานตลอดช่วงประเมิน','สอนงานและแนะนำวิธีทำงานอย่างปลอดภัยให้เพื่อนร่วมงาน','มีข้อเสนอปรับปรุงความปลอดภัยที่ได้รับการอนุมัติ'] },
-  { desc:['ผู้ที่ปฏิบัติตามมาตรฐานความปลอดภัยได้ดีมากและสม่ำเสมอ ใกล้ถึงระดับสูงสุด','มีส่วนร่วมในกิจกรรมความปลอดภัยอย่างจริงจัง และช่วยดูแลความปลอดภัยของทีม','แสดงความรับผิดชอบด้านความปลอดภัยเกินกว่าที่กำหนด'],
-    traits:['เข้าร่วมกิจกรรมความปลอดภัยอย่างสม่ำเสมอ','ร่วมตรวจความปลอดภัยพื้นที่ทำงาน (Safety Walk) เป็นประจำ','สวมใส่อุปกรณ์ PPE ครบถ้วนถูกต้องทุกครั้ง','รายงานสภาพหรือการกระทำที่ไม่ปลอดภัยเมื่อพบเห็น','ผ่านการอบรมความปลอดภัยเพิ่มเติมนอกเหนือหลักสูตรบังคับ'] },
-  { desc:['ผู้ที่ปฏิบัติตามกฎความปลอดภัยได้ครบถ้วนตามมาตรฐาน','มีส่วนร่วมในกิจกรรมความปลอดภัยเป็นประจำ และมีพื้นฐานความปลอดภัยที่ดี','ระดับมาตรฐานของผู้ปฏิบัติงานที่ใส่ใจความปลอดภัย'],
-    traits:['ผ่านการอบรมความปลอดภัยภาคบังคับครบทุกหลักสูตร','เข้าร่วมกิจกรรมความปลอดภัยเป็นประจำ','ปฏิบัติตามขั้นตอนการทำงานอย่างปลอดภัย (SOP)','ตอบแบบทดสอบความรู้ด้านความปลอดภัยผ่านเกณฑ์'] },
-  { desc:['ระดับเริ่มต้นสำหรับผู้ที่เริ่มสะสมคะแนนจากกิจกรรมด้านความปลอดภัย','ผู้ที่เริ่มมีส่วนร่วมในกิจกรรมความปลอดภัย และยังพัฒนาต่อได้อีกมาก','ระดับพื้นฐาน เหมาะสำหรับพนักงานใหม่หรือผู้ที่เพิ่งเริ่มเข้าร่วมกิจกรรม'],
-    traits:['เข้าร่วมกิจกรรมความปลอดภัยอย่างน้อยหนึ่งกิจกรรม','รับทราบกฎและข้อปฏิบัติด้านความปลอดภัยของหน่วยงาน','ควรเข้าร่วมกิจกรรมเพิ่มเติมเพื่อสะสมคะแนน','เริ่มรายงานความเสี่ยงที่พบในพื้นที่ทำงาน'] },
+  { desc:['ระดับสูงสุดของเกณฑ์ สำหรับผู้ที่มีผลงานด้านความปลอดภัยโดดเด่นอย่างต่อเนื่องตลอดช่วงประเมิน','เป็นแบบอย่างด้านความปลอดภัยของหน่วยงาน และมีส่วนผลักดันวัฒนธรรมความปลอดภัยให้เกิดขึ้นจริง','ผู้ที่ทุ่มเทและเป็นผู้นำด้านความปลอดภัย ทั้งการปฏิบัติตนและการชักชวนเพื่อนร่วมงาน'] },
+  { desc:['ผู้ที่ปฏิบัติตามมาตรฐานความปลอดภัยได้ดีมากและสม่ำเสมอ ใกล้ถึงระดับสูงสุด','มีส่วนร่วมในกิจกรรมความปลอดภัยอย่างจริงจัง และช่วยดูแลความปลอดภัยของทีม','แสดงความรับผิดชอบด้านความปลอดภัยเกินกว่าที่กำหนด'] },
+  { desc:['ผู้ที่ปฏิบัติตามกฎความปลอดภัยได้ครบถ้วนตามมาตรฐาน','มีส่วนร่วมในกิจกรรมความปลอดภัยเป็นประจำ และมีพื้นฐานความปลอดภัยที่ดี','ระดับมาตรฐานของผู้ปฏิบัติงานที่ใส่ใจความปลอดภัย'] },
+  { desc:['ระดับเริ่มต้นสำหรับผู้ที่เริ่มสะสมคะแนนจากกิจกรรมด้านความปลอดภัย','ผู้ที่เริ่มมีส่วนร่วมในกิจกรรมความปลอดภัย และยังพัฒนาต่อได้อีกมาก','ระดับพื้นฐาน เหมาะสำหรับพนักงานใหม่หรือผู้ที่เพิ่งเริ่มเข้าร่วมกิจกรรม'] },
 ];
 function rewardSet(nSel,iconMode){
   const series=pick(RW_SERIES), pal=rwPalette(series);
@@ -1800,11 +1795,8 @@ function rewardSet(nSel,iconMode){
   });
   levels.reverse();
   levels=levels.map((l,k)=>{
-    const rank=k+1, tier=k===0?0:k===n-1?3:(n===5&&k===3)?2:k===1?1:2, pool=RW_DETAIL[tier], up=levels[k-1];
-    const criteria=shuffle(pool.traits.slice()).slice(0,rint(2,3));
-    const nextStep= up ? `สะสมคะแนนให้ถึง ${up.minPoints} คะแนน (เพิ่มอีกอย่างน้อย ${up.minPoints-l.minPoints} คะแนนจากขั้นต่ำ) เพื่อเลื่อนขึ้นสู่${up.name.startsWith('ระดับ')?'':'ระดับ '}${up.name}`
-                       : `รักษาคะแนนสะสมให้ไม่ต่ำกว่า ${l.minPoints} คะแนนเพื่อคงอยู่ในระดับสูงสุด`;
-    return {rank, ...l, description:`ผู้ที่มีคะแนนสะสม ${l.pointRange} อยู่ใน${l.name.startsWith('ระดับ')?'':'ระดับ '}${l.name} — ${pick(pool.desc)}`, criteria, nextStep};
+    const rank=k+1, tier=k===0?0:k===n-1?3:(n===5&&k===3)?2:k===1?1:2, pool=RW_DETAIL[tier];
+    return {rank, ...l, description:`ผู้ที่มีคะแนนสะสม ${l.pointRange} อยู่ใน${l.name.startsWith('ระดับ')?'':'ระดับ '}${l.name} — ${pick(pool.desc)}`};
   });
   const styles=levels.map(()=>iconMode==='level'?rwStyle():setStyle);
   return {period, levelCount:n,
@@ -1821,7 +1813,7 @@ function renderRewards(){
   state.reward=Array.from({length:n},()=>rewardSet($('rwLevels').value,$('rwIconMode').value));
   const icon=(s,i,l,h)=>`<img alt="" src="${svgUrl(levelIcon(s,l))}" style="height:${h}px;width:${h}px;cursor:pointer;display:block;flex:none" title="คลิกเพื่อดาวน์โหลดไอคอน" data-dlicon="${i}:${l.rank-1}">`;
   if($('rwView').value==='table'){
-    const cols=[['อันดับ',(s,l)=>l.rank],['ชื่อระดับ',(s,l)=>l.name],['ช่วงคะแนน',(s,l)=>l.pointRange],['คะแนนขั้นต่ำ',(s,l)=>l.minPoints],['รายละเอียด',(s,l)=>l.description],['คุณสมบัติ',(s,l)=>l.criteria.join(' • ')],['การเลื่อน/คงระดับ',(s,l)=>l.nextStep]];
+    const cols=[['อันดับ',(s,l)=>l.rank],['ชื่อระดับ',(s,l)=>l.name],['ช่วงคะแนน',(s,l)=>l.pointRange],['คะแนนขั้นต่ำ',(s,l)=>l.minPoints],['รายละเอียด',(s,l)=>l.description]];
     $('rwOut').innerHTML=`<div class="tablewrap"><table><thead><tr><th>ชุด.อันดับ</th><th>ไอคอน</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
       state.reward.flatMap((s,i)=>s.levels.map(l=>`<tr><td>${i+1}.${l.rank}</td><td>${icon(s,i,l,40)}</td>${cols.map(c=>{const v=String(c[1](s,l)); return `<td class="v" data-copy="${esc(v)}">${esc(v)}</td>`;}).join('')}</tr>`)).join('')}</tbody></table></div>`;
     return;
@@ -1833,9 +1825,7 @@ function renderRewards(){
     <div class="rw-levels">${s.levels.map(l=>`<div class="rw-level">${icon(s,i,l,60)}<div style="min-width:0">
       <div class="rw-name v" data-copy="${esc(l.name)}">${esc(l.name)} <span class="sub">${esc(l.nameEn)}</span></div>
       <div class="rw-range v" data-copy="${esc(l.pointRange)}">${esc(l.pointRange)}</div>
-      <div class="rw-desc v" data-copy="${esc(l.description)}">${esc(l.description)}</div>
-      <ul class="rw-crit">${l.criteria.map(c=>`<li class="v" data-copy="${esc(c)}">${esc(c)}</li>`).join('')}</ul>
-      <div class="rw-next v" data-copy="${esc(l.nextStep)}">➜ ${esc(l.nextStep)}</div></div></div>`).join('')}</div>
+      <div class="rw-desc v" data-copy="${esc(l.description)}">${esc(l.description)}</div></div></div>`).join('')}</div>
   </div></div>`).join('')}</div>`;
 }
 document.addEventListener('click', async e=>{
@@ -1848,7 +1838,7 @@ async function zipRewardIcons(){
   files.push({name:'reward-criteria.json', blob:new Blob([JSON.stringify(state.reward.map(clean),null,2)])});
   saveBlob(await makeZip(files), `reward-level-icons-${Date.now()}.zip`);
 }
-const rewardRows=()=>state.reward.flatMap((s,i)=>s.levels.map(l=>({set:i+1, period:s.period, levelCount:s.levelCount, ...l, criteria:l.criteria.join(' • ')})));
+const rewardRows=()=>state.reward.flatMap((s,i)=>s.levels.map(l=>({set:i+1, period:s.period, levelCount:s.levelCount, ...l})));
 
 /* ---------- CHARACTER COUNTER ---------- */
 const segG = typeof Intl!=='undefined' && Intl.Segmenter ? new Intl.Segmenter('th',{granularity:'grapheme'}) : null;
