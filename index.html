@@ -155,6 +155,19 @@ tbody tr:nth-child(even) td{background:#fbf6ee}
 .cv-box textarea{min-height:380px;resize:vertical;font:14px/1.6 ui-monospace,Consolas,monospace;padding:14px 16px;border:var(--b);border-radius:14px;background:#fff;box-shadow:var(--sh);box-sizing:border-box;width:100%;outline:none}
 #cvOut{background:#fbfbf4}
 .cv-err{margin-top:12px;padding:10px 14px;border:var(--b);border-radius:12px;background:#ffe1e1;font-weight:700;font-size:14px}
+.cc-in{width:100%;box-sizing:border-box;min-height:240px;resize:vertical;font:16px/1.8 inherit;font-family:inherit;padding:16px 18px;border:var(--b);border-radius:14px;background:#fff;box-shadow:var(--sh);outline:none}
+.cc-limit{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-weight:700}
+.cc-limit:empty{display:none}
+.cc-bar{flex:1;min-width:200px;height:14px;border:var(--b);border-radius:999px;background:#fff;overflow:hidden}
+.cc-bar i{display:block;height:100%}
+.cc-limit .bad{color:#d40000}
+.cc-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.cc-card{background:#fff;border:var(--b);border-radius:14px;padding:12px 14px;box-shadow:var(--sh);cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.cc-card b{font-size:28px;line-height:1.1}
+.cc-card span{font-weight:700;font-size:13px}
+.cc-card small{font-size:11px;opacity:.65}
+.cc-sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cv-count{font-size:12px;opacity:.75;min-height:1em}
 .lorem-out{background:#fff;border:var(--b);border-radius:16px;padding:22px 24px;min-height:200px;white-space:pre-wrap;font-size:16px;line-height:1.9;box-shadow:var(--sh)}
 .stat{color:#000;font-size:12px;margin:12px 2px;text-transform:uppercase;letter-spacing:.04em}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#000;color:var(--lime);font-weight:700;padding:9px 20px;border-radius:12px;border:2px solid var(--lime);font-size:14px;transition:.25s;opacity:0;z-index:10}
@@ -217,6 +230,7 @@ select{max-width:100%}
       <button data-kw="citizen id card บัตรประชาชน เลขบัตร 13 หลัก" data-tab="idcard">🪪 เลขบัตรประชาชน</button>
       <button data-kw="lorem ipsum text placeholder ข้อความ" data-tab="lorem">📝 Lorem Text</button>
       <button data-kw="convert json html text plain strip tag escape string minify แปลง ข้อความ แท็ก" data-tab="convert">🔄 แปลง JSON / HTML เป็นข้อความ</button>
+      <button data-kw="count counter character word length maxlength byte นับ ตัวอักษร คำ ความยาว ไบต์" data-tab="count">🔢 นับตัวอักษร</button>
       <button data-kw="file upload image picture video png jpg jpeg webp gif svg mp4 webm pdf docx doc rtf txt xlsx xlsm xlsb xls csv pptx ppt msg zip 7z json wav bin ไฟล์ รูป ภาพ วีดีโอ เอกสาร ขนาด" data-tab="files">📁 ไฟล์ทดสอบ</button>
     </nav>
 </aside>
@@ -393,12 +407,29 @@ select{max-width:100%}
       <button class="btn" id="cvDl">ดาวน์โหลด .txt</button>
     </div>
     <div class="cv-grid">
-      <label class="cv-box"><span class="cv-lbl">วาง JSON หรือ HTML ที่นี่ <span class="badge" id="cvDetected"></span></span><textarea id="cvIn" spellcheck="false" placeholder='{"name":"สมชาย","age":30}  หรือ  <p>สวัสดี <b>ครับ</b></p>'></textarea></label>
-      <label class="cv-box"><span class="cv-lbl">ผลลัพธ์ (ข้อความ)</span><textarea id="cvOut" spellcheck="false" readonly></textarea></label>
+      <label class="cv-box"><span class="cv-lbl">วาง JSON หรือ HTML ที่นี่ <span class="badge" id="cvDetected"></span></span><textarea id="cvIn" spellcheck="false" placeholder='{"name":"สมชาย","age":30}  หรือ  <p>สวัสดี <b>ครับ</b></p>'></textarea><span class="cv-count" id="cvInCount"></span></label>
+      <label class="cv-box"><span class="cv-lbl">ผลลัพธ์ (ข้อความ)</span><textarea id="cvOut" spellcheck="false" readonly></textarea><span class="cv-count" id="cvOutCount"></span><span class="cv-count" id="cvOutCount"></span></label>
     </div>
     <div class="cv-err" id="cvErr" style="display:none"></div>
     <div class="stat" id="cvStat"></div>
     <div class="note">* แปลงในเบราว์เซอร์ทั้งหมด ไม่ส่งข้อมูลออกไปที่ไหน — HTML จะไม่ถูกรัน (สคริปต์และรูปภาพไม่ทำงาน)</div>
+  </section>
+
+  <!-- COUNT -->
+  <section class="panel" id="count">
+    <div class="toolbar">
+      <div class="field">จำกัดความยาว<input type="number" id="ccMax" min="0" placeholder="ไม่จำกัด" style="width:110px"></div>
+      <div class="field">นับแบบ<select id="ccBasis"><option value="length">ตัวอักษรทั้งหมด (.length)</option><option value="graphemes">ตัวอักษรที่เห็น</option><option value="noSpace">ไม่รวมช่องว่าง</option><option value="words">คำ</option><option value="bytes">ไบต์ (UTF-8)</option></select></div>
+      <button class="btn" id="ccSample">ใส่ข้อความตัวอย่าง</button>
+      <div class="spacer"></div>
+      <button class="btn" id="ccClear">ล้าง</button>
+      <button class="btn primary" id="ccCopy">คัดลอกข้อความ</button>
+    </div>
+    <textarea id="ccIn" class="cc-in" spellcheck="false" placeholder="พิมพ์หรือวางข้อความที่นี่ ระบบจะนับให้ทันที"></textarea>
+    <div class="cc-limit" id="ccLimit"></div>
+    <div class="cc-stats" id="ccStats"></div>
+    <div class="cc-sub" id="ccSub"></div>
+    <div class="note">* "ตัวอักษรทั้งหมด" ตรงกับ maxlength ของช่องกรอก/JavaScript — สระบน–ล่างและวรรณยุกต์นับแยก เช่น "ที่" = 3 · "ตัวอักษรที่เห็น" นับเป็นกลุ่มตามที่ตาเห็น เช่น "ที่" = 1 · คลิกตัวเลขเพื่อคัดลอก</div>
   </section>
 
   <!-- LOREM -->
@@ -1737,6 +1768,54 @@ async function zipRewardIcons(){
 }
 const rewardRows=()=>state.reward.flatMap(s=>s.levels.map(l=>({set:state.reward.indexOf(s)+1, period:s.period, theme:s.theme, levelCount:s.levelCount, ...l})));
 
+/* ---------- CHARACTER COUNTER ---------- */
+const segG = typeof Intl!=='undefined' && Intl.Segmenter ? new Intl.Segmenter('th',{granularity:'grapheme'}) : null;
+const segW = typeof Intl!=='undefined' && Intl.Segmenter ? new Intl.Segmenter('th',{granularity:'word'}) : null;
+function textStats(s){
+  const cps=[...s];
+  const st={ length:s.length, codePoints:cps.length,
+    graphemes: segG ? [...segG.segment(s)].length : cps.length,
+    noSpace: s.replace(/\s/g,'').length,
+    words: segW ? [...segW.segment(s)].filter(x=>x.isWordLike).length : (s.match(/\S+/g)||[]).length,
+    lines: s ? s.split(/\r\n|\r|\n/).length : 0,
+    paragraphs: s.trim() ? s.trim().split(/\n\s*\n/).length : 0,
+    bytes: new TextEncoder().encode(s).length,
+    thai:0, thaiMarks:0, latin:0, digits:0, spaces:0, emoji:0, other:0 };
+  for(const ch of cps){
+    if(/[ัิ-ฺ็-๎]/.test(ch)){ st.thai++; st.thaiMarks++; }
+    else if(/[฀-๿]/.test(ch)) st.thai++;
+    else if(/[A-Za-z]/.test(ch)) st.latin++;
+    else if(/[0-9]/.test(ch)) st.digits++;
+    else if(/\s/.test(ch)) st.spaces++;
+    else if(/\p{Extended_Pictographic}/u.test(ch)) st.emoji++;
+    else if(!/[‍️]/.test(ch)) st.other++;
+  }
+  return st;
+}
+const fmtN=n=>n.toLocaleString('th-TH');
+function renderCount(){
+  const s=$('ccIn').value, st=textStats(s), max=parseInt($('ccMax').value,10), basis=$('ccBasis').value;
+  const main=[['ตัวอักษรทั้งหมด','length','นับแบบ maxlength ของ HTML / JavaScript .length'],['ตัวอักษรที่เห็น','graphemes','นับสระ–วรรณยุกต์รวมกับพยัญชนะ'],['ไม่รวมช่องว่าง','noSpace',''],['คำ','words','ตัดคำภาษาไทยด้วยเบราว์เซอร์'],
+    ['บรรทัด','lines',''],['ย่อหน้า','paragraphs',''],['ไบต์ (UTF-8)','bytes','ขนาดเมื่อบันทึกลงฐานข้อมูล/ไฟล์ UTF-8']];
+  const sub=[['ภาษาไทย',st.thai],['สระบน–ล่าง/วรรณยุกต์',st.thaiMarks],['อังกฤษ',st.latin],['ตัวเลข',st.digits],['ช่องว่าง/ขึ้นบรรทัด',st.spaces],['อีโมจิ',st.emoji],['สัญลักษณ์อื่น',st.other],['Code points',st.codePoints]];
+  $('ccStats').innerHTML=main.map(([k,f,hint])=>`<div class="cc-card v" data-copy="${st[f]}" title="${esc(hint)}"><b>${fmtN(st[f])}</b><span>${k}</span>${hint?`<small>${hint}</small>`:''}</div>`).join('');
+  $('ccSub').innerHTML=sub.map(([k,v])=>`<span class="badge">${k} ${fmtN(v)}</span>`).join('');
+  const used=st[basis];
+  if(max>0){
+    const left=max-used, over=left<0;
+    $('ccLimit').innerHTML=`<div class="cc-bar"><i style="width:${Math.min(100,used/max*100)}%;background:${over?'#ff5c5c':used/max>0.9?'#ffb020':'var(--lime)'}"></i></div>
+      <span class="${over?'bad':'ok'}">${over?`เกิน ${fmtN(-left)}`:`เหลือ ${fmtN(left)}`} จาก ${fmtN(max)}</span>${over?' <button class="btn" id="ccTrim">✂️ ตัดให้เหลือ '+fmtN(max)+'</button>':''}`;
+    if(over) $('ccTrim').onclick=()=>{ $('ccIn').value=trimTo(s,max,basis); renderCount(); };
+  } else $('ccLimit').innerHTML='';
+}
+// cut text to `max` units of the chosen counting basis, never splitting a Thai cluster or an emoji
+function trimTo(s,max,basis){
+  const parts = segG ? [...segG.segment(s)].map(x=>x.segment) : [...s];
+  let out='';
+  for(const p of parts){ const next=out+p; if(textStats(next)[basis]>max) break; out=next; }
+  return out;
+}
+
 /* ---------- CONVERT JSON / HTML -> TEXT ---------- */
 const CV_MODES = {
   json:[['readable','ข้อความอ่านง่าย (key: value)'],['values','เฉพาะค่า (ไม่มีชื่อ key)'],['pretty','JSON จัดรูปแบบ (เยื้อง 2 ช่อง)'],['minify','JSON บรรทัดเดียว (minify)'],['escape','Escape เป็น string (ใส่ใน "...")']],
@@ -1809,7 +1888,9 @@ function runConvert(){
     if(pos>=0){ const before=src.slice(0,pos), line=before.split('\n').length, col=pos-before.lastIndexOf('\n'); err=`JSON ไม่ถูกต้อง — บรรทัด ${line} ตำแหน่ง ${col}: ${e.message}`; }
     else err='JSON ไม่ถูกต้อง: '+String(e.message).replace(/,\s*"[\s\S]*$/,'').slice(0,200);
   }
-  $('cvOut').value=res; $('cvErr').textContent=err; $('cvErr').style.display=err?'':'none';
+  $('cvOut').value=res; $('cvErr').textContent=err;
+  const cnt=t=>{ if(!t) return ''; const x=textStats(t); return `${fmtN(x.length)} ตัวอักษร · ${fmtN(x.words)} คำ · ${fmtN(x.lines)} บรรทัด · ${fmtN(x.bytes)} ไบต์`; };
+  $('cvInCount').textContent=cnt(src); $('cvOutCount').textContent=cnt(res); $('cvErr').style.display=err?'':'none';
   $('cvStat').textContent = res ? `ผลลัพธ์ ${res.length.toLocaleString()} ตัวอักษร · ${res.split('\n').length.toLocaleString()} บรรทัด` : '';
 }
 function cvSample(kind){
@@ -2394,7 +2475,7 @@ renderIds();
 const HEADS = {
   person:['People','สุ่ม','บุคคล'], company:['Companies','สุ่ม','บริษัท'], bank:['Bank accounts','สุ่ม','บัญชีธนาคาร'],
   device:['Equipment','สุ่ม','อุปกรณ์'], activity:['Activities','สุ่ม','กิจกรรม'], signature:['Signatures','สุ่ม','ลายเซ็น'], plate:['License plates','สุ่ม','ทะเบียนรถ'], bonus:['Special points','สุ่ม','คะแนนพิเศษ'], reward:['Reward levels','สุ่ม','เกณฑ์ระดับรางวัล'], idcard:['Citizen ID','สุ่ม','เลขบัตร'],
-  lorem:['Placeholder text','สุ่ม','ข้อความ'], convert:['Converter','แปลง','เป็นข้อความ'], files:['Test files','สร้าง','ไฟล์ทดสอบ']
+  lorem:['Placeholder text','สุ่ม','ข้อความ'], convert:['Converter','แปลง','เป็นข้อความ'], count:['Counter','นับ','ตัวอักษร'], files:['Test files','สร้าง','ไฟล์ทดสอบ']
 };
 document.querySelectorAll('.panel').forEach((p,i)=>{
   const h=HEADS[p.id]; if(!h) return;
@@ -2461,6 +2542,15 @@ $('bpGen').onclick=renderBonus; ['bpCat','bpView'].forEach(id=>$(id).onchange=re
 $('bpCopy').onclick=()=>copy(state.bonus.map(b=>b.name).join('\n'));
 $('rwTheme').innerHTML='<option value="any">สุ่มธีม</option>'+REWARD_THEMES.map(t=>`<option value="${t.key}">${t.label}</option>`).join('');
 $('rwGen').onclick=renderRewards; ['rwLevels','rwTheme','rwView'].forEach(id=>$(id).onchange=renderRewards); $('rwZip').onclick=zipRewardIcons;
+$('ccIn').addEventListener('input',renderCount); ['ccMax','ccBasis'].forEach(id=>$(id).addEventListener('input',renderCount));
+$('ccStats').addEventListener('click',e=>{ const c=e.target.closest('[data-copy]'); if(c) copy(c.dataset.copy); });
+$('ccSample').onclick=()=>{ const p=person('any','any'); $('ccIn').value=`สวัสดีครับ ผม${p.fullNameTh} 👋
+อีเมล ${p.email} โทร ${p.phone}
+
+The quick brown fox jumps over the lazy dog. 1234567890 ✅🇹🇭`; renderCount(); };
+$('ccClear').onclick=()=>{ $('ccIn').value=''; renderCount(); $('ccIn').focus(); };
+$('ccCopy').onclick=()=>$('ccIn').value&&copy($('ccIn').value);
+renderCount();
 $('cvIn').addEventListener('input',runConvert); ['cvType','cvMode'].forEach(id=>$(id).onchange=runConvert);
 $('cvSampleJson').onclick=()=>cvSample('json'); $('cvSampleHtml').onclick=()=>cvSample('html');
 $('cvClear').onclick=()=>{ $('cvIn').value=''; runConvert(); $('cvIn').focus(); };
