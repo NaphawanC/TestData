@@ -124,6 +124,8 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:#000;padd
 .rw-levels{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .rw-level{display:flex;gap:12px;align-items:center;border:2px solid #000;border-radius:12px;padding:8px 10px;background:var(--cream)}
 .rw-name{font-weight:800;font-size:15px}.rw-range{font-size:13px;font-weight:700}
+.rw-level{align-items:flex-start}.rw-desc{font-size:13px;margin-top:4px;line-height:1.55}
+.rw-crit{margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.5}.rw-next{font-size:12px;font-weight:700;margin-top:4px;opacity:.8}
 .specs{margin:8px 0 0;padding-left:18px;font-size:14px}
 .copy-card,.dl-img{position:absolute;z-index:2;font-family:inherit;font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:2px solid #000;cursor:pointer;box-shadow:2px 2px 0 #000}
 .copy-card{right:12px;top:12px;background:#fff;color:#000}
@@ -362,7 +364,7 @@ select{max-width:100%}
     <div class="toolbar">
       <div class="field">จำนวนชุด<input type="number" id="rwCount" value="4" min="1" max="50"></div>
       <div class="field">จำนวนระดับ<select id="rwLevels"><option value="any">สุ่ม 3–5</option><option>3</option><option>4</option><option>5</option></select></div>
-      <div class="field">ธีมไอคอน<select id="rwTheme"></select></div>
+      <div class="field">ไอคอนในชุด<select id="rwIconMode"><option value="set">แบบเดียวกันทั้งชุด</option><option value="level">ต่างกันทุกระดับ</option></select></div>
       <div class="field">รูปแบบ<select id="rwView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
       <div class="field">ไฟล์ไอคอน<select id="rwFmt"><option value="png">PNG (512×512)</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
       <button class="btn primary" id="rwGen">🎲 สุ่มใหม่</button>
@@ -1680,80 +1682,160 @@ function renderBonus(){
 }
 
 /* ---------- REWARD LEVEL CRITERIA ---------- */
-const REWARD_THEMES = [
-  {key:'metal', label:'เหรียญ (ทองแดง–เพชร)', shape:'medal', names:['ทองแดง','เงิน','ทอง','แพลทินัม','เพชร'], en:['Bronze','Silver','Gold','Platinum','Diamond'], colors:['#C9773B','#B8C2CC','#F5C431','#7FD6D9','#8AB4FF']},
-  {key:'safety', label:'โล่ Safety', shape:'shield', names:['Safety Starter','Safety Keeper','Safety Hero','Safety Champion','Safety Legend'], en:['Starter','Keeper','Hero','Champion','Legend'], colors:['#7BD389','#3FA7F5','#F7A531','#EF5B5B','#9B6BF5']},
-  {key:'star', label:'ดาว (1–5 ดาว)', shape:'star', names:['1 ดาว','2 ดาว','3 ดาว','4 ดาว','5 ดาว'], en:['1 Star','2 Stars','3 Stars','4 Stars','5 Stars'], colors:['#FFE08A','#FFD15C','#FFC02E','#FFA41B','#FF8A00']},
-  {key:'trophy', label:'ถ้วยรางวัล', shape:'trophy', names:['ระดับดี','ระดับดีมาก','ระดับดีเด่น','ระดับยอดเยี่ยม','ระดับดีเลิศ'], en:['Good','Very Good','Outstanding','Excellent','Exceptional'], colors:['#A7E07A','#5CC8F0','#F5C431','#FF8FB1','#B38CFF']},
-  {key:'gem', label:'อัญมณี', shape:'gem', names:['มรกต','ไพลิน','บุษราคัม','ทับทิม','เพชร'], en:['Emerald','Sapphire','Topaz','Ruby','Diamond'], colors:['#2ECC71','#2F7DF6','#F5B82E','#E8384F','#BFEFFF']},
-  {key:'crown', label:'มงกุฎ', shape:'crown', names:['Rookie','Pro','Expert','Master','Grand Master'], en:['Rookie','Pro','Expert','Master','Grand Master'], colors:['#9AD0EC','#7BD389','#F5C431','#F78C40','#C75BF5']},
+// level-name series (index 0 = lowest band, 4 = highest); picked at random per set
+const RW_SERIES = [
+  {th:['ทองแดง','เงิน','ทอง','แพลทินัม','เพชร'], en:['Bronze','Silver','Gold','Platinum','Diamond'], metal:true},
+  {th:['Safety Starter','Safety Keeper','Safety Hero','Safety Champion','Safety Legend'], en:['Starter','Keeper','Hero','Champion','Legend']},
+  {th:['1 ดาว','2 ดาว','3 ดาว','4 ดาว','5 ดาว'], en:['1 Star','2 Stars','3 Stars','4 Stars','5 Stars'], count:true},
+  {th:['ระดับดี','ระดับดีมาก','ระดับดีเด่น','ระดับยอดเยี่ยม','ระดับดีเลิศ'], en:['Good','Very Good','Outstanding','Excellent','Exceptional']},
+  {th:['มรกต','ไพลิน','บุษราคัม','ทับทิม','เพชร'], en:['Emerald','Sapphire','Topaz','Ruby','Diamond']},
+  {th:['Rookie','Pro','Expert','Master','Grand Master'], en:['Rookie','Pro','Expert','Master','Grand Master']},
+  {th:['ผู้เริ่มต้น','ผู้ปฏิบัติ','ผู้ชำนาญ','ผู้เชี่ยวชาญ','ปรมาจารย์'], en:['Beginner','Practitioner','Skilled','Expert','Master']},
+  {th:['ระดับ C','ระดับ B','ระดับ A','ระดับ A+','ระดับ S'], en:['Grade C','Grade B','Grade A','Grade A-Plus','Grade S']},
+  {th:['ต้นกล้า','ต้นอ่อน','ต้นไม้','ไม้ใหญ่','ป่าใหญ่'], en:['Seedling','Sprout','Tree','Big Tree','Forest']},
+  {th:['พิทักษ์ฝึกหัด','พิทักษ์','พิทักษ์อาวุโส','ผู้พิทักษ์ดีเด่น','ผู้พิทักษ์สูงสุด'], en:['Trainee Guardian','Guardian','Senior Guardian','Elite Guardian','Supreme Guardian']},
+  {th:['Level 1','Level 2','Level 3','Level 4','Level 5'], en:['Level 1','Level 2','Level 3','Level 4','Level 5'], count:true},
+  {th:['หัวใจสีเขียว','หัวใจสีฟ้า','หัวใจสีม่วง','หัวใจสีส้ม','หัวใจสีทอง'], en:['Green Heart','Blue Heart','Purple Heart','Orange Heart','Golden Heart']},
 ];
 function mixHex(hex,t){ const n=parseInt(hex.slice(1),16), c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(t>0?v+(255-v)*t:v*(1+t)));
   return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''); }
-// level icon: no digits (a "1" reads as first place); rank shows as gold pips under the icon (more = higher)
-// and the top level gets a glow of rays, so a higher score always looks like a higher rank
-// icon digit = rank: 1 is the highest score band (gets a glow), larger numbers are lower bands
-function rewardIcon(shape,color,level,total=1){
-  const lt=mixHex(color,.45), dk=mixHex(color,-.35), O='stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round"';
-  const grad=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${color}"/></linearGradient></defs>`;
-  const num=(x,y,s=34,fill='#1a1a1a')=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-weight="900" font-size="${s}" fill="${fill}">${level}</text>`;
-  const starPath=(cx,cy,R,r)=>Array.from({length:10},(_,i)=>{ const a=-Math.PI/2+i*Math.PI/5, d=i%2?r:R; return `${i?'L':'M'}${(cx+Math.cos(a)*d).toFixed(1)} ${(cy+Math.sin(a)*d).toFixed(1)}`; }).join('')+'Z';
-  let body='';
-  if(shape==='medal') body=`<path d="M38 8h22l14 40H52z" fill="#FF5C8A" ${O}/><path d="M82 8H60L46 48h22z" fill="#3FA7F5" ${O}/>
-    <circle cx="60" cy="76" r="36" fill="url(#g)" ${O}/><circle cx="60" cy="76" r="25" fill="none" stroke="${dk}" stroke-width="4"/>${num(60,77,32)}`;
-  else if(shape==='shield') body=`<path d="M60 8 102 22v34c0 28-18 46-42 56C36 102 18 84 18 56V22z" fill="url(#g)" ${O}/>
-    <path d="M60 22 88 31v25c0 19-12 32-28 39-16-7-28-20-28-39V31z" fill="none" stroke="${dk}" stroke-width="4"/>${num(60,60,36)}`;
-  else if(shape==='star') body=`<path d="${starPath(60,62,54,25)}" fill="url(#g)" ${O}/>${num(60,66,30)}`;
-  else if(shape==='trophy') body=`<path d="M34 22H18c0 22 10 32 22 34M86 22h16c0 22-10 32-22 34" fill="none" stroke="#1a1a1a" stroke-width="6"/>
-    <path d="M30 12h60v26c0 22-13 36-30 36S30 60 30 38z" fill="url(#g)" ${O}/><path d="M52 74h16v16H52z" fill="${dk}" ${O}/>
-    <path d="M36 90h48v18H36z" fill="#1a1a1a"/><rect x="44" y="95" width="32" height="8" rx="2" fill="${lt}"/>${num(60,40,30)}`;
-  else if(shape==='gem') body=`<path d="M30 18h60l22 28-52 64L8 46z" fill="url(#g)" ${O}/><path d="M8 46h104M30 18l14 28 16-28 16 28 14-28M44 46l16 64 16-64" fill="none" stroke="${dk}" stroke-width="3.5"/>
-    <circle cx="60" cy="76" r="15" fill="#fff" stroke="#1a1a1a" stroke-width="3.5"/>${num(60,77,20)}`;
-  else body=`<path d="M14 34l24 20 22-36 22 36 24-20-10 60H24z" fill="url(#g)" ${O}/><rect x="22" y="94" width="76" height="16" rx="3" fill="${dk}" ${O}/>
-    <circle cx="14" cy="32" r="6" fill="${lt}" ${O}/><circle cx="60" cy="16" r="6" fill="${lt}" ${O}/><circle cx="106" cy="32" r="6" fill="${lt}" ${O}/>${num(60,70,32)}`;
-  const rays=level===1&&total>1?`<g opacity=".9">${Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6; return `<path d="M60 62 ${(60+Math.cos(a-.13)*62).toFixed(1)} ${(62+Math.sin(a-.13)*62).toFixed(1)} ${(60+Math.cos(a+.13)*62).toFixed(1)} ${(62+Math.sin(a+.13)*62).toFixed(1)}Z" fill="#FFE27A"/>`; }).join('')}</g>`:'';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">${grad}${rays}${body}</svg>`;
+function hslHex(h,s,l){ s/=100; l/=100; const f=n=>{ const k=(n+h/30)%12, c=l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)); return Math.round(c*255).toString(16).padStart(2,'0'); }; return '#'+f(0)+f(8)+f(4); }
+// five colours, index 0 = lowest band
+function rwPalette(series){
+  const mode = series.metal&&R(2) ? 'metal' : pick(['rainbow','mono','pastel','neon','warm','cool','metal']), h0=R(360);
+  if(mode==='metal') return {mode, colors:['#C9773B','#B8C2CC','#F5C431','#7FD6D9','#8AB4FF']};
+  if(mode==='mono') return {mode, colors:[0,1,2,3,4].map(i=>hslHex(h0,70,78-i*9))};
+  if(mode==='warm') return {mode, colors:[0,1,2,3,4].map(i=>hslHex((350+i*14)%360,85,60))};
+  if(mode==='cool') return {mode, colors:[0,1,2,3,4].map(i=>hslHex(150+i*30,70,58))};
+  const step=pick([40,55,72]), [s,l]=mode==='pastel'?[75,80]:mode==='neon'?[95,55]:[80,62];
+  return {mode, colors:[0,1,2,3,4].map(i=>hslHex((h0+i*step)%360,s,l))};
 }
-function rewardSet(themeKey,nSel){
-  const th=themeKey==='any'?pick(REWARD_THEMES):REWARD_THEMES.find(t=>t.key===themeKey);
+const f1=n=>n.toFixed(1);
+const rwPoly=(n,R,rot,cx=60,cy=62)=>Array.from({length:n},(_,i)=>{ const a=rot+i*2*Math.PI/n; return `${i?'L':'M'}${f1(cx+Math.cos(a)*R)} ${f1(cy+Math.sin(a)*R)}`; }).join('')+'Z';
+const rwStar=(n,R,r,cx=60,cy=62)=>Array.from({length:n*2},(_,i)=>{ const a=-Math.PI/2+i*Math.PI/n, d=i%2?r:R; return `${i?'L':'M'}${f1(cx+Math.cos(a)*d)} ${f1(cy+Math.sin(a)*d)}`; }).join('')+'Z';
+const rwScallop=(n,R,b,cx=60,cy=62)=>{ let d=''; for(let i=0;i<=n;i++){ const a=-Math.PI/2+i*2*Math.PI/n, x=f1(cx+Math.cos(a)*R), y=f1(cy+Math.sin(a)*R); d+= i? `A${b} ${b} 0 0 1 ${x} ${y}` : `M${x} ${y}`; } return d+'Z'; };
+// each shape: outline path, number centre (x,y) and size; ring:false where an inner copy would look odd
+const RW_SHAPES = {
+  circle:  ()=>({d:'M60 22a40 40 0 1 1 0 80a40 40 0 1 1 0-80Z', y:62, s:34}),
+  shield:  ()=>({d:'M60 12 100 25v32c0 27-17 44-40 53-23-9-40-26-40-53V25Z', y:58, s:34}),
+  star:    ()=>({d:rwStar(5,52,24,60,64), y:68, s:28}),
+  star6:   ()=>({d:rwStar(6,50,30,60,62), y:62, s:30}),
+  burst:   ()=>({d:rwStar(16,50,40,60,62), y:62, s:32}),
+  hexagon: ()=>({d:rwPoly(6,46,-Math.PI/2), y:62, s:34}),
+  hexflat: ()=>({d:rwPoly(6,46,0), y:62, s:34}),
+  octagon: ()=>({d:rwPoly(8,45,Math.PI/8), y:62, s:34}),
+  diamond: ()=>({d:rwPoly(4,50,-Math.PI/2), y:62, s:30}),
+  pentagon:()=>({d:rwPoly(5,48,-Math.PI/2,60,64), y:66, s:32}),
+  rosette: ()=>({d:rwScallop(14,44,9), y:62, s:32}),
+  flower:  ()=>({d:rwScallop(6,34,20), y:62, s:30}),
+  tile:    ()=>({d:'M38 18h44a20 20 0 0 1 20 20v48a20 20 0 0 1-20 20H38a20 20 0 0 1-20-20V38a20 20 0 0 1 20-20Z', y:62, s:36}),
+  heart:   ()=>({d:'M60 104C22 78 12 60 12 44c0-16 12-28 26-28 10 0 18 6 22 14 4-8 12-14 22-14 14 0 26 12 26 28 0 16-10 34-48 60Z', y:56, s:32}),
+  flame:   ()=>({d:'M60 8c6 18 30 30 30 60a30 30 0 0 1-60 0c0-14 6-22 12-28 0 10 4 16 10 18-2-20 4-36 8-50Z', y:74, s:30, ring:false}),
+  cross:   ()=>({d:'M46 16h28v32h32v28H74v32H46V76H14V48h32Z', y:62, s:30}),
+  triangle:()=>({d:'M60 12c3 0 5 1.5 6.5 4l42 74c3 6-1 12-7 12H18.5c-6 0-10-6-7-12l42-74c1.5-2.5 3.5-4 6.5-4Z', y:74, s:30}),
+  trophy:  ()=>({d:'M30 12h60v26c0 22-13 36-30 36S30 60 30 38ZM52 74h16v16H52ZM36 90h48v18H36Z', y:40, s:28, ring:false,
+               extra:dk=>`<path d="M34 22H18c0 22 10 32 22 34M86 22h16c0 22-10 32-22 34" fill="none" stroke="${dk}" stroke-width="6"/>`}),
+  crown:   ()=>({d:'M14 34l24 20 22-36 22 36 24-20-10 60H24Z', y:70, s:30, ring:false,
+               extra:(dk,lt,O)=>`<circle cx="14" cy="32" r="6" fill="${lt}" ${O}/><circle cx="60" cy="16" r="6" fill="${lt}" ${O}/><circle cx="106" cy="32" r="6" fill="${lt}" ${O}/>`}),
+  gem:     ()=>({d:'M30 18h60l22 28-52 64L8 46Z', y:54, s:24, ring:false,
+               extra:dk=>`<path d="M8 46h104M30 18l14 28 16-28 16 28 14-28M44 46l16 64 16-64" fill="none" stroke="${dk}" stroke-width="3" opacity=".6"/>`}),
+};
+const RW_SHAPE_KEYS = Object.keys(RW_SHAPES);
+function rwStyle(shape){
+  return { shape: shape||pick(RW_SHAPE_KEYS), fill:pick(['linear','linear','radial','flat','split']), pattern:pick(['none','none','stripes','dots','rays']),
+    ring:pick(['solid','dashed','dotted','none','double']), ribbon:pick(['none','none','v','tails']), laurel:R(4)===0, sparkle:R(3)===0,
+    numBg:pick(['none','none','circle','pill']), stroke:pick([3.5,4.5,5.5]), ink:pick(['#1a1a1a','#1a1a1a','dark']), shadow:R(2)===0 };
+}
+// level icon: digit = rank (1 = highest score band, which also gets a glow)
+function rewardIcon(st,color,rank,total=1){
+  const sh=RW_SHAPES[st.shape](), lt=mixHex(color,.5), dk=mixHex(color,-.4), ink=st.ink==='dark'?mixHex(color,-.7):'#1a1a1a';
+  const O=`stroke="${ink}" stroke-width="${st.stroke}" stroke-linejoin="round"`, cx=60, cy=sh.y, rot='translate(60 62) scale(.72) translate(-60 -62)';
+  const defs=`<defs>${st.fill==='radial'?`<radialGradient id="g" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${color}"/></radialGradient>`
+      :`<linearGradient id="g" x1="0" y1="0" x2="${st.fill==='split'?1:0}" y2="1">${st.fill==='split'?`<stop offset=".5" stop-color="${lt}"/><stop offset=".5" stop-color="${color}"/>`:`<stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${color}"/>`}</linearGradient>`}
+    <pattern id="p" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(${st.pattern==='stripes'?45:0})">${st.pattern==='dots'?`<circle cx="5" cy="5" r="1.6" fill="#fff" opacity=".45"/>`:`<rect width="4" height="10" fill="#fff" opacity=".22"/>`}</pattern></defs>`;
+  const fill=st.fill==='flat'?color:'url(#g)';
+  let out='';
+  if(rank===1&&total>1) out+=`<g opacity=".9">${Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6; return `<path d="M60 62 ${f1(60+Math.cos(a-.13)*62)} ${f1(62+Math.sin(a-.13)*62)} ${f1(60+Math.cos(a+.13)*62)} ${f1(62+Math.sin(a+.13)*62)}Z" fill="#FFE27A"/>`; }).join('')}</g>`;
+  if(st.ribbon==='v') out+=`<path d="M40 4h18l10 30H50Z" fill="${mixHex(color,-.15)}" ${O}/><path d="M80 4H62L52 34h18Z" fill="${lt}" ${O}/>`;
+  if(st.ribbon==='tails') out+=`<path d="M42 84 30 116l12-6 8 10 8-30Z" fill="${dk}" ${O}/><path d="M78 84l12 32-12-6-8 10-8-30Z" fill="${dk}" ${O}/>`;
+  if(st.laurel){ const leaf=(x,y,a)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="3.2" transform="rotate(${a} ${x} ${y})" fill="#6FBF4A" stroke="${ink}" stroke-width="1.8"/>`;
+    out+=[0,1,2,3,4].map(i=>{ const a=Math.PI*(.62+i*.13), x=60+Math.cos(a)*54, y=62+Math.sin(a)*54, x2=60-Math.cos(a)*54; return leaf(f1(x),f1(y),i*25-40)+leaf(f1(x2),f1(y),40-i*25); }).join(''); }
+  if(st.shadow) out+=`<path d="${sh.d}" transform="translate(4 4)" fill="${ink}"/>`;
+  out+=`<path d="${sh.d}" fill="${fill}" ${O}/>`;
+  if(st.pattern!=='none') out+=`<path d="${sh.d}" fill="url(#p)"/>`;
+  if(st.pattern==='rays') out+=`<g opacity=".18">${Array.from({length:8},(_,i)=>`<path d="M${cx} ${cy}L${f1(cx+Math.cos(i*Math.PI/4)*70)} ${f1(cy+Math.sin(i*Math.PI/4)*70)}" stroke="#fff" stroke-width="6"/>`).join('')}</g>`;
+  if(sh.ring!==false && st.ring!=='none'){
+    const dash=st.ring==='dashed'?'stroke-dasharray="7 5"':st.ring==='dotted'?'stroke-dasharray="1 6" stroke-linecap="round"':'';
+    out+=`<path d="${sh.d}" transform="${rot}" fill="none" stroke="${dk}" stroke-width="${st.ring==='dotted'?5:3.5}" ${dash}/>`;
+    if(st.ring==='double') out+=`<path d="${sh.d}" transform="translate(60 62) scale(.6) translate(-60 -62)" fill="none" stroke="${dk}" stroke-width="2.5"/>`;
+  }
+  if(sh.extra) out+=sh.extra(ink,lt,O);
+  if(st.sparkle) out+=[[96,20,7],[20,96,5],[102,92,4]].map(([x,y,r])=>`<path d="${rwStar(4,r,r/3,x,y)}" fill="#fff" stroke="${ink}" stroke-width="1.5"/>`).join('');
+  if(st.numBg==='circle') out+=`<circle cx="${cx}" cy="${cy}" r="${sh.s*.62}" fill="#fff" ${O}/>`;
+  if(st.numBg==='pill') out+=`<rect x="${cx-sh.s*.55}" y="${cy-sh.s*.62}" width="${sh.s*1.1}" height="${sh.s*1.24}" rx="${sh.s*.3}" fill="#fff" ${O}/>`;
+  out+=`<text x="${cx}" y="${cy+1}" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-weight="900" font-size="${st.numBg==='none'?sh.s:sh.s*.8}" fill="${ink}">${rank}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">${defs}${out}</svg>`;
+}
+// detail text pools by tier: 0 = top band … 3 = entry band
+const RW_DETAIL = [
+  { desc:['ระดับสูงสุดของเกณฑ์ สำหรับผู้ที่มีผลงานด้านความปลอดภัยโดดเด่นอย่างต่อเนื่องตลอดช่วงประเมิน','เป็นแบบอย่างด้านความปลอดภัยของหน่วยงาน และมีส่วนผลักดันวัฒนธรรมความปลอดภัยให้เกิดขึ้นจริง','ผู้ที่ทุ่มเทและเป็นผู้นำด้านความปลอดภัย ทั้งการปฏิบัติตนและการชักชวนเพื่อนร่วมงาน'],
+    traits:['เข้าร่วมกิจกรรมความปลอดภัยครบทุกครั้งตลอดช่วงประเมิน','เป็นผู้นำหรือวิทยากรในกิจกรรมความปลอดภัยของหน่วยงาน','รายงาน Near Miss พร้อมเสนอแนวทางแก้ไขที่นำไปใช้ได้จริง','ไม่มีอุบัติเหตุจากการทำงานตลอดช่วงประเมิน','สอนงานและแนะนำวิธีทำงานอย่างปลอดภัยให้เพื่อนร่วมงาน','มีข้อเสนอปรับปรุงความปลอดภัยที่ได้รับการอนุมัติ'] },
+  { desc:['ผู้ที่ปฏิบัติตามมาตรฐานความปลอดภัยได้ดีมากและสม่ำเสมอ ใกล้ถึงระดับสูงสุด','มีส่วนร่วมในกิจกรรมความปลอดภัยอย่างจริงจัง และช่วยดูแลความปลอดภัยของทีม','แสดงความรับผิดชอบด้านความปลอดภัยเกินกว่าที่กำหนด'],
+    traits:['เข้าร่วมกิจกรรมความปลอดภัยอย่างสม่ำเสมอ','ร่วมตรวจความปลอดภัยพื้นที่ทำงาน (Safety Walk) เป็นประจำ','สวมใส่อุปกรณ์ PPE ครบถ้วนถูกต้องทุกครั้ง','รายงานสภาพหรือการกระทำที่ไม่ปลอดภัยเมื่อพบเห็น','ผ่านการอบรมความปลอดภัยเพิ่มเติมนอกเหนือหลักสูตรบังคับ'] },
+  { desc:['ผู้ที่ปฏิบัติตามกฎความปลอดภัยได้ครบถ้วนตามมาตรฐาน','มีส่วนร่วมในกิจกรรมความปลอดภัยเป็นประจำ และมีพื้นฐานความปลอดภัยที่ดี','ระดับมาตรฐานของผู้ปฏิบัติงานที่ใส่ใจความปลอดภัย'],
+    traits:['ผ่านการอบรมความปลอดภัยภาคบังคับครบทุกหลักสูตร','เข้าร่วมกิจกรรมความปลอดภัยเป็นประจำ','ปฏิบัติตามขั้นตอนการทำงานอย่างปลอดภัย (SOP)','ตอบแบบทดสอบความรู้ด้านความปลอดภัยผ่านเกณฑ์'] },
+  { desc:['ระดับเริ่มต้นสำหรับผู้ที่เริ่มสะสมคะแนนจากกิจกรรมด้านความปลอดภัย','ผู้ที่เริ่มมีส่วนร่วมในกิจกรรมความปลอดภัย และยังพัฒนาต่อได้อีกมาก','ระดับพื้นฐาน เหมาะสำหรับพนักงานใหม่หรือผู้ที่เพิ่งเริ่มเข้าร่วมกิจกรรม'],
+    traits:['เข้าร่วมกิจกรรมความปลอดภัยอย่างน้อยหนึ่งกิจกรรม','รับทราบกฎและข้อปฏิบัติด้านความปลอดภัยของหน่วยงาน','ควรเข้าร่วมกิจกรรมเพิ่มเติมเพื่อสะสมคะแนน','เริ่มรายงานความเสี่ยงที่พบในพื้นที่ทำงาน'] },
+];
+function rewardSet(nSel,iconMode){
+  const series=pick(RW_SERIES), pal=rwPalette(series);
   const n=nSel==='any'?rint(3,5):+nSel, idx=n===5?[0,1,2,3,4]:n===4?[0,1,2,4]:[0,2,4];
   // full score is 100: level 1 starts at 0, the top level ends at 100; cut points are multiples of 5 between 40 and 95
   const cuts=shuffle(Array.from({length:12},(_,k)=>40+k*5)).slice(0,n-1).sort((a,b)=>a-b), mins=[0,...cuts];
   const year=2569+rint(0,1), period=pick([`ประจำปี ${year}`,`ไตรมาส ${rint(1,4)}/${year}`,`ครึ่งปีแรก ${year}`,`ครึ่งปีหลัง ${year}`]);
-  const levels=idx.map((t,i)=>{
-    const min=mins[i], max=i<n-1?mins[i+1]-1:100, range=`${min}–${max} คะแนน`;
-    const name=th.key==='star'?`${i+1} ดาว`:th.names[t], nameEn=th.key==='star'?`${i+1} Star${i?'s':''}`:th.en[t];
-    return {name, nameEn, minPoints:min, maxPoints:max, pointRange:range,
-      description:`ผู้ที่มีคะแนนสะสม ${range} อยู่ใน${name.startsWith('ระดับ')?'':'ระดับ '}${name}`, iconColor:th.colors[t]};
+  const setStyle=rwStyle();
+  let levels=idx.map((t,i)=>{
+    const min=mins[i], max=i<n-1?mins[i+1]-1:100;
+    return {name:series.count?series.th[i]:series.th[t], nameEn:series.count?series.en[i]:series.en[t], minPoints:min, maxPoints:max, pointRange:`${min}–${max} คะแนน`, iconColor:pal.colors[t]};
   });
-  levels.reverse(); levels.forEach((l,k)=>{ l.rank=k+1; });
-  const ordered=levels.map(({rank,...l})=>({rank,...l}));
-  return {period, theme:th.label, levelCount:n,
+  levels.reverse();
+  levels=levels.map((l,k)=>{
+    const rank=k+1, tier=k===0?0:k===n-1?3:(n===5&&k===3)?2:k===1?1:2, pool=RW_DETAIL[tier], up=levels[k-1];
+    const criteria=shuffle(pool.traits.slice()).slice(0,rint(2,3));
+    const nextStep= up ? `สะสมคะแนนให้ถึง ${up.minPoints} คะแนน (เพิ่มอีกอย่างน้อย ${up.minPoints-l.minPoints} คะแนนจากขั้นต่ำ) เพื่อเลื่อนขึ้นสู่${up.name.startsWith('ระดับ')?'':'ระดับ '}${up.name}`
+                       : `รักษาคะแนนสะสมให้ไม่ต่ำกว่า ${l.minPoints} คะแนนเพื่อคงอยู่ในระดับสูงสุด`;
+    return {rank, ...l, description:`ผู้ที่มีคะแนนสะสม ${l.pointRange} อยู่ใน${l.name.startsWith('ระดับ')?'':'ระดับ '}${l.name} — ${pick(pool.desc)}`, criteria, nextStep};
+  });
+  const styles=levels.map(()=>iconMode==='level'?rwStyle():setStyle);
+  return {period, levelCount:n,
     description:`แบ่งระดับรางวัล ${n} ระดับจากคะแนนเต็ม 100 คะแนน ตามคะแนนสะสมจากกิจกรรมด้านความปลอดภัย คะแนนนับรวมตลอดช่วง${period.replace(/ \d{4}$/,'')} และตัดยอดทุกสิ้นเดือน`,
-    levels:ordered, styleKey:th.shape};
+    levels, styleKey:styles};
 }
-const levelIcon=(s,l)=>rewardIcon(s.styleKey,l.iconColor,l.rank,s.levels.length);
+const levelIcon=(s,l)=>rewardIcon(s.styleKey[l.rank-1],l.iconColor,l.rank,s.levels.length);
 async function rewardIconFile(si,li){
   const s=state.reward[si], l=s.levels[li], svg=levelIcon(s,l), base=`set${pad(si+1)}_rank${l.rank}_${l.nameEn.replace(/\s+/g,'-')}`;
   return $('rwFmt').value==='svg' ? {name:base+'.svg', blob:new Blob([svg],{type:'image/svg+xml'})} : {name:base+'.png', blob:await svgToPng(svg,512)};
 }
 function renderRewards(){
   const n=clamp($('rwCount').value,1,50);
-  state.reward=Array.from({length:n},()=>rewardSet($('rwTheme').value,$('rwLevels').value));
+  state.reward=Array.from({length:n},()=>rewardSet($('rwLevels').value,$('rwIconMode').value));
   const icon=(s,i,l,h)=>`<img alt="" src="${svgUrl(levelIcon(s,l))}" style="height:${h}px;width:${h}px;cursor:pointer;display:block;flex:none" title="คลิกเพื่อดาวน์โหลดไอคอน" data-dlicon="${i}:${l.rank-1}">`;
   if($('rwView').value==='table'){
-    const cols=[['อันดับ',(s,l)=>l.rank],['ชื่อระดับ',(s,l)=>l.name],['ช่วงคะแนน',(s,l)=>l.pointRange],['คะแนนขั้นต่ำ',(s,l)=>l.minPoints],['รายละเอียด',(s,l)=>l.description]];
+    const cols=[['อันดับ',(s,l)=>l.rank],['ชื่อระดับ',(s,l)=>l.name],['ช่วงคะแนน',(s,l)=>l.pointRange],['คะแนนขั้นต่ำ',(s,l)=>l.minPoints],['รายละเอียด',(s,l)=>l.description],['คุณสมบัติ',(s,l)=>l.criteria.join(' • ')],['การเลื่อน/คงระดับ',(s,l)=>l.nextStep]];
     $('rwOut').innerHTML=`<div class="tablewrap"><table><thead><tr><th>ชุด.อันดับ</th><th>ไอคอน</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
       state.reward.flatMap((s,i)=>s.levels.map(l=>`<tr><td>${i+1}.${l.rank}</td><td>${icon(s,i,l,40)}</td>${cols.map(c=>{const v=String(c[1](s,l)); return `<td class="v" data-copy="${esc(v)}">${esc(v)}</td>`;}).join('')}</tr>`)).join('')}</tbody></table></div>`;
     return;
   }
   $('rwOut').innerHTML=`<div class="grid rw-grid">${state.reward.map((s,i)=>`<div class="card"><button class="copy-card" data-copyobj="reward:${i}">คัดลอก</button><div class="body">
     <p class="title" style="padding-right:62px">ชุดที่ ${i+1}</p>
-    <div style="margin:2px 0 6px"><span class="badge">${s.levelCount} ระดับ</span><span class="badge">${esc(s.theme)}</span></div>
+    <div style="margin:2px 0 6px"><span class="badge">${s.levelCount} ระดับ</span><span class="badge">${esc(s.period)}</span></div>
     <p class="desc">${esc(s.description)}</p>
-    <div class="rw-levels">${s.levels.map(l=>`<div class="rw-level">${icon(s,i,l,56)}<div style="min-width:0">
+    <div class="rw-levels">${s.levels.map(l=>`<div class="rw-level">${icon(s,i,l,60)}<div style="min-width:0">
       <div class="rw-name v" data-copy="${esc(l.name)}">${esc(l.name)} <span class="sub">${esc(l.nameEn)}</span></div>
-      <div class="rw-range v" data-copy="${esc(l.pointRange)}">${esc(l.pointRange)}</div></div></div>`).join('')}</div>
+      <div class="rw-range v" data-copy="${esc(l.pointRange)}">${esc(l.pointRange)}</div>
+      <div class="rw-desc v" data-copy="${esc(l.description)}">${esc(l.description)}</div>
+      <ul class="rw-crit">${l.criteria.map(c=>`<li class="v" data-copy="${esc(c)}">${esc(c)}</li>`).join('')}</ul>
+      <div class="rw-next v" data-copy="${esc(l.nextStep)}">➜ ${esc(l.nextStep)}</div></div></div>`).join('')}</div>
   </div></div>`).join('')}</div>`;
 }
 document.addEventListener('click', async e=>{
@@ -1766,7 +1848,7 @@ async function zipRewardIcons(){
   files.push({name:'reward-criteria.json', blob:new Blob([JSON.stringify(state.reward.map(clean),null,2)])});
   saveBlob(await makeZip(files), `reward-level-icons-${Date.now()}.zip`);
 }
-const rewardRows=()=>state.reward.flatMap(s=>s.levels.map(l=>({set:state.reward.indexOf(s)+1, period:s.period, theme:s.theme, levelCount:s.levelCount, ...l})));
+const rewardRows=()=>state.reward.flatMap((s,i)=>s.levels.map(l=>({set:i+1, period:s.period, levelCount:s.levelCount, ...l, criteria:l.criteria.join(' • ')})));
 
 /* ---------- CHARACTER COUNTER ---------- */
 const segG = typeof Intl!=='undefined' && Intl.Segmenter ? new Intl.Segmenter('th',{granularity:'grapheme'}) : null;
@@ -2540,8 +2622,7 @@ $('tCopy').onclick=()=>copy(state.plate.map(p=>p.full).join('\n'));
 $('bpCat').innerHTML='<option value="any">ทุกหมวด</option>'+BONUS.map(b=>`<option>${b[0]}</option>`).join('');
 $('bpGen').onclick=renderBonus; ['bpCat','bpView'].forEach(id=>$(id).onchange=renderBonus);
 $('bpCopy').onclick=()=>copy(state.bonus.map(b=>b.name).join('\n'));
-$('rwTheme').innerHTML='<option value="any">สุ่มธีม</option>'+REWARD_THEMES.map(t=>`<option value="${t.key}">${t.label}</option>`).join('');
-$('rwGen').onclick=renderRewards; ['rwLevels','rwTheme','rwView'].forEach(id=>$(id).onchange=renderRewards); $('rwZip').onclick=zipRewardIcons;
+$('rwGen').onclick=renderRewards; ['rwLevels','rwIconMode','rwView'].forEach(id=>$(id).onchange=renderRewards); $('rwZip').onclick=zipRewardIcons;
 $('ccIn').addEventListener('input',renderCount); ['ccMax','ccBasis'].forEach(id=>$(id).addEventListener('input',renderCount));
 $('ccStats').addEventListener('click',e=>{ const c=e.target.closest('[data-copy]'); if(c) copy(c.dataset.copy); });
 $('ccSample').onclick=()=>{ const p=person('any','any'); $('ccIn').value=`สวัสดีครับ ผม${p.fullNameTh} 👋
