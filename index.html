@@ -954,6 +954,8 @@ function bnGround(type){
   if(type==='grass') return clouds+city+`<rect y="660" width="1600" height="240" fill="#4caf50"/><rect y="660" width="1600" height="22" fill="#7fd36f"/>`+Array.from({length:14},(_,i)=>`<path d="M${60+i*112} 760 l10 -28 l8 28 l10 -20 l6 20z" fill="#3b8f3f"/>`).join('');
   if(type==='track') return clouds+city+`<rect y="660" width="1600" height="240" fill="#c8553a"/><rect y="660" width="1600" height="14" fill="#f2e8dc"/>`+[730,800,870].map(y=>`<rect y="${y}" width="1600" height="6" fill="#fff" opacity=".85"/>`).join('');
   if(type==='stage') return `<g opacity=".25" fill="#fff"><path d="M300 0 L420 0 L620 660 L120 660Z"/><path d="M1180 0 L1300 0 L1480 660 L980 660Z"/></g><rect y="660" width="1600" height="240" fill="#3b2457"/><rect y="660" width="1600" height="16" fill="#ffcf5a"/>`+Array.from({length:40},()=>{ const x=R(1600), y=R(640); return `<rect x="${x}" y="${y}" width="10" height="18" rx="3" fill="${pick(['#ffd34d','#fff','#7ee0ff','#b9ff66'])}" transform="rotate(${R(90)} ${x+5} ${y+9})" opacity=".85"/>`; }).join('');
+  if(type==='sand') return clouds+`<path d="M0 640 Q200 620 400 640 T800 640 T1200 640 T1600 640 V700 H0Z" fill="#3aa0e8"/><rect y="690" width="1600" height="210" fill="#f3d9a4"/>`+Array.from({length:12},(_,i)=>`<ellipse cx="${80+i*130}" cy="${760+(i%3)*40}" rx="14" ry="5" fill="#d9b97a"/>`).join('');
+  if(type==='park') return clouds+`<g fill="#3b8f3f" opacity=".55">${Array.from({length:7},(_,i)=>`<circle cx="${60+i*250}" cy="620" r="${70+(i%3)*20}"/>`).join('')}</g><rect y="660" width="1600" height="240" fill="#6cc04a"/><path d="M0 900 Q800 640 1600 900Z" fill="#e7d3b6"/>`;
   if(type==='desk') return `<g fill="#fff" opacity=".14"><rect x="1180" y="80" width="300" height="200" rx="12"/><rect x="90" y="330" width="120" height="330" rx="10"/></g><rect y="640" width="1600" height="26" fill="#c98f58"/><rect y="666" width="1600" height="234" fill="#9b6537"/>`;
   if(type==='bench') return `<g fill="#fff" opacity=".16">${Array.from({length:6},(_,i)=>`<circle cx="${1250+(i%3)*90}" cy="${150+Math.floor(i/3)*90}" r="26"/>`).join('')}</g><rect y="640" width="1600" height="26" fill="#6b7280"/><rect y="666" width="1600" height="234" fill="#4b5563"/>`+Array.from({length:8},(_,i)=>`<rect x="${i*200}" y="666" width="100" height="234" fill="#000" opacity=".06"/>`).join('');
   return `<rect y="660" width="1600" height="240" fill="#e7d3b6"/><rect y="660" width="1600" height="12" fill="#cdb38f"/>`+Array.from({length:9},(_,i)=>`<rect x="${i*190}" y="672" width="3" height="228" fill="#cdb38f"/>`).join('');
@@ -1010,15 +1012,15 @@ function emojiArt(icon){
     <text y="12" text-anchor="middle" dominant-baseline="middle" font-size="210" font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif">${icon}</text></g>`;
 }
 function bannerSvg(o){
-  const {fs, lines} = fitTitle(o.title, 1400);
+  const {fs, lines} = fitTitle(o.title, 1400), M=!!o.mirror, dx=M?-770:0, artX=M?700:0;
   const b1 = lines.length===1 ? 92 + fs*0.86 : 88 + fs*0.86, lh = fs*1.08;
   const titleSvg = lines.map((l,k)=>`<text x="800" y="${b1 + k*lh}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" stroke="${o.ink}" stroke-width="${Math.round(fs*0.13)}" stroke-linejoin="round" paint-order="stroke" font-family="${BN_FONT}">${esc(l)}</text>`).join('');
   const subFs = lines.length===1 ? 40 : 34;
   const subY = Math.min(b1 + (lines.length-1)*lh + (lines.length===1?62:50), 292);
   const pts = o.points.slice(0,3).map((p,k)=>{
     const y=402+k*70, pfs=fitSize(p, 520, 34, 20);
-    return `<circle cx="920" cy="${y-11}" r="22" fill="#22a45d"/><path d="M909 ${y-11} l8 8 l14 -16" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="960" y="${y}" font-size="${pfs}" font-weight="700" fill="#16324f" font-family="${BN_FONT}">${esc(p)}</text>`;}).join('');
+    return `<circle cx="${920+dx}" cy="${y-11}" r="22" fill="#22a45d"/><path d="M${909+dx} ${y-11} l8 8 l14 -16" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="${960+dx}" y="${y}" font-size="${pfs}" font-weight="700" fill="#16324f" font-family="${BN_FONT}">${esc(p)}</text>`;}).join('');
   const ctaFs=fitSize(o.cta, 900, 34, 22, 800), ctaW=Math.max(360, textW(o.cta,ctaFs,800)+110);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
 <defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.sky[0]}"/><stop offset="1" stop-color="${o.sky[1]}"/></linearGradient>
@@ -1028,25 +1030,201 @@ function bannerSvg(o){
 <linearGradient id="gCta" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd86b"/><stop offset="1" stop-color="#f2b22a"/></linearGradient>
 <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity=".18"/></filter></defs>
 <rect width="1600" height="900" fill="url(#gSky)"/>
+${o.pattern||''}
 ${bnGround(o.ground)}
-<circle cx="450" cy="480" r="300" fill="url(#gGlow)"/>
+<circle cx="${450+artX}" cy="480" r="300" fill="url(#gGlow)"/>
 <text x="800" y="62" text-anchor="middle" font-size="34" font-weight="700" fill="#fff" letter-spacing="2" font-family="${BN_FONT}">${esc(o.kicker)}</text>
 ${titleSvg}
 <text x="800" y="${subY}" text-anchor="middle" font-size="${fitSize(o.subtitle,1200,subFs,22)}" font-weight="700" fill="${o.ink}" font-family="${BN_FONT}">${esc(o.subtitle)}</text>
-${o.art}
-<g transform="translate(620,350)"><circle r="56" fill="#fff"/><circle r="45" fill="#22a45d"/><path d="M-20 0 l13 14 l28 -30" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
-<rect x="860" y="330" width="650" height="300" rx="36" fill="#fff" filter="url(#sh)"/>
+<g transform="translate(${artX} 0)">${o.art}</g>
+<g transform="translate(${M?980:620},350)"><circle r="56" fill="#fff"/><circle r="45" fill="#22a45d"/><path d="M-20 0 l13 14 l28 -30" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="${860+dx}" y="330" width="650" height="300" rx="36" fill="#fff" filter="url(#sh)"/>
 ${pts}
-<text x="1185" y="600" text-anchor="middle" font-size="${fitSize(o.note,600,22,14,400)}" fill="#6b7a8c" font-family="${BN_FONT}">${esc(o.note)}</text>
+<text x="${1185+dx}" y="600" text-anchor="middle" font-size="${fitSize(o.note,600,22,14,400)}" fill="#6b7a8c" font-family="${BN_FONT}">${esc(o.note)}</text>
 <rect x="${800-ctaW/2}" y="800" width="${ctaW}" height="62" rx="31" fill="url(#gCta)"/>
 <text x="800" y="842" text-anchor="middle" font-size="${ctaFs}" font-weight="800" fill="#16324f" font-family="${BN_FONT}">${esc(o.cta)}</text>
 </svg>`;
 }
 function activityBanner(a){
-  const t=ACT_THEME[a.category];
-  return bannerSvg({sky:t.sky, ink:t.ink, ground:t.ground, art:BN_ART[t.art], kicker:t.kicker, title:a.name,
+  const t=ACT_THEME[a.category], L=a.styleKey||(a.styleKey=activityLook(a));
+  return bannerSvg({sky:L.sky, ink:L.ink, ground:L.ground, art:ART2[L.art]?`<g transform="translate(230,250)">${ART2[L.art]()}</g>`:BN_ART[L.art], mirror:L.mirror, pattern:bnPattern(L.pattern), kicker:t.kicker, title:a.name,
     subtitle:a.slogan, points:a.highlights, note:`ผู้ประสานงาน ${a.organizer} · ${a.venue}`, cta:a.cta});
 }
+/* ---------- per-activity banner illustrations (440x420 box, placed like BN_ART) ---------- */
+const shd=(rx=180)=>`<ellipse cx="220" cy="412" rx="${rx}" ry="20" fill="#000" opacity=".2"/>`;
+const heartP=(x,y,s,f)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 8c0-14 20-14 20 0c0-14 20-14 20 0c0 16-20 26-20 32c0-6-20-16-20-32z" fill="${f}"/>`;
+const sparkP=(x,y,r,f='#fff')=>`<path d="M${x} ${y-r}L${x+r*.28} ${y-r*.28}L${x+r} ${y}L${x+r*.28} ${y+r*.28}L${x} ${y+r}L${x-r*.28} ${y+r*.28}L${x-r} ${y}L${x-r*.28} ${y-r*.28}Z" fill="${f}"/>`;
+const personP=(x,y,body,skin='#f2c49b',hair='#3a2a20')=>`<circle cx="${x}" cy="${y}" r="40" fill="${skin}"/><path d="M${x-40} ${y-4}a40 40 0 0 1 80 0c0-8-16-32-40-32s-40 24-40 32z" fill="${hair}"/><path d="M${x-72} ${y+150}c0-60 30-95 72-95s72 35 72 95z" fill="${body}"/>`;
+const ART2 = {
+ blood:()=>`${shd(150)}<path d="M220 30C220 30 90 200 90 285a130 130 0 0 0 260 0C350 200 220 30 220 30Z" fill="#e0303f" stroke="#a5151f" stroke-width="8"/>
+  <ellipse cx="160" cy="250" rx="20" ry="46" fill="#fff" opacity=".35" transform="rotate(20 160 250)"/><circle cx="220" cy="292" r="62" fill="#fff"/>
+  <path d="M220 258v68M186 292h68" stroke="#e0303f" stroke-width="22" stroke-linecap="round"/>${heartP(348,60,1.4,'#ff7a90')}${heartP(40,120,1,'#ffb3c0')}`,
+ townhall:()=>`<path d="M220 -60 L80 410 L360 410Z" fill="#fff" opacity=".2"/>${shd(170)}${personP(220,110,'#1f3b6e')}
+  <path d="M206 168l14 44 14-44z" fill="#fff"/><path d="M215 176l5 34 5-34z" fill="#e0303f"/>
+  <path d="M110 250h220l-20 160H130Z" fill="#7a4b2a" stroke="#5e3920" stroke-width="6"/><rect x="150" y="290" width="140" height="44" rx="8" fill="#ffd34d"/>
+  <text x="220" y="322" text-anchor="middle" font-size="28" font-weight="900" fill="#5e3920" font-family="Segoe UI,Arial">CEO</text>
+  <path d="M262 252 L290 196" stroke="#333" stroke-width="7"/><rect x="280" y="170" width="22" height="36" rx="11" fill="#333"/>
+  <rect x="300" y="10" width="136" height="80" rx="22" fill="#fff"/><path d="M322 88 L312 122 L352 88Z" fill="#fff"/>
+  <text x="368" y="64" text-anchor="middle" font-size="34" font-weight="900" fill="#0c8792" font-family="Segoe UI,Arial">Q&amp;A</text>`,
+ coffee:()=>`${shd(170)}<ellipse cx="200" cy="388" rx="170" ry="24" fill="#fff" stroke="#d8cbbb" stroke-width="5"/>
+  <path d="M80 170h240v120a90 90 0 0 1-90 90h-60a90 90 0 0 1-90-90Z" fill="#fff" stroke="#6b4a2b" stroke-width="8"/>
+  <path d="M320 200c62 0 62 92 0 92" stroke="#6b4a2b" stroke-width="18" fill="none"/><ellipse cx="200" cy="172" rx="118" ry="16" fill="#6b3e1f"/>
+  <path d="M150 110c-20-30 20-40 0-70M205 110c-20-30 20-40 0-70M260 110c-20-30 20-40 0-70" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".85"/>
+  <rect x="120" y="250" width="160" height="34" rx="10" fill="#ffd34d"/><text x="200" y="276" text-anchor="middle" font-size="24" font-weight="900" fill="#6b3e1f" font-family="Segoe UI,Arial">TALK</text>
+  <circle cx="390" cy="350" r="34" fill="#d99a4e"/><circle cx="380" cy="342" r="5" fill="#6b3e1f"/><circle cx="400" cy="360" r="5" fill="#6b3e1f"/>`,
+ lunch:()=>`${shd(190)}<ellipse cx="220" cy="300" rx="180" ry="88" fill="#fff" stroke="#d6d6d6" stroke-width="6"/><ellipse cx="220" cy="292" rx="134" ry="60" fill="#f4f4f4"/>
+  <ellipse cx="170" cy="282" rx="66" ry="36" fill="#fffaf0" stroke="#eee3cf" stroke-width="4"/><circle cx="268" cy="272" r="30" fill="#e0703a"/><circle cx="292" cy="300" r="22" fill="#4caf50"/><circle cx="244" cy="308" r="18" fill="#ffd34d"/>
+  <path d="M10 140v190M0 140v62M20 140v62M0 202h20" stroke="#9aa3ad" stroke-width="8" stroke-linecap="round"/><path d="M430 140c-26 0-26 64 0 64v126" stroke="#9aa3ad" stroke-width="10" fill="none" stroke-linecap="round"/>
+  ${heartP(190,90,1.5,'#ff5d7a')}`,
+ hello:()=>`${shd(200)}${personP(130,120,'#2f7df6')}${personP(310,120,'#ff7a2f','#f2c49b','#6b3e1f')}
+  <path d="M190 300 q30 -30 60 0" stroke="#f2c49b" stroke-width="26" stroke-linecap="round" fill="none"/>
+  ${[[70,'#fff'],[250,'#fff']].map(([x])=>`<rect x="${x}" y="320" width="120" height="70" rx="10" fill="#fff" stroke="#2b3240" stroke-width="5"/><rect x="${x}" y="320" width="120" height="26" rx="8" fill="#e0303f"/><text x="${x+60}" y="340" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" font-family="Segoe UI,Arial">HELLO</text>`).join('')}
+  ${sparkP(220,60,22,'#ffd34d')}`,
+ building:()=>`${shd(200)}<rect x="90" y="80" width="260" height="320" fill="#e8edf5" stroke="#2b3240" stroke-width="8"/>
+  ${Array.from({length:12},(_,i)=>`<rect x="${118+(i%3)*76}" y="${108+Math.floor(i/3)*58}" width="52" height="38" rx="4" fill="${R(3)?'#9fd6f6':'#ffe27a'}"/>`).join('')}
+  <rect x="180" y="330" width="80" height="70" fill="#2b3240"/><path d="M220 80V20" stroke="#2b3240" stroke-width="6"/><path d="M220 22h60l-14 16 14 16h-60z" fill="#e0303f"/>
+  <rect x="40" y="250" width="360" height="56" rx="10" fill="#ffd34d" stroke="#2b3240" stroke-width="5"/><text x="220" y="289" text-anchor="middle" font-size="30" font-weight="900" fill="#2b3240" font-family="Segoe UI,Arial">OPEN HOUSE</text>`,
+ sapling:()=>`${shd(190)}<path d="M30 405 Q220 290 410 405Z" fill="#8a5a2f"/><path d="M220 350V190" stroke="#3b8f3f" stroke-width="12" stroke-linecap="round"/>
+  <path d="M220 260C150 260 126 200 136 176C200 176 220 226 220 260Z" fill="#4cc56c"/><path d="M220 222C292 222 314 160 304 130C240 140 220 192 220 222Z" fill="#38b35b"/>
+  <g transform="translate(300 40) rotate(28)"><rect x="0" y="20" width="100" height="78" rx="14" fill="#2f7df6"/><path d="M0 42 L-64 8" stroke="#2f7df6" stroke-width="14" stroke-linecap="round"/><path d="M28 20a26 26 0 0 1 52 0" stroke="#2f7df6" stroke-width="10" fill="none"/></g>
+  ${[[250,120],[236,146],[262,150]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="10" fill="#7ec8ff"/>`).join('')}`,
+ mangrove:()=>`${shd(200)}<path d="M0 330 Q55 316 110 330 T220 330 T330 330 T440 330 V410 H0Z" fill="#3aa0e8" opacity=".9"/>
+  ${[120,320].map((x,k)=>`<path d="M${x-50} 340 Q${x-30} 260 ${x} 250 Q${x+30} 260 ${x+50} 340M${x-20} 345 Q${x-10} 280 ${x} 250 Q${x+10} 280 ${x+20} 345" stroke="#7a4b2a" stroke-width="10" fill="none"/>
+   <rect x="${x-9}" y="${150+k*20}" width="18" height="${110-k*20}" fill="#7a4b2a"/><circle cx="${x}" cy="${130+k*20}" r="${80-k*10}" fill="${k?'#38b35b':'#2e9e4f'}"/><circle cx="${x-40}" cy="${160+k*20}" r="44" fill="#4cc56c"/>`).join('')}
+  ${sparkP(220,70,24,'#fff')}`,
+ beach:()=>`<circle cx="350" cy="70" r="56" fill="#ffd34d"/>${shd(200)}<path d="M0 250 Q55 232 110 250 T220 250 T330 250 T440 250 V300 H0Z" fill="#3aa0e8"/><rect y="296" width="440" height="116" fill="#f3d9a4"/>
+  <path d="M90 400 Q60 330 100 300 L120 280 L140 300 Q180 330 150 400Z" fill="#2b3240"/><path d="M108 284 l12 -22 12 22" stroke="#ffd34d" stroke-width="6" fill="none"/>
+  <path d="M250 290h120l-12 120h-96Z" fill="#2ea35b" stroke="#1d6e3c" stroke-width="6"/><rect x="240" y="272" width="140" height="22" rx="6" fill="#1d6e3c"/>
+  <text x="310" y="372" text-anchor="middle" font-size="64" font-family="Segoe UI Symbol,Arial" fill="#fff">♻</text>`,
+ paint:()=>`${shd(200)}<path d="M60 200 L220 70 L380 200Z" fill="#e0703a" stroke="#2b3240" stroke-width="7"/><rect x="90" y="200" width="260" height="200" fill="#fff7ea" stroke="#2b3240" stroke-width="7"/>
+  <rect x="90" y="200" width="130" height="200" fill="#7fd6d9"/><rect x="190" y="300" width="60" height="100" fill="#7a4b2a"/>
+  <g transform="translate(300 230) rotate(-35)"><rect x="0" y="0" width="110" height="40" rx="18" fill="#7fd6d9" stroke="#2b3240" stroke-width="6"/><path d="M110 20h22v70h-60v60" stroke="#2b3240" stroke-width="8" fill="none"/></g>
+  <path d="M10 330h80l-8 80H18Z" fill="#c0c7d1" stroke="#2b3240" stroke-width="6"/><path d="M10 330 q40 20 80 0" fill="#7fd6d9"/>`,
+ dam:()=>`${shd(200)}<path d="M0 300 Q110 280 220 300 T440 300 V410 H0Z" fill="#3aa0e8"/>
+  ${Array.from({length:3},(_,r)=>Array.from({length:5-r},(_,i)=>`<rect x="${70+r*36+i*72}" y="${310-r*42}" width="68" height="44" rx="18" fill="${['#c8a36a','#b8935a','#d4b27a'][r]}" stroke="#7a5a2f" stroke-width="5"/>`).join('')).join('')}
+  <path d="M40 120 q30-40 60 0M330 90 q30-40 60 0" stroke="#fff" stroke-width="8" fill="none"/>`,
+ bulb:()=>`${shd(150)}<g fill="#ffd34d">${Array.from({length:8},(_,i)=>{ const a=i*Math.PI/4; return `<rect x="214" y="-6" width="12" height="40" rx="6" transform="rotate(${i*45} 220 170) translate(0 0)"/>`; }).join('')}</g>
+  <circle cx="220" cy="170" r="110" fill="#fff3b0" stroke="#e0a800" stroke-width="8"/><path d="M180 200 q40 -60 80 0" stroke="#e0a800" stroke-width="8" fill="none"/>
+  <rect x="170" y="270" width="100" height="70" rx="12" fill="#9aa3ad"/><path d="M170 292h100M170 316h100" stroke="#6b7480" stroke-width="6"/>
+  <g transform="translate(320 300) rotate(40)"><rect x="-14" y="0" width="28" height="110" rx="10" fill="#6b7480"/><path d="M-36 0a36 36 0 1 1 72 0l-18 0v-20h-36v20z" fill="#6b7480"/></g>`,
+ shoe:()=>`${shd(200)}<circle cx="340" cy="110" r="74" fill="#fff" stroke="#2b3240" stroke-width="8"/><rect x="326" y="18" width="28" height="24" rx="6" fill="#2b3240"/>
+  <path d="M340 110V66M340 110l30 18" stroke="#e0303f" stroke-width="8" stroke-linecap="round"/>
+  <path d="M40 330 Q40 240 110 230 L190 222 Q222 280 300 290 L390 312 Q420 330 412 366 H40Z" fill="#ff5d7a" stroke="#2b3240" stroke-width="7"/>
+  <rect x="34" y="362" width="384" height="34" rx="14" fill="#fff" stroke="#2b3240" stroke-width="7"/><path d="M150 250l30 26M180 244l30 26M210 252l28 24" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`,
+ football:()=>`${shd(200)}<path d="M30 400V120H410V400" stroke="#fff" stroke-width="12" fill="none"/>
+  <g stroke="#fff" stroke-width="3" opacity=".6">${Array.from({length:9},(_,i)=>`<path d="M${70+i*40} 120V400"/>`).join('')}${Array.from({length:6},(_,i)=>`<path d="M30 ${160+i*40}H410"/>`).join('')}</g>
+  <circle cx="220" cy="320" r="84" fill="#fff" stroke="#1a1a1a" stroke-width="7"/><path d="${(()=>Array.from({length:5},(_,i)=>{ const a=-Math.PI/2+i*2*Math.PI/5; return `${i?'L':'M'}${(220+Math.cos(a)*32).toFixed(1)} ${(320+Math.sin(a)*32).toFixed(1)}`; }).join('')+'Z')()}" fill="#1a1a1a"/>`,
+ badminton:()=>`${shd(180)}<g transform="rotate(-30 200 220)"><ellipse cx="200" cy="140" rx="90" ry="118" fill="#fff" fill-opacity=".3" stroke="#2f7df6" stroke-width="12"/>
+  <g stroke="#2f7df6" stroke-width="3" opacity=".7">${Array.from({length:7},(_,i)=>`<path d="M${140+i*20} 40V240"/><path d="M120 ${60+i*28}H280"/>`).join('')}</g><rect x="190" y="256" width="20" height="150" rx="8" fill="#2b3240"/></g>
+  <g transform="translate(340 90)"><path d="M-40 -10 L0 80 L40 -10Z" fill="#fff" stroke="#9aa3ad" stroke-width="5"/><circle cx="0" cy="88" r="20" fill="#e0303f"/></g>`,
+ bike:()=>`${shd(200)}${[110,330].map(x=>`<circle cx="${x}" cy="320" r="80" fill="none" stroke="#2b3240" stroke-width="14"/><circle cx="${x}" cy="320" r="10" fill="#2b3240"/>`).join('')}
+  <path d="M110 320 L190 200 L300 200 L330 320 M190 200 L220 320 L300 200 M220 320 L110 320" stroke="#e0303f" stroke-width="12" fill="none" stroke-linejoin="round"/>
+  <path d="M180 182h40M300 200 L290 160 h36" stroke="#2b3240" stroke-width="12" stroke-linecap="round"/>${heartP(200,40,1.6,'#ff5d7a')}`,
+ steps:()=>`${shd(160)}<rect x="130" y="30" width="180" height="350" rx="28" fill="#2b3240"/><rect x="146" y="64" width="148" height="280" rx="12" fill="#fff"/>
+  <text x="220" y="190" text-anchor="middle" font-size="42" font-weight="900" fill="#2ea35b" font-family="Segoe UI,Arial">10,000</text><text x="220" y="226" text-anchor="middle" font-size="22" font-weight="700" fill="#6b7480" font-family="Segoe UI,Arial">steps</text>
+  <rect x="166" y="260" width="108" height="16" rx="8" fill="#e8edf5"/><rect x="166" y="260" width="80" height="16" rx="8" fill="#2ea35b"/>
+  ${[[50,330,-20],[80,250,-20],[370,300,20],[400,220,20]].map(([x,y,a])=>`<ellipse cx="${x}" cy="${y}" rx="18" ry="30" fill="#fff" opacity=".85" transform="rotate(${a} ${x} ${y})"/>`).join('')}`,
+ yoga:()=>`${shd(200)}<rect x="40" y="350" width="360" height="30" rx="14" fill="#9b6bf5"/><circle cx="400" cy="365" r="30" fill="#7c4fe0"/>
+  <circle cx="220" cy="110" r="38" fill="#f2c49b"/><path d="M220 150 V270" stroke="#ff7a90" stroke-width="44" stroke-linecap="round"/>
+  <path d="M220 180 L130 90 M220 180 L310 90" stroke="#f2c49b" stroke-width="20" stroke-linecap="round"/><path d="M220 270 L150 340 L260 330 M220 270 L290 340 L180 330" stroke="#2b3240" stroke-width="22" stroke-linecap="round" fill="none"/>`,
+ bunting:()=>`${shd(170)}<path d="M0 30 Q220 110 440 30" stroke="#fff" stroke-width="5" fill="none"/>
+  ${Array.from({length:8},(_,i)=>{ const x=20+i*54, y=36+Math.sin(i/7*Math.PI)*36; return `<path d="M${x} ${y}h44l-22 50z" fill="${['#e0303f','#ffd34d','#2f7df6','#2ea35b'][i%4]}"/>`; }).join('')}
+  <path d="M150 160h140v60c0 50-30 80-70 80s-70-30-70-80z" fill="url(#gGold)" stroke="#c98a00" stroke-width="7"/><path d="M150 180h-40c0 40 20 60 46 64M290 180h40c0 40-20 60-46 64" stroke="#c98a00" stroke-width="9" fill="none"/>
+  <rect x="200" y="296" width="40" height="50" fill="#c98a00"/><rect x="150" y="346" width="140" height="44" rx="8" fill="#2b3240"/>`,
+ quiz:()=>`${shd(180)}<rect x="40" y="20" width="300" height="230" rx="40" fill="#fff" stroke="#2b3240" stroke-width="8"/><path d="M110 246 L90 310 L170 246Z" fill="#fff" stroke="#2b3240" stroke-width="8" stroke-linejoin="round"/><rect x="100" y="238" width="80" height="14" fill="#fff"/>
+  <text x="190" y="200" text-anchor="middle" font-size="190" font-weight="900" fill="#9b6bf5" font-family="Segoe UI,Arial">?</text>
+  <ellipse cx="340" cy="380" rx="86" ry="26" fill="#2b3240"/><path d="M270 376 a70 70 0 0 1 140 0Z" fill="#e0303f" stroke="#2b3240" stroke-width="7"/><ellipse cx="318" cy="340" rx="18" ry="10" fill="#fff" opacity=".5"/>`,
+ treasure:()=>`${shd(200)}<rect x="250" y="40" width="180" height="150" rx="8" fill="#f3e2b8" stroke="#a87b3a" stroke-width="6" transform="rotate(8 340 115)"/><path d="M290 90 q40 40 80 10" stroke="#a87b3a" stroke-width="5" stroke-dasharray="10 8" fill="none"/><path d="M370 84l24 24M394 84l-24 24" stroke="#e0303f" stroke-width="9" stroke-linecap="round"/>
+  <path d="M60 230 a160 70 0 0 1 320 0Z" fill="#a8652e" stroke="#5e3920" stroke-width="8"/><rect x="60" y="230" width="320" height="170" fill="#c27a3a" stroke="#5e3920" stroke-width="8"/>
+  <path d="M60 280h320" stroke="#ffd34d" stroke-width="16"/><rect x="198" y="262" width="44" height="56" rx="8" fill="#ffd34d" stroke="#5e3920" stroke-width="6"/>
+  ${[[100,216],[150,200],[300,206],[340,220]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="20" fill="#ffd34d" stroke="#c98a00" stroke-width="5"/>`).join('')}`,
+ camera:()=>`${shd(200)}<rect x="40" y="130" width="360" height="250" rx="34" fill="#2b3240"/><rect x="150" y="90" width="140" height="60" rx="14" fill="#2b3240"/>
+  <circle cx="220" cy="258" r="96" fill="#fff"/><circle cx="220" cy="258" r="74" fill="#3a4b6e"/><circle cx="220" cy="258" r="44" fill="#16324f"/><circle cx="198" cy="236" r="16" fill="#fff" opacity=".6"/>
+  <rect x="320" y="160" width="50" height="30" rx="6" fill="#ffd34d"/>${sparkP(400,70,30,'#fff')}`,
+ mic:()=>`${shd(150)}<rect x="160" y="30" width="120" height="190" rx="60" fill="#9aa3ad" stroke="#2b3240" stroke-width="8"/>
+  <g stroke="#2b3240" stroke-width="4" opacity=".5">${[70,100,130,160].map(y=>`<path d="M166 ${y}H274"/>`).join('')}</g>
+  <path d="M120 170 a100 100 0 0 0 200 0" stroke="#2b3240" stroke-width="12" fill="none"/><path d="M220 270V380M160 390h120" stroke="#2b3240" stroke-width="14" stroke-linecap="round"/>
+  <g fill="#fff"><circle cx="70" cy="140" r="20"/><path d="M84 140V60l40-10v20l-30 8"/><circle cx="370" cy="110" r="18"/><path d="M382 110V40"  stroke="#fff" stroke-width="8"/></g>`,
+ clapper:()=>`${shd(200)}<rect x="50" y="170" width="340" height="220" rx="14" fill="#2b3240"/>
+  <g transform="rotate(-14 50 170)"><rect x="50" y="110" width="340" height="56" rx="8" fill="#2b3240"/>${Array.from({length:5},(_,i)=>`<path d="M${80+i*66} 110l30 56h-30l-30-56z" fill="#fff"/>`).join('')}</g>
+  <circle cx="220" cy="280" r="62" fill="#e0303f"/><path d="M200 248l50 32-50 32z" fill="#fff"/>`,
+ cooking:()=>`${shd(200)}<path d="M150 70 a50 50 0 0 1 70 -30 a50 50 0 0 1 80 10 a44 44 0 0 1 10 70 v40 h-170 v-40 a44 44 0 0 1 10 -50z" fill="#fff" stroke="#d6d6d6" stroke-width="5"/>
+  <path d="M50 230h340v110a60 60 0 0 1-60 60H110a60 60 0 0 1-60-60Z" fill="#9aa3ad" stroke="#2b3240" stroke-width="8"/><rect x="30" y="214" width="380" height="30" rx="12" fill="#6b7480"/>
+  <path d="M20 270h30M390 270h30" stroke="#2b3240" stroke-width="16" stroke-linecap="round"/><path d="M160 200c-16-24 16-32 0-56M230 200c-16-24 16-32 0-56M300 200c-16-24 16-32 0-56" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>`,
+ desk:()=>`${shd(200)}<rect x="20" y="300" width="400" height="22" rx="6" fill="#7a4b2a"/><path d="M60 322v90M380 322v90" stroke="#5e3920" stroke-width="16"/>
+  <path d="M90 300 L110 220 L60 150" stroke="#2b3240" stroke-width="10" fill="none"/><path d="M20 160 L100 120 L120 170Z" fill="#ffd34d" stroke="#2b3240" stroke-width="6"/><path d="M40 170 L100 260 L130 175" fill="#fff6b0" opacity=".6"/>
+  <path d="M290 300h80l-10-70h-60Z" fill="#e0703a"/><path d="M330 230c-40-40-40-90 0-120c40 30 40 80 0 120M330 230c-60-20-80-60-60-90M330 230c60-20 80-60 60-90" fill="#4cc56c" stroke="#2e9e4f" stroke-width="4"/>
+  <rect x="160" y="200" width="100" height="100" rx="8" fill="#fff" stroke="#2b3240" stroke-width="6"/>${heartP(190,226,1.5,'#ff7a90')}`,
+ fire:()=>`${shd(180)}<rect x="60" y="20" width="220" height="90" rx="10" fill="#2ea35b" stroke="#1d6e3c" stroke-width="6"/><text x="170" y="82" text-anchor="middle" font-size="50" font-weight="900" fill="#fff" font-family="Segoe UI,Arial">EXIT</text>
+  <path d="M250 64h24l-12-14M274 64l-12 14" stroke="#fff" stroke-width="6" fill="none"/>
+  <rect x="250" y="160" width="110" height="230" rx="40" fill="#e0303f" stroke="#a5151f" stroke-width="7"/><rect x="270" y="230" width="70" height="80" rx="8" fill="#fff"/>
+  <path d="M280 130h50v30h-50zM330 140 h40 l30 40" stroke="#2b3240" stroke-width="10" fill="#2b3240" stroke-linecap="round"/>
+  <path d="M90 390 C70 330 120 300 110 250 C150 280 170 320 160 390Z" fill="#ff7a2f"/><path d="M112 390 C104 360 124 340 120 316 C140 336 146 360 140 390Z" fill="#ffd34d"/>`,
+ hazard:()=>`${shd(180)}<path d="M180 40 L330 300 H30Z" fill="#ffd34d" stroke="#2b3240" stroke-width="10" stroke-linejoin="round"/><path d="M180 130v90" stroke="#2b3240" stroke-width="22" stroke-linecap="round"/><circle cx="180" cy="262" r="13" fill="#2b3240"/>
+  <circle cx="300" cy="250" r="86" fill="#bfe6ff" fill-opacity=".5" stroke="#2b3240" stroke-width="16"/><path d="M362 312 L420 380" stroke="#2b3240" stroke-width="28" stroke-linecap="round"/>`,
+ megaphone:()=>`${shd(180)}<path d="M80 170 L300 70 V330 L80 230Z" fill="#ff7a2f" stroke="#2b3240" stroke-width="8" stroke-linejoin="round"/><rect x="40" y="160" width="60" height="80" rx="12" fill="#2b3240"/>
+  <path d="M120 236 L150 330 h40 l-24 -84" fill="#2b3240"/><ellipse cx="300" cy="200" rx="26" ry="130" fill="#ffb27a" stroke="#2b3240" stroke-width="8"/>
+  <path d="M350 130 q30 70 0 140M380 100 q50 100 0 200" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/>`,
+ cleaning:()=>`${shd(200)}<path d="M120 20 L200 260" stroke="#a8652e" stroke-width="16" stroke-linecap="round"/><path d="M150 250 L250 220 L300 360 L150 400Z" fill="#ffd34d" stroke="#c98a00" stroke-width="6"/>
+  <path d="M290 250h120l-16 150h-88Z" fill="#2f7df6" stroke="#1a4fb0" stroke-width="7"/><path d="M296 250 q54 -70 108 0" stroke="#2b3240" stroke-width="7" fill="none"/>
+  ${[[60,120,24],[380,120,30],[60,330,18],[340,60,16]].map(([x,y,r])=>sparkP(x,y,r,'#fff')).join('')}`,
+ fireworks:()=>`${shd(160)}${[[110,110,'#ffd34d'],[320,80,'#ff7a90'],[250,200,'#7ee0ff']].map(([x,y,c])=>`<g stroke="${c}" stroke-width="8" stroke-linecap="round">${Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6; return `<path d="M${(x+Math.cos(a)*24).toFixed(1)} ${(y+Math.sin(a)*24).toFixed(1)}L${(x+Math.cos(a)*64).toFixed(1)} ${(y+Math.sin(a)*64).toFixed(1)}"/>`; }).join('')}</g>`).join('')}
+  <rect x="120" y="290" width="200" height="120" rx="8" fill="#e0303f"/><rect x="104" y="260" width="232" height="44" rx="8" fill="#ff5d7a"/><rect x="204" y="260" width="32" height="150" fill="#ffd34d"/>
+  <path d="M220 260 C180 214 150 244 220 260 C290 244 260 214 220 260Z" fill="#ffd34d" stroke="#e0a800" stroke-width="4"/>`,
+ lotus:()=>`${shd(170)}<path d="M80 330 h280 l-30 70 h-220z" fill="#c9ccd4" stroke="#7a7f8a" stroke-width="7"/><ellipse cx="220" cy="330" rx="140" ry="20" fill="#e3e6ec" stroke="#7a7f8a" stroke-width="6"/>
+  ${[[-60,-30],[60,30],[-30,-12],[30,12],[0,0]].map(([dx,a])=>`<path d="M220 320 C${180+dx} 260 ${200+dx} 190 ${220+dx} 150 C${240+dx} 190 ${260+dx} 260 220 320Z" fill="${a?'#ff9fb8':'#ffc2d4'}" stroke="#e2557c" stroke-width="4" transform="rotate(${a} 220 320)"/>`).join('')}
+  <rect x="352" y="120" width="26" height="180" rx="6" fill="#fff4c2" stroke="#c98a00" stroke-width="4"/><path d="M365 116 c-14 -20 0 -40 0 -50 c14 20 14 40 0 50z" fill="#ff7a2f"/>`,
+ songkran:()=>`${shd(180)}<path d="M80 240 h280 a140 120 0 0 1 -280 0z" fill="#d8dce4" stroke="#8a909c" stroke-width="8"/><ellipse cx="220" cy="240" rx="140" ry="26" fill="#7ec8ff" stroke="#8a909c" stroke-width="6"/>
+  ${[[170,236,'#ffd34d'],[220,230,'#ff7a90'],[270,238,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="16" fill="${c}"/>`).join('')}
+  ${Array.from({length:9},(_,i)=>`<ellipse cx="${60+i*40}" cy="${80+(i%3)*40}" rx="9" ry="16" fill="#7ec8ff" opacity=".9"/>`).join('')}`,
+ krathong:()=>`${shd(200)}<path d="M0 320 Q55 304 110 320 T220 320 T330 320 T440 320 V412 H0Z" fill="#2f4f9e"/>
+  <ellipse cx="220" cy="300" rx="150" ry="34" fill="#2e9e4f"/>${Array.from({length:10},(_,i)=>`<path d="M${90+i*26} 300 l12 -46 l14 46z" fill="#38b35b" stroke="#1d6e3c" stroke-width="3"/>`).join('')}
+  ${[-40,0,40].map(dx=>`<path d="M${220+dx} 260 C${195+dx} 220 ${205+dx} 190 ${220+dx} 170 C${235+dx} 190 ${245+dx} 220 ${220+dx} 260Z" fill="#ffc2d4" stroke="#e2557c" stroke-width="4"/>`).join('')}
+  <rect x="210" y="120" width="20" height="70" fill="#fff4c2"/><path d="M220 116 c-12 -18 0 -36 0 -44 c12 18 12 36 0 44z" fill="#ffd34d"/><circle cx="220" cy="100" r="40" fill="#ffd34d" opacity=".25"/>`,
+ bus:()=>`${shd(210)}<rect x="20" y="170" width="400" height="190" rx="30" fill="#ffd34d" stroke="#2b3240" stroke-width="8"/>
+  ${Array.from({length:4},(_,i)=>`<rect x="${44+i*86}" y="196" width="70" height="66" rx="8" fill="#9fd6f6" stroke="#2b3240" stroke-width="5"/>`).join('')}
+  <rect x="20" y="290" width="400" height="18" fill="#e0303f"/>${[110,330].map(x=>`<circle cx="${x}" cy="365" r="40" fill="#2b3240"/><circle cx="${x}" cy="365" r="16" fill="#c0c7d1"/>`).join('')}
+  <path d="M330 30 a50 50 0 0 1 50 50 c0 40 -50 80 -50 80 c0 0 -50 -40 -50 -80 a50 50 0 0 1 50 -50z" fill="#e0303f"/><circle cx="330" cy="80" r="18" fill="#fff"/>`,
+ puzzle:()=>`${shd(190)}${[[80,80,'#e0303f'],[220,80,'#2f7df6'],[80,220,'#2ea35b'],[220,220,'#ffd34d']].map(([x,y,c],i)=>`<g transform="translate(${x} ${y}) rotate(${[-4,3,2,-3][i]} 70 70)"><path d="M0 0h50a20 20 0 0 1 40 0h50v50a20 20 0 0 0 0 40v50h-50a20 20 0 0 0-40 0H0V90a20 20 0 0 1 0-40Z" fill="${c}" stroke="#2b3240" stroke-width="7"/></g>`).join('')}`,
+ market:()=>`${shd(210)}<rect x="40" y="140" width="360" height="30" fill="#fff"/>${Array.from({length:6},(_,i)=>`<path d="M${40+i*60} 80h60v70a30 30 0 0 1-60 0Z" fill="${i%2?'#fff':'#e0303f'}" stroke="#2b3240" stroke-width="5"/>`).join('')}
+  <path d="M60 180V400M380 180V400" stroke="#7a4b2a" stroke-width="14"/><rect x="40" y="290" width="360" height="40" rx="6" fill="#7a4b2a"/>
+  ${[[100,'#ff7a2f'],[160,'#ffd34d'],[220,'#4caf50'],[280,'#e0303f'],[340,'#9b6bf5']].map(([x,c])=>`<circle cx="${x}" cy="268" r="24" fill="${c}"/>`).join('')}`,
+ balloons:()=>`${shd(180)}${[[110,120,'#e0303f'],[200,80,'#2f7df6'],[290,130,'#ffd34d'],[360,90,'#2ea35b']].map(([x,y,c])=>`<path d="M${x} ${y+76} Q${x+20} ${y+180} ${x-10} 300" stroke="#fff" stroke-width="3" fill="none"/><ellipse cx="${x}" cy="${y}" rx="52" ry="66" fill="${c}"/><ellipse cx="${x-18}" cy="${y-24}" rx="10" ry="18" fill="#fff" opacity=".5"/>`).join('')}
+  ${[['A','#ff7a2f',60],['B','#9b6bf5',160],['C','#2ea35b',260]].map(([t,c,x])=>`<rect x="${x}" y="300" width="100" height="100" rx="12" fill="${c}" stroke="#2b3240" stroke-width="6"/><text x="${x+50}" y="372" text-anchor="middle" font-size="62" font-weight="900" fill="#fff" font-family="Segoe UI,Arial">${t}</text>`).join('')}`,
+};
+// which pictures fit which activity (indoor arts get indoor grounds)
+const ACT_ART = {
+ 'พบปะ CEO (CEO Town Hall)':['townhall','mic'], 'Coffee Talk กับผู้บริหาร':['coffee'], 'ทานข้าวกลางวันกับ CEO':['lunch','coffee'],
+ 'Meet & Greet พนักงานใหม่':['hello','balloons'], 'ผู้บริหารพบพนักงานสัญจร':['townhall','bus'], 'Open House เยี่ยมชมหน่วยงาน':['building','hello'],
+ 'ปลูกป่าชายเลน':['mangrove','sapling'], 'ปลูกต้นไม้เพิ่มพื้นที่สีเขียว':['sapling','tree'], 'บริจาคโลหิต':['blood'], 'ทำความสะอาดชายหาด':['beach'],
+ 'ทาสีและปรับปรุงโรงเรียน':['paint'], 'เลี้ยงอาหารกลางวันเด็กในมูลนิธิ':['lunch','balloons'], 'ทำฝายชะลอน้ำ':['dam'], 'ตรวจซ่อมระบบไฟฟ้าให้ชุมชน':['bulb'],
+ 'วิ่งมินิมาราธอนเพื่อการกุศล':['shoe','medal'], 'แข่งขันฟุตบอลกระชับมิตรระหว่างหน่วยงาน':['football'], 'กิจกรรมโยคะยามเย็น':['yoga'], 'แข่งขันแบดมินตันภายในองค์กร':['badminton'],
+ 'ปั่นจักรยานการกุศล':['bike'], 'ชาเลนจ์เดินสะสมก้าว 30 วัน':['steps','shoe'], 'กีฬาสีประจำปี':['bunting','medal'],
+ 'Quiz Show ตอบคำถามชิงรางวัล':['quiz'], 'แรลลี่ล่าสมบัติรอบสำนักงาน':['treasure'], 'ประกวดภาพถ่าย':['camera'], 'ประกวดร้องเพลง':['mic'], 'ประกวดคลิปสั้น':['clapper','camera'],
+ 'แข่งขันทำอาหาร':['cooking'], 'ประกวดตกแต่งโต๊ะทำงาน':['desk'],
+ 'Safety Day รวมพลคนรักความปลอดภัย':['helmet','megaphone'], 'ซ้อมแผนอพยพหนีไฟประจำปี':['fire'], 'แรลลี่ล่าจุดเสี่ยง (Hazard Hunt)':['hazard'], 'Safety Quiz Show':['quiz','helmet'],
+ 'ประกวดคำขวัญรณรงค์ความปลอดภัย':['megaphone'], 'Big Cleaning Day':['cleaning'],
+ 'งานเลี้ยงสังสรรค์ปีใหม่':['fireworks','party'], 'ทำบุญตักบาตรวันขึ้นปีใหม่':['lotus'], 'รดน้ำดำหัวผู้บริหารวันสงกรานต์':['songkran'], 'ลอยกระทงประจำปี':['krathong'],
+ 'ทัศนศึกษานอกสถานที่':['bus'], 'กิจกรรม Team Building':['puzzle'], 'ตลาดนัดพนักงาน':['market'], 'งานวันเด็กสำหรับครอบครัวพนักงาน':['balloons'],
+};
+const OUTDOOR_ART = new Set(['mangrove','sapling','tree','beach','paint','dam','shoe','medal','football','bike','steps','bunting','treasure','fire','hazard','cleaning','krathong','bus','songkran','helmet','market','yoga','badminton','fireworks']);
+// random look per banner; stored on the activity (styleKey) so card, download and clip match
+function activityLook(a){
+  const t=ACT_THEME[a.category], arts=ACT_ART[a.name]||[t.art], art=pick(arts);
+  const h=R(360), own=R(2)===0;
+  return { art, mirror:R(2)===1, pattern:pick(['none','dots','rays','bubbles','stripes','confetti']),
+    sky: own ? t.sky : [hslHex(h,62,46), hslHex((h+28)%360,80,84)], ink: own ? t.ink : hslHex(h,70,16),
+    ground: a.name==='ทำความสะอาดชายหาด' ? 'sand' : OUTDOOR_ART.has(art) ? pick(['grass','track','road','sand','park']) : pick(['floor','stage','desk','bench']) };
+}
+function bnPattern(type){
+  if(type==='dots') return `<g fill="#fff" opacity=".14">${Array.from({length:120},(_,i)=>`<circle cx="${(i%15)*110+30}" cy="${Math.floor(i/15)*90+30}" r="8"/>`).join('')}</g>`;
+  if(type==='rays') return `<g fill="#fff" opacity=".1">${Array.from({length:16},(_,i)=>{ const a=i*Math.PI/8; return `<path d="M800 450L${(800+Math.cos(a)*1400).toFixed(0)} ${(450+Math.sin(a)*1400).toFixed(0)}L${(800+Math.cos(a+.2)*1400).toFixed(0)} ${(450+Math.sin(a+.2)*1400).toFixed(0)}Z"/>`; }).join('')}</g>`;
+  if(type==='bubbles') return `<g fill="#fff" opacity=".16">${Array.from({length:18},()=>`<circle cx="${R(1600)}" cy="${R(640)}" r="${rint(20,90)}"/>`).join('')}</g>`;
+  if(type==='stripes') return `<g fill="#fff" opacity=".08">${Array.from({length:20},(_,i)=>`<rect x="${i*160-400}" y="-200" width="60" height="1400" transform="rotate(30 800 450)"/>`).join('')}</g>`;
+  if(type==='confetti') return `<g opacity=".8">${Array.from({length:50},()=>{ const x=R(1600), y=R(640); return `<rect x="${x}" y="${y}" width="10" height="20" rx="3" fill="${pick(['#ffd34d','#fff','#ff7a90','#7ee0ff','#b9ff66'])}" transform="rotate(${R(180)} ${x+5} ${y+10})"/>`; }).join('')}</g>`;
+  return '';
+}
+
 const svgUrl = s => 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 
 /* ---------- DEVICE ILLUSTRATIONS (flat vector, 800x600) ---------- */
