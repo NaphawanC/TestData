@@ -4,251 +4,388 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>สุ่มข้อมูลทดสอบ</title>
+<meta name="theme-color" content="#fff6fc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300..700&family=Nunito:wght@300..700&family=Pattaya&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='12' fill='%23e763a7'/%3E%3Cellipse cx='14' cy='17' rx='2.7' ry='3.500' fill='%23fff'/%3E%3Cellipse cx='26' cy='17' rx='2.700' ry='3.500' fill='%23fff'/%3E%3Cpath d='M13.500 25q6.500 5.500 13 0' fill='none' stroke='%23fff' stroke-width='2.800' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
-  --pink:#ff87ab; --cream:#f3e6d6; --lime:#def915; --ink:#000; --note:#ecdc8f;
-  --bg:var(--cream); --card:#fff; --text:#000; --muted:#5b5249; --line:#000;
-  --primary:#000; --ok:#118a3a; --chip:#f7efe4;
-  --b:2.5px solid #000; --sh:5px 5px 0 #000; --sh-sm:3px 3px 0 #000;
-  --font:"DM Sans","IBM Plex Sans Thai",system-ui,"Segoe UI",Tahoma,sans-serif;
-  --display:"Kanit","IBM Plex Sans Thai",sans-serif;
+  --bg:#fff; --blush:#fff6fc; --blush-2:#ffe9f5; --ink:#27222a; --muted:#6f6470;
+  --line:#f6e7f0; --line-2:#eacfdf;
+  --pink:#e0509c;       /* accent: large text, icons, focus */
+  --btn:#d42f86; --btn-h:#b9226f; --pink-ink:#b3206c;   /* deep enough for small white / pink text */
+  --lilac:#f1e7fd; --mint:#d9f6ee; --cream:#fff0cf;
+  --ok:#12784a; --bad:#c2203f;
+  --r:20px; --r-sm:12px;
+  --sh:0 1px 2px rgba(92,28,64,.05),0 8px 22px rgba(92,28,64,.055);
+  color-scheme:light;
+  --font:"Nunito","Anuphan",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --joy:"Pattaya","Nunito","Anuphan",sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6}
-.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
-::selection{background:var(--lime)}
+html{scroll-behavior:smooth;scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+::selection{background:#ffd3e8}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.joy{font-family:var(--joy);font-weight:400;color:var(--pink)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,246,252,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:8px;height:66px}
+.icon-btn{width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;transition:background-color .18s,color .18s}
+.icon-btn:hover{background:var(--blush-2);color:var(--pink-ink)}
+.icon-btn .ic{width:21px;height:21px}
+.burger{margin-left:-10px;place-content:center;gap:5px}
+.burger span{display:block;width:21px;height:2px;border-radius:2px;background:currentColor}
+.burger span:nth-child(2){width:14px}
+.logo{display:flex;align-items:center;gap:9px;flex:none;font-family:var(--joy);font-size:25px;line-height:1;color:var(--pink);text-decoration:none;border-radius:10px}
+.logo svg{width:32px;height:32px}
+.topbar .logo{min-height:44px}
+.toplinks{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;gap:2px}
+.toplinks button,.cur-tab{position:relative;border:0;background:none;padding:10px 14px;font-weight:500;white-space:nowrap}
+.toplinks button{cursor:pointer;border-radius:10px;transition:color .18s}
+.toplinks button:hover{color:var(--pink-ink)}
+.toplinks button.active,.cur-tab{color:var(--pink-ink)}
+.toplinks button.active::after,.cur-tab::after{content:"";position:absolute;left:50%;bottom:5px;width:20px;height:3px;margin-left:-10px;border-radius:3px;background:var(--pink)}
+.cur-tab{display:none;overflow:hidden;text-overflow:ellipsis}
+.cur-tab.extra{display:block}
 
 /* ---------- hero ---------- */
-.hero{background:var(--pink);position:relative;overflow:hidden;padding:34px 0 64px;text-align:center;border-bottom:var(--b)}
-.hero .kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:500}
-.sticker{font-family:var(--display);font-weight:900;font-size:clamp(44px,9vw,108px);line-height:1.05;margin:6px 0 10px;color:#fff;
-  -webkit-text-stroke:3px #000;paint-order:stroke fill;
-  text-shadow:2px 2px 0 #000,4px 4px 0 #000,6px 6px 0 #000,8px 8px 0 #000;transform:rotate(-2deg);display:inline-block}
-.hero p{margin:0 auto;max-width:640px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
-.hl{background:var(--lime);padding:0 4px}
-.note-deco{position:absolute;left:-30px;top:-20px;width:170px;height:170px;background:var(--note);transform:rotate(-12deg);box-shadow:6px 10px 18px rgba(0,0,0,.18)}
-.note-deco.r{left:auto;right:-40px;top:auto;bottom:-70px;width:150px;height:150px;background:var(--lime);transform:rotate(14deg);border-radius:50%}
-.swoosh{position:absolute;left:-5%;right:-5%;bottom:-38px;height:70px;border-radius:50%;border-top:22px solid var(--lime)}
+.hero{background:var(--blush)}
+.hero .wrap{display:grid;grid-template-columns:348px minmax(0,1fr);gap:64px;align-items:center;padding-top:26px;padding-bottom:40px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{position:relative;aspect-ratio:1;border:0;border-radius:16px;background:var(--t);padding:0 4px 7px;display:flex;align-items:flex-end;justify-content:center;font-size:13px;font-weight:600;line-height:1.3;cursor:pointer;transition:box-shadow .2s}
+.tile svg{position:absolute;left:12%;top:4%;width:76%;height:76%;overflow:visible;filter:drop-shadow(0 3px 3px rgba(90,30,65,.18));transition:transform .22s cubic-bezier(.3,1.5,.6,1);pointer-events:none}
+.tile:hover{box-shadow:0 6px 16px rgba(92,28,64,.14)}
+.tile:hover svg{transform:translateY(-4px) rotate(-3deg) scale(1.05)}
+.hero h1{margin:0;font-weight:300;font-size:clamp(36px,4.7vw,58px);line-height:1.28;letter-spacing:-.01em}
+.hero h1 .joy{font-size:1.12em;line-height:1}
+.hero p{margin:10px 0 22px;font-size:17px}
+.stats{display:flex;margin-top:28px}
+.stats div{padding-right:44px}
+.stats div+div{padding-left:44px;border-left:1px solid #cdb9c6}
+.stats b{display:block;font-weight:300;font-size:38px;line-height:1.15}
+.stats span{font-size:14px;color:var(--muted)}
 
-/* ---------- nav ---------- */
-.navbar{position:sticky;top:0;z-index:20;background:var(--cream);border-bottom:var(--b)}
-.navbar .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
-.burger{width:46px;height:42px;flex-shrink:0;background:var(--lime);border:var(--b);border-radius:10px;box-shadow:var(--sh-sm);cursor:pointer;
-  display:grid;place-content:center;gap:5px;padding:0;transition:transform .08s, box-shadow .08s}
-.burger span{display:block;width:22px;height:3px;background:#000;border-radius:2px;transition:transform .2s, opacity .2s}
-.burger:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000}
-body.menu-open .burger span:nth-child(1){transform:translateY(8px) rotate(45deg)}
-body.menu-open .burger span:nth-child(2){opacity:0}
-body.menu-open .burger span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
-.cur-tab{font-family:var(--display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);z-index:40;background:var(--cream);border-right:var(--b);box-shadow:8px 0 0 rgba(0,0,0,.12);
-  transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column}
-body.menu-open .drawer{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:var(--b);background:var(--pink)}
-.drawer-head b{font-family:var(--display);font-weight:900;font-size:22px;color:#fff;-webkit-text-stroke:1.5px #000;letter-spacing:.02em}
-.drawer-close{width:34px;height:34px;border:var(--b);border-radius:8px;background:#fff;font-size:18px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 #000;line-height:1}
-.scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+/* ---------- slide-out menu ---------- */
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(324px,88vw);z-index:40;background:#fff;border-radius:0 24px 24px 0;box-shadow:0 0 44px rgba(92,28,64,.18);
+  transform:translateX(-102%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.7,.2,1),visibility 0s .26s;display:flex;flex-direction:column}
+body.menu-open .drawer{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 4px 22px}
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(58,24,44,.32);opacity:0;pointer-events:none;transition:opacity .25s}
 body.menu-open .scrim{opacity:1;pointer-events:auto}
 body.menu-open{overflow:hidden}
-nav{display:flex;flex-direction:column;gap:9px;overflow-y:auto;padding:12px 16px 24px}
-.menu-search{position:relative;padding:14px 16px 2px}
-.menu-search input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:10px 34px 10px 12px;border:var(--b);border-radius:10px;background:#fff;box-shadow:var(--sh-sm);outline:none}
-.menu-search input:focus{box-shadow:4px 4px 0 #000;background:#fffdf2}
-.menu-search kbd{position:absolute;right:26px;top:24px;font:700 11px/1 monospace;border:1.5px solid #000;border-radius:5px;padding:3px 6px;background:var(--cream)}
+.menu-search{position:relative;margin:8px 16px 10px}
+.menu-search input{width:100%;height:46px;padding:0 44px;border:1px solid var(--line-2);border-radius:999px;background:var(--blush);outline:none;transition:border-color .18s,box-shadow .18s;-webkit-appearance:none;appearance:none}
+.menu-search .ic{position:absolute;left:16px;top:14px;color:var(--muted)}
+.menu-search kbd{position:absolute;right:14px;top:12px;min-width:22px;height:22px;display:grid;place-items:center;font:600 12px/1 var(--font);color:var(--muted);background:#fff;border:1px solid var(--line-2);border-radius:6px}
 .menu-search input:not(:placeholder-shown)+kbd{display:none}
-nav button.hit{outline:3px dashed #000;outline-offset:2px}
-.menu-empty{font-size:14px;color:var(--muted);padding:6px 4px;text-align:center}
-nav button{text-align:left;font:inherit;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.02em;
-  background:#fff;color:#000;border:var(--b);border-radius:10px;padding:10px 14px;cursor:pointer;box-shadow:var(--sh-sm);transition:transform .08s, box-shadow .08s}
-nav button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000}
-nav button.active{background:var(--lime)}
-nav button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.menu-empty{padding:14px 12px;color:var(--muted);text-align:center}
+#tabs{display:flex;flex-direction:column;gap:2px;overflow-y:auto;padding:0 12px 24px}
+#tabs button{display:flex;align-items:center;gap:12px;flex:none;min-height:44px;padding:6px 14px;border:0;border-radius:14px;background:none;text-align:left;font-weight:500;cursor:pointer;transition:background-color .15s}
+#tabs .ic{width:20px;height:20px;color:var(--pink)}
+#tabs button:hover{background:var(--blush)}
+#tabs button.active{background:var(--blush-2);color:var(--pink-ink);font-weight:700}
+#tabs button.hit{box-shadow:inset 0 0 0 2px var(--pink)}
 
-/* ---------- section headings (injected by JS) ---------- */
-main{padding:26px 0 70px}
+/* ---------- section heading ---------- */
+main.wrap{padding-top:34px;padding-bottom:76px}
 .panel{display:none}.panel.active{display:block;animation:pop .25s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.sec-head{text-align:center;margin:6px 0 22px}
-.sec-head .kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-.sec-head h2{font-family:var(--display);font-weight:900;font-size:clamp(30px,5vw,54px);line-height:1.15;margin:2px 0 0;text-transform:uppercase}
-.sec-head h2 .hl{padding:0 12px;border-radius:6px;display:inline-block;transform:rotate(-1deg)}
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-bottom:18px}
+.sec-head h2{margin:0;font-weight:300;font-size:clamp(30px,3.3vw,40px);line-height:1.35}
+.sec-head h2 .joy{margin-left:.2em;font-size:1.06em}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
 
 /* ---------- controls ---------- */
-.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:#fff;border:var(--b);border-radius:16px;padding:16px;margin-bottom:22px;box-shadow:var(--sh)}
-.field{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#000;text-transform:uppercase;letter-spacing:.06em}
-select,input[type=number],input[type=text]{font:inherit;font-size:14px;font-weight:500;text-transform:none;letter-spacing:0;color:#000;background:var(--chip);border:2px solid #000;border-radius:10px;padding:7px 10px;min-width:110px;outline:none}
-select:focus,input:focus{background:#fff;box-shadow:var(--sh-sm)}
-input[type=number]{width:110px}
-input[type=checkbox]{accent-color:#000;width:16px;height:16px}
-label.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:#000;padding:8px 0}
-.btn{font:inherit;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.02em;border:var(--b);background:#fff;color:#000;border-radius:10px;padding:8px 14px;cursor:pointer;box-shadow:var(--sh-sm);transition:transform .08s, box-shadow .08s}
-.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
-.btn.primary{background:var(--lime);color:#000}
-.btn:disabled{opacity:.5;cursor:wait}
-.spacer{flex:1}
+.toolbar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:24px;box-shadow:var(--sh)}
+.toolbar.slim{align-items:center;padding:12px 20px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+select,input[type=number],input[type=text]{height:44px;min-width:112px;max-width:100%;padding:0 14px;font-size:15px;color:var(--ink);background-color:#fff;border:1px solid var(--line-2);border-radius:var(--r-sm);outline:none;transition:border-color .18s,box-shadow .18s}
+input[type=number]{width:112px}
+select{-webkit-appearance:none;appearance:none;padding-right:38px;cursor:pointer;background-repeat:no-repeat;background-position:right 13px center;background-size:15px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3206c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+select:hover,input[type=number]:hover,input[type=text]:hover,textarea:hover{border-color:#dba6c3}
+select:focus,input[type=number]:focus,input[type=text]:focus,.menu-search input:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px #ffd9ec}
+input::placeholder,textarea::placeholder{color:#786a76;opacity:1}
+input[type=checkbox]{accent-color:var(--btn);width:18px;height:18px;margin:0}
+label.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14.5px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--pink-ink);font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .18s,border-color .18s,transform .12s}
+.btn .ic{width:17px;height:17px}
+.btn:hover{background:var(--blush-2);border-color:#e6aecb}
+.btn:active{transform:scale(.97)}
+.toolbar .btn{min-height:44px}
+.btn.primary{min-height:44px;padding:0 24px;font-size:15px;font-weight:700;color:#fff;background:var(--btn);border-color:var(--btn);box-shadow:0 3px 8px rgba(212,47,134,.26)}
+.btn.primary:hover{background:var(--btn-h);border-color:var(--btn-h)}
+.btn:disabled{opacity:.55;cursor:wait}
+.cta.btn{min-height:50px;padding:0 30px;font-size:17px}
 
 /* ---------- cards ---------- */
-.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
-.card{background:#fff;border:var(--b);border-radius:18px;overflow:hidden;position:relative;box-shadow:var(--sh);transition:transform .12s, box-shadow .12s}
-.card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #000}
-.card .body{padding:16px 18px}
-.row{display:flex;gap:8px;padding:4px 0;font-size:14px;align-items:baseline;border-bottom:1px dashed #d9cbb8}
-.row .k{color:var(--muted);min-width:96px;flex-shrink:0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
-.row .v{word-break:break-word;cursor:pointer}
-.v:hover{background:var(--lime);color:#000}
-.name-th{font-family:var(--display);font-size:17px;font-weight:800;line-height:1.3;word-break:break-word}
-.head>div:last-child{min-width:0;padding-right:62px}
-.name-en{color:var(--muted);margin-bottom:8px;font-weight:500;font-size:14px;word-break:break-word}
-.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:18px;flex-shrink:0}
-.head{display:flex;gap:14px;align-items:center;margin-bottom:8px}
-.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--cream);color:#000;border:1.5px solid #000;margin:0 4px 4px 0;text-transform:uppercase;letter-spacing:.03em}
-.badge:nth-child(2){background:var(--lime)}
-.badge:nth-child(3){background:var(--pink)}
-.media{height:190px;display:grid;place-items:center;font-size:86px;position:relative;overflow:hidden;border-bottom:var(--b)}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
+.card .body{padding:18px 20px 20px}
+.row{display:flex;gap:12px;padding:6px 0;font-size:14.5px;border-top:1px solid #fbf2f8}
+.row .k{width:104px;flex:none;color:var(--muted);font-size:13.5px}
+.row .v{word-break:break-word;min-width:0}
+.v{cursor:pointer;border-radius:6px;transition:background-color .15s}
+.v:hover{background:var(--blush-2)}
+.head{display:flex;gap:14px;align-items:center;min-height:68px;margin-bottom:12px}
+.head>div:last-child{min-width:0;padding-right:90px}
+.name-th{font-size:17px;font-weight:600;line-height:1.4;word-break:break-word}
+.name-en{color:var(--muted);font-size:14px;line-height:1.45;word-break:break-word}
+.badges{margin:0 0 6px}
+.badge{display:inline-block;margin:0 6px 6px 0;padding:2px 11px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.7;background:var(--lilac);color:#5b3a78}
+.badge:nth-child(2){background:var(--mint);color:#1d5f4e}
+.badge:nth-child(3){background:var(--cream);color:#6e4b0c}
+.title{margin:0 0 4px;font-size:18px;font-weight:600;line-height:1.45}
+.card>.copy-card~.body .title{padding-right:92px}
+.desc{margin:0 0 10px;font-size:14.5px;color:var(--muted)}
+.specs{margin:10px 0 0;padding-left:20px;font-size:14.5px}
+.specs li::marker{color:var(--pink)}
+.copy-card,.dl-img,.clip-btn{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--pink-ink);font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color .18s,border-color .18s}
+.copy-card .ic,.dl-img .ic,.clip-btn .ic{width:15px;height:15px}
+.copy-card:hover,.dl-img:hover,.clip-btn:hover{background:var(--blush-2);border-color:#e6aecb}
+.clip-btn:disabled{cursor:progress;font-variant-numeric:tabular-nums}
+.card>.copy-card{position:absolute;right:14px;top:14px;z-index:2}
+.card-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding:0 20px 18px}
+.card-acts.center{justify-content:center}
+.media{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--blush)}
+.media.photo{aspect-ratio:4/3}
 .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.media.banner{height:auto;aspect-ratio:16/9;display:block;background:#dfe7f1}
-.media.banner.photo{aspect-ratio:4/3}
-.sig-paper{position:relative;aspect-ratio:600/260;border-bottom:var(--b);background:#fff linear-gradient(#e9eef5,#e9eef5) no-repeat center 80%/82% 1.5px}
-.sig-paper img{position:absolute;inset:0 0 14% 0;width:100%;height:86%;object-fit:contain}
-.plate-box{position:relative;height:190px;border-bottom:var(--b);background:#e9edf2 repeating-linear-gradient(45deg,transparent 0 10px,rgba(0,0,0,.03) 10px 20px);display:grid;place-items:center}
-.plate-box img{max-width:78%;max-height:120px;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.25))}
-.sig-line{font-size:12px;color:var(--muted);margin-bottom:2px}
-.media .cat{position:absolute;left:12px;top:12px;background:#fff;color:#000;border:2px solid #000;font-size:11px;font-weight:700;padding:1px 10px;border-radius:99px;z-index:1;text-transform:uppercase}
-.title{font-family:var(--display);font-size:19px;font-weight:800;margin:0 0 4px;line-height:1.3}
-.desc{color:var(--muted);font-size:14px;margin:0 0 8px}
-.rw-grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
-.rw-levels{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-.rw-level{display:flex;gap:12px;align-items:center;border:2px solid #000;border-radius:12px;padding:8px 10px;background:var(--cream)}
-.rw-name{font-weight:800;font-size:15px}.rw-range{font-size:13px;font-weight:700}
-.rw-level{align-items:flex-start}.rw-desc{font-size:13px;margin-top:4px;line-height:1.55}
-.specs{margin:8px 0 0;padding-left:18px;font-size:14px}
-.copy-card,.dl-img{position:absolute;z-index:2;font-family:inherit;font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:2px solid #000;cursor:pointer;box-shadow:2px 2px 0 #000}
-.copy-card{right:12px;top:12px;background:#fff;color:#000}
-.body .copy-card{top:14px}
-.dl-img{right:12px;bottom:12px;background:var(--lime);color:#000}
-.clip-btn{position:absolute;z-index:2;right:12px;top:12px;font-family:inherit;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;border:2px solid #000;cursor:pointer;box-shadow:2px 2px 0 #000;background:var(--pink);color:#000}
-.clip-btn:disabled{opacity:.85;cursor:progress}
-.copy-card.in-media{top:auto;right:auto;left:12px;bottom:12px}
-.copy-card:hover,.dl-img:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #000}
-.av-wrap{position:relative;flex-shrink:0}
-.av-wrap .avatar{width:72px;height:72px;overflow:hidden;position:relative;background:var(--chip);border:var(--b);box-shadow:var(--sh-sm)}
-.av-wrap .avatar svg,.av-wrap .avatar img{width:100%;height:100%;display:block}
-.av-wrap .avatar img{position:absolute;inset:0;object-fit:cover}
-.dl-av{position:absolute;right:-6px;bottom:-6px;width:28px;height:28px;border-radius:50%;border:2px solid #000;background:var(--lime);color:#000;cursor:pointer;padding:0;box-shadow:2px 2px 0 #000}
-.av-sm{width:34px;height:34px;border-radius:50%;overflow:hidden;display:block;border:2px solid #000}
+.av-wrap{position:relative;flex:none}
+.avatar{width:66px;height:66px;border-radius:50%;overflow:hidden;background:var(--blush)}
+.avatar.logo-box{border-radius:16px;background:none}
+.avatar svg{width:100%;height:100%;display:block}
+.dl-av{position:absolute;right:-6px;bottom:-6px;width:30px;height:30px;padding:0;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:50%;background:#fff;color:var(--pink-ink);cursor:pointer;transition:background-color .18s}
+.dl-av::after{content:"";position:absolute;inset:-7px}
+.dl-av:hover{background:var(--blush-2)}
+.dl-av .ic{width:15px;height:15px}
+.av-sm{display:block;width:36px;height:36px;border-radius:50%;overflow:hidden}
+.av-sm.logo-box{border-radius:9px}
 .av-sm svg{width:100%;height:100%;display:block}
+.click{cursor:pointer}
+.bank-face{position:relative;margin:12px 12px 0;padding:16px 18px 18px;border-radius:16px;color:#fff;overflow:hidden}
+.bank-face::after{content:"";position:absolute;right:-46px;bottom:-70px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none}
+.bank-face .v:hover{background:rgba(255,255,255,.2)}
+.bank-face .bk{padding-right:86px;font-size:13.5px;font-weight:600;min-height:44px}
+.bank-face .no{margin:8px 0 8px;font-size:25px;font-weight:600;line-height:1.35;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.bank-face .nm{font-weight:600}
+.bank-face .en{font-size:13px}
+.bank-face~.copy-card{right:24px;top:24px}
+.sig-paper{position:relative;aspect-ratio:600/250;background:linear-gradient(var(--line-2),var(--line-2)) no-repeat center 84%/76% 1px}
+.sig-paper img{position:absolute;inset:0 0 14% 0;width:100%;height:86%;object-fit:contain}
+.sig-body{text-align:center;padding-top:2px!important}
+.sig-line{font-size:13px;color:var(--muted)}
+.sig-name{display:inline-block;padding:0 6px;margin-bottom:8px;font-weight:600}
+.plate-box{display:grid;place-items:center;height:176px;background:var(--blush)}
+.plate-box img{max-width:76%;max-height:118px;filter:drop-shadow(0 4px 8px rgba(92,28,64,.16))}
+.rw-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.rw-level{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.rw-level:last-child{padding-bottom:0}
+.rw-level img{flex:none;cursor:pointer}
+.rw-level>div{min-width:0}
+.rw-name{font-weight:600;font-size:15.5px;line-height:1.45}
+.rw-range{display:inline-block;font-size:13.5px;font-weight:600;color:var(--pink-ink)}
+.rw-desc{margin-top:2px;font-size:14px;line-height:1.6;color:var(--muted)}
 
 /* ---------- table / misc ---------- */
-.tablewrap{overflow:auto;border:var(--b);border-radius:16px;max-height:70vh;box-shadow:var(--sh);background:#fff}
-table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
-th,td{border-bottom:1.5px solid #000;padding:9px 12px;text-align:left;white-space:nowrap}
-th{background:var(--lime);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;z-index:1}
-tbody tr:nth-child(even) td{background:#fbf6ee}
-.cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:760px){.cv-grid{grid-template-columns:1fr}}
-.cv-box{display:flex;flex-direction:column;gap:6px}
-.cv-lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tablewrap{overflow:auto;max-height:72vh;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+th,td{padding:10px 16px;text-align:left;white-space:nowrap;border-bottom:1px solid #fbf2f8}
+th{position:sticky;top:0;z-index:1;background:var(--blush);color:var(--muted);font-weight:600;font-size:13.5px;border-bottom-color:var(--line)}
+tbody tr:hover td{background:#fffafd}
+tbody tr:last-child td{border-bottom:0}
+td.v{border-radius:0}
+.thumb{display:block;border-radius:8px;cursor:pointer}
+.cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cv-box{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cv-lbl{min-height:28px;font-size:14px;font-weight:600}
+.cv-lbl .badge{margin:0 0 0 6px;background:var(--mint);color:#1d5f4e}
 .cv-lbl .badge:empty{display:none}
-.cv-box textarea{min-height:380px;resize:vertical;font:14px/1.6 ui-monospace,Consolas,monospace;padding:14px 16px;border:var(--b);border-radius:14px;background:#fff;box-shadow:var(--sh);box-sizing:border-box;width:100%;outline:none}
-#cvOut{background:#fbfbf4}
-.cv-err{margin-top:12px;padding:10px 14px;border:var(--b);border-radius:12px;background:#ffe1e1;font-weight:700;font-size:14px}
-.cc-in{width:100%;box-sizing:border-box;min-height:240px;resize:vertical;font:16px/1.8 inherit;font-family:inherit;padding:16px 18px;border:var(--b);border-radius:14px;background:#fff;box-shadow:var(--sh);outline:none}
-.cc-limit{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-weight:700}
+textarea{width:100%;resize:vertical;padding:16px 18px;background:#fff;border:1px solid var(--line-2);border-radius:var(--r);outline:none;transition:border-color .18s,box-shadow .18s}
+.cv-box textarea{min-height:380px;font:14px/1.7 ui-monospace,Consolas,"Anuphan",monospace}
+#cvOut{background:var(--blush)}
+.cv-err{margin-top:14px;padding:12px 18px;border-radius:14px;background:#ffecef;color:var(--bad);font-weight:600}
+.cv-count{min-height:1.65em;font-size:13px;color:var(--muted)}
+.cc-in{display:block;min-height:240px;font-size:16.5px;line-height:1.85}
+.cc-limit{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;font-weight:600}
 .cc-limit:empty{display:none}
-.cc-bar{flex:1;min-width:200px;height:14px;border:var(--b);border-radius:999px;background:#fff;overflow:hidden}
-.cc-bar i{display:block;height:100%}
-.cc-limit .bad{color:#d40000}
-.cc-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
-.cc-card{background:#fff;border:var(--b);border-radius:14px;padding:12px 14px;box-shadow:var(--sh);cursor:pointer;display:flex;flex-direction:column;gap:2px}
-.cc-card b{font-size:28px;line-height:1.1}
-.cc-card span{font-weight:700;font-size:13px}
-.cc-card small{font-size:11px;opacity:.65}
-.cc-sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.cv-count{font-size:12px;opacity:.75;min-height:1em}
-.lorem-out{background:#fff;border:var(--b);border-radius:16px;padding:22px 24px;min-height:200px;white-space:pre-wrap;font-size:16px;line-height:1.9;box-shadow:var(--sh)}
-.stat{color:#000;font-size:12px;margin:12px 2px;text-transform:uppercase;letter-spacing:.04em}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#000;color:var(--lime);font-weight:700;padding:9px 20px;border-radius:12px;border:2px solid var(--lime);font-size:14px;transition:.25s;opacity:0;z-index:10}
-.toast.show{transform:translateX(-50%) rotate(-1deg);opacity:1}
-.note{color:#000;font-size:12px;margin-top:18px;background:var(--note);border:2px solid #000;border-radius:10px;padding:10px 14px;box-shadow:var(--sh-sm)}
-.two{display:grid;gap:22px;grid-template-columns:1fr 340px}
-@media (max-width:860px){ .two{grid-template-columns:1fr} }
-.box{background:#fff;border:var(--b);border-radius:16px;padding:18px;box-shadow:var(--sh)}
-.box h3{margin:0 0 12px;font-family:var(--display);font-weight:800;font-size:20px}
-.box ul.note,.box .note{background:none;border:0;box-shadow:none;padding:0;margin-top:12px}
+.cc-bar{flex:1;min-width:200px;height:10px;border-radius:999px;background:var(--blush-2);overflow:hidden}
+.cc-bar i{display:block;height:100%;border-radius:999px;background:var(--pink);transition:width .2s}
+.cc-bar i.warn{background:#f0a92e}.cc-bar i.over{background:#d9304f}
+.cc-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:12px;margin-top:18px}
+.cc-card{display:flex;flex-direction:column;padding:14px 18px 16px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.cc-card b{font-weight:300;font-size:34px;line-height:1.25}
+.cc-card span{font-size:14px;font-weight:600}
+.cc-card small{margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.cc-sub{margin-top:16px}
+.cc-sub .badge{background:var(--blush);color:var(--ink);font-weight:500;font-size:13px}
+.lorem-out{min-height:200px;padding:24px 28px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);white-space:pre-wrap;overflow-wrap:anywhere;font-size:16.5px;line-height:1.95}
+.stat{margin:14px 2px;font-size:13.5px;color:var(--muted)}
+#cvStat{display:none}   /* the line under the result box already shows these counts */
+.note{max-width:92ch;margin-top:26px;font-size:13.5px;line-height:1.75;color:var(--muted)}
+.two{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 352px;align-items:start}
+.box{min-width:0;padding:20px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.box h3{margin:0 0 12px;font-weight:600;font-size:18px}
+.box .note{margin:12px 0 0}
 .box ul.note{padding-left:18px}
-.idlist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-content:start}
-.idlist .v{font-family:ui-monospace,Consolas,monospace;font-size:16px;font-weight:700;background:#fff;padding:9px 12px;border:2px solid #000;border-radius:10px;letter-spacing:.5px;box-shadow:var(--sh-sm);cursor:pointer;text-align:center}
-.ok{color:var(--ok);font-weight:700}.bad{color:#d61f3c;font-weight:700}
-.sub{color:var(--muted);font-size:13px}
+.box ul.note li::marker{color:var(--pink)}
+.idlist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));align-content:start}
+.idlist .v{padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;font-size:16px;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-align:center}
+.idlist .v:hover{background:var(--blush-2)}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.sub{color:var(--muted);font-size:13.5px}
 .presets{display:flex;flex-wrap:wrap;gap:8px}
-.presets button{font:inherit;font-size:12px;font-weight:700;border:2px solid #000;background:#fff;color:#000;border-radius:99px;padding:3px 11px;cursor:pointer;box-shadow:2px 2px 0 #000}
-.presets button:hover{background:var(--lime)}
-.preview{background:var(--chip);border:2px solid #000;border-radius:12px;min-height:200px;display:grid;place-items:center;overflow:hidden;margin-bottom:14px}
-.preview img,.preview video{max-width:100%;max-height:420px;display:block}
-.preview pre{margin:0;padding:12px;width:100%;max-height:320px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
-.progress{height:12px;background:#fff;border:2px solid #000;border-radius:99px;overflow:hidden;margin:8px 0}
-.progress div{height:100%;width:0;background:var(--lime);transition:width .2s}
-select{max-width:100%}
-@media (max-width:600px){ .grid{grid-template-columns:1fr} .toolbar{padding:12px} .note-deco{display:none} .card:hover{transform:none}
-  .field{flex:1 1 40%;min-width:0} .field select,.field input{width:100%;min-width:0} .btn{flex:1 1 40%} .spacer{display:none} label.chk{flex:1 1 100%} }
-@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+.presets button{min-height:34px;padding:0 13px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;transition:background-color .18s,border-color .18s}
+.presets button:hover{background:var(--blush-2);border-color:#e6aecb}
+.preview{display:grid;place-items:center;min-height:220px;margin-bottom:16px;border-radius:14px;background:var(--blush);overflow:hidden}
+.preview img,.preview video{display:block;max-width:100%;max-height:420px}
+.preview iframe{width:100%;height:420px;border:0}
+.preview pre{width:100%;max-height:320px;margin:0;padding:14px 16px;overflow:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-all}
+.progress{height:8px;margin:8px 0;border-radius:999px;background:var(--blush-2);overflow:hidden}
+.progress div{width:0;height:100%;border-radius:999px;background:var(--pink);transition:width .2s}
+.toast{position:fixed;left:50%;bottom:28px;z-index:60;padding:11px 24px;border-radius:999px;background:#2e2430;color:#fff;font-weight:600;font-size:14.5px;box-shadow:0 8px 28px rgba(46,20,38,.26);transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+/* ---------- footer ---------- */
+.foot{background:var(--blush)}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2.7fr);gap:32px 48px;padding-top:40px;padding-bottom:44px}
+.foot p{max-width:32ch;margin:14px 0 0;font-size:14px;color:var(--muted)}
+.foot-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.foot-cols b{display:block;margin-bottom:6px;font-size:14px;font-weight:700}
+.foot-cols button{display:block;padding:6px 0;border:0;background:none;text-align:left;font-size:14px;line-height:1.5;cursor:pointer;transition:color .18s}
+.foot-cols button:hover{color:var(--pink-ink);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){ .toplinks{justify-content:flex-end} .toplinks button{display:none} .cur-tab{display:block} }
+@media (max-width:960px){ .hero .wrap{grid-template-columns:300px minmax(0,1fr);gap:36px} .foot .wrap{grid-template-columns:1fr} }
+@media (max-width:860px){ .two{grid-template-columns:1fr} }
+@media (max-width:760px){
+  .hero .wrap{grid-template-columns:1fr;gap:26px;padding-top:18px;padding-bottom:30px}
+  .hero-text{order:-1} .stats{margin-top:20px} .stats b{font-size:32px}
+  .cv-grid{grid-template-columns:1fr} .foot-cols{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  .wrap{padding-left:16px;padding-right:16px}
+  .toolbar{padding:16px;gap:12px} .field{flex:1 1 40%;min-width:0} .field select,.field input{width:100%;min-width:0}
+  .toolbar .btn,.toolbar label.chk{flex:1 1 100%} .toolbar .btn:not(.primary){flex:1 1 40%}
+  .logo{font-size:22px} .logo svg{width:28px;height:28px}
+  .card .body{padding:16px 16px 18px} .card-acts{gap:6px;padding:0 16px 16px} .bank-face{margin:10px 10px 0}
+}
+@media (pointer:coarse){ .copy-card,.dl-img,.clip-btn,.presets button{min-height:40px} .btn{min-height:44px} .foot-cols button{padding:10px 0} }
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} .tile:hover svg{transform:none} }
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="note-deco"></div><div class="note-deco r"></div>
-  <div class="wrap" style="position:relative">
-    <div class="kick">We generate</div>
-    <h1 class="sticker">TEST DATA</h1>
-    <p>สุ่มข้อมูลทดสอบที่ <span class="hl">เหมือนจริง</span> — คลิกที่ค่าใดก็ได้เพื่อคัดลอก</p>
-  </div>
-  <div class="swoosh"></div>
-</header>
-<div class="navbar">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/></symbol>
+  <symbol id="i-company" viewBox="0 0 24 24"><path d="M5 20.500V5.500a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M15 9.500h2.500a2 2 0 0 1 2 2v9M3 20.500h18M8.500 7.500h3M8.500 11.500h3M8.500 15.500h3"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3.500 9.500 12 4l8.500 5.500zM6.500 13v4M12 13v4M17.500 13v4M4 20.500h16"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="4" y="4.500" width="16" height="11" rx="2"/><path d="M2.500 19.500h19"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17M9 15l2 2 4-4"/></symbol>
+  <symbol id="i-signature" viewBox="0 0 24 24"><path d="M3 16.500c3.500-1.500 6-10 8-10s-2 8.500.5 8.500 2.200-4 4-4 .5 3.500 2.500 3.500c1.300 0 2.200-1 3-2.200M4 20.500h16"/></symbol>
+  <symbol id="i-plate" viewBox="0 0 24 24"><path d="M5 12l1.500-4.600A2 2 0 0 1 8.400 6h7.200a2 2 0 0 1 1.900 1.400L19 12"/><rect x="3" y="12" width="18" height="6" rx="2"/><path d="M6.500 18v1.500M17.500 18v1.500M7 15h.01M17 15h.01"/></symbol>
+  <symbol id="i-bonus" viewBox="0 0 24 24"><path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z"/></symbol>
+  <symbol id="i-reward" viewBox="0 0 24 24"><path d="M8 4h8v5.500a4 4 0 0 1-8 0zM8 5.500H4.500V7A3.500 3.500 0 0 0 8 10.500M16 5.500h3.500V7a3.500 3.500 0 0 1-3.500 3.500M12 13.500v4M8 20.500h8M10 17.500h4v3h-4z"/></symbol>
+  <symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.700" cy="10.700" r="1.900"/><path d="M5.700 15.800a3 3 0 0 1 6 0M14.500 10h3.500M14.500 14h3.500"/></symbol>
+  <symbol id="i-lorem" viewBox="0 0 24 24"><path d="M4 5.500h16M4 10h16M4 14.500h16M4 19h9"/></symbol>
+  <symbol id="i-convert" viewBox="0 0 24 24"><path d="M4 8.500h15.500L16 5M20 15.500H4.500L8 19"/></symbol>
+  <symbol id="i-count" viewBox="0 0 24 24"><path d="M9.500 4 7.500 20M16.500 4l-2 16M4.500 9h16M3.500 15h16"/></symbol>
+  <symbol id="i-files" viewBox="0 0 24 24"><path d="M3.500 17.500v-11a2 2 0 0 1 2-2h4l2.300 2.500h6.700a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3.500 17h2.800a4 4 0 0 0 3.300-1.800l4.800-6.900A4 4 0 0 1 17.700 6.500h2.800M3.500 6.500h2.800c1.200 0 2.200.5 3 1.400M14.700 15.500c.8 1 1.800 1.500 3 1.500h2.800M18 4l2.500 2.500L18 9M18 14.500l2.500 2.500-2.500 2.500"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="12" height="12" rx="2.800"/><path d="M15.500 8.500V6.300a2.800 2.800 0 0 0-2.800-2.800H6.300a2.800 2.800 0 0 0-2.800 2.800v6.400a2.800 2.800 0 0 0 2.800 2.800h2.200"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5.500" width="12.500" height="13" rx="2.800"/><path d="m15.500 10.500 5.500-3v9l-5.500-3"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m5.500 6 6 6-6 6M12.500 6l6 6-6 6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m11 4 1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900zM18.500 16v4M16.500 18h4"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6.500" cy="6.500" r="2.700"/><circle cx="6.500" cy="17.500" r="2.700"/><path d="M8.800 8 20 17.500M8.800 16 20 6.500"/></symbol>
+  <symbol id="logo" viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="11" fill="#e763a7" transform="rotate(-7 20 20)"/><ellipse cx="13.800" cy="17" rx="2.500" ry="3.300" fill="#fff"/><ellipse cx="25.800" cy="16" rx="2.500" ry="3.300" fill="#fff"/><path d="M14.300 25q6.500 5 12.300-1" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></symbol>
+  <symbol id="face" viewBox="0 0 40 20" overflow="visible"><ellipse cx="10" cy="7" rx="2.700" ry="3.400" fill="#40303f"/><ellipse cx="30" cy="7" rx="2.700" ry="3.400" fill="#40303f"/><circle cx="11" cy="5.700" r="1" fill="#fff"/><circle cx="31" cy="5.700" r="1" fill="#fff"/><ellipse cx="4.500" cy="12.500" rx="3.400" ry="2.100" fill="#f77fae" opacity=".65"/><ellipse cx="35.500" cy="12.500" rx="3.400" ry="2.100" fill="#f77fae" opacity=".65"/><path d="M16.800 10.800q3.200 3.600 6.400 0" fill="none" stroke="#40303f" stroke-width="1.700" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="topbar" id="top">
   <div class="wrap">
-    <button class="burger" id="burger" aria-label="เปิดเมนู" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button>
-    <div class="cur-tab" id="curTab">👤 บุคคล / ที่อยู่</div>
-  </div>
-</div>
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="เมนู">
-  <div class="drawer-head"><b>MENU</b><button class="drawer-close" id="drawerClose" aria-label="ปิดเมนู">✕</button></div>
-  <div class="menu-search"><input type="search" id="menuSearch" placeholder="🔍 ค้นหาเมนู เช่น ทะเบียน, pdf, ลายเซ็น" autocomplete="off" aria-label="ค้นหาเมนู"><kbd>/</kbd></div>
-    <nav id="tabs">
-      <button data-kw="people person name address phone email คน ชื่อ ที่อยู่ เบอร์ โทร อีเมล นามสกุล" data-tab="person" class="active">👤 บุคคล / ที่อยู่</button>
-      <button data-kw="company tax logo บริษัท ภาษี นิติบุคคล โลโก้ ห้างหุ้นส่วน" data-tab="company">🏢 บริษัท / เลขผู้เสียภาษี</button>
-      <button data-kw="bank account swift ธนาคาร บัญชี เลขบัญชี" data-tab="bank">🏦 บัญชีธนาคาร</button>
-      <button data-kw="device equipment computer asset อุปกรณ์ ครุภัณฑ์ คอม เครื่อง" data-tab="device">🖥️ อุปกรณ์</button>
-      <button data-kw="activity event banner clip video mp4 กิจกรรม แบนเนอร์ คลิป วีดีโอ ปลูกป่า บริจาคเลือด ceo" data-tab="activity">🎯 กิจกรรม</button>
-      <button data-kw="signature sign ลายเซ็น เซ็น" data-tab="signature">✍️ ลายเซ็น</button>
-      <button data-kw="license plate car vehicle ทะเบียน รถ ป้าย จังหวัด" data-tab="plate">🚗 ทะเบียนรถ</button>
-      <button data-kw="bonus special point คะแนน คะแนนพิเศษ กิจกรรม ชวนเพื่อน ตอบคำถาม quiz" data-tab="bonus">⭐ คะแนนพิเศษ</button>
-      <button data-kw="reward level rank icon criteria รางวัล ระดับ เกณฑ์ อันดับ ไอคอน" data-tab="reward">🏆 เกณฑ์ระดับรางวัล</button>
-      <button data-kw="citizen id card บัตรประชาชน เลขบัตร 13 หลัก" data-tab="idcard">🪪 เลขบัตรประชาชน</button>
-      <button data-kw="lorem ipsum text placeholder ข้อความ" data-tab="lorem">📝 Lorem Text</button>
-      <button data-kw="convert json html text plain strip tag escape string minify แปลง ข้อความ แท็ก" data-tab="convert">🔄 แปลง JSON / HTML เป็นข้อความ</button>
-      <button data-kw="count counter character word length maxlength byte นับ ตัวอักษร คำ ความยาว ไบต์" data-tab="count">🔢 นับตัวอักษร</button>
-      <button data-kw="file upload image picture video png jpg jpeg webp gif svg mp4 webm pdf docx doc rtf txt xlsx xlsm xlsb xls csv pptx ppt msg zip 7z json wav bin ไฟล์ รูป ภาพ วีดีโอ เอกสาร ขนาด" data-tab="files">📁 ไฟล์ทดสอบ</button>
+    <button class="icon-btn burger" id="burger" aria-label="เปิดเมนู" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button>
+    <a class="logo" href="#top" aria-label="Test Data — กลับขึ้นบนสุด"><svg aria-hidden="true"><use href="#logo"/></svg>Test Data</a>
+    <nav class="toplinks" aria-label="เมนูลัด">
+      <button data-go="person">บุคคล</button>
+      <button data-go="company">บริษัท</button>
+      <button data-go="bank">บัญชีธนาคาร</button>
+      <button data-go="activity">กิจกรรม</button>
+      <button data-go="plate">ทะเบียนรถ</button>
+      <button data-go="files">ไฟล์ทดสอบ</button>
+      <span class="cur-tab" id="curTab">บุคคล / ที่อยู่</span>
     </nav>
+    <button class="icon-btn" id="topSearch" aria-label="ค้นหาเมนู" title="ค้นหาเมนู ( / )"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+  </div>
+</header>
+
+<section class="hero" aria-labelledby="heroTitle">
+  <div class="wrap">
+    <div class="tiles">
+      <button class="tile" data-go="person" style="--t:#fbe0f7"><svg aria-hidden="true" viewBox="0 0 100 100"><path d="M20 54C18 28 32 13 50 13s32 15 30 41c-.7 11 4 17 4 23 0 5-5 8-11 8H27c-6 0-11-3-11-8 0-6 4.700-12 4-23z" fill="#9b6a55"/><path d="M22 98c0-14 10-21 28-21s28 7 28 21z" fill="#f28bb8"/><path d="M41 77.500c1.500 6 4.500 9 9 9s7.500-3 9-9c-2.800-.4-5.700-.5-9-.5s-6.200.1-9 .5z" fill="#fff"/><rect x="43.500" y="66" width="13" height="15" rx="6" fill="#f8cdb4"/><path d="M29 49c0-15 8-23 21-23s21 8 21 23c0 14-8 23-21 23s-21-9-21-23z" fill="#ffe3d1"/><path d="M27.500 50C27 32 37 21 51 21c14.500 0 22.500 11 21.500 29-6-2-11.500-7-14-14-6 8-17 13-31 14z" fill="#9b6a55"/><path d="M31 21c-7-5-13-4-13 2s7 8 13 2c0 7 8 7 10 1 1.500-6-5-9-10-5z" fill="#f28bb8"/><circle cx="31" cy="23" r="3" fill="#ffd6e7"/><use href="#face" x="31" y="47" width="38" height="19"/></svg>บุคคล</button>
+      <button class="tile" data-go="company" style="--t:#fcd5de"><svg aria-hidden="true" viewBox="0 0 100 100"><rect x="24" y="24" width="52" height="68" rx="8" fill="#fffaf2"/><path d="M64 24h4a8 8 0 0 1 8 8v52a8 8 0 0 1-8 8h-4z" fill="#f6e7da"/><rect x="19" y="16" width="62" height="13" rx="6.500" fill="#f28bb8"/><path d="M19 22.500h62a6.500 6.500 0 0 1-6.500 6.500h-49a6.500 6.500 0 0 1-6.500-6.500z" fill="#e4739f"/><g fill="#a9dcf5"><rect x="31" y="35" width="10" height="11" rx="3"/><rect x="45" y="35" width="10" height="11" rx="3"/><rect x="59" y="35" width="10" height="11" rx="3"/></g><use href="#face" x="30" y="52" width="40" height="20"/><path d="M42 92V83a8 8 0 0 1 16 0v9z" fill="#b98adf"/><circle cx="54" cy="86" r="1.300" fill="#fff"/><path d="M50 16V6" stroke="#40303f" stroke-width="2" stroke-linecap="round"/><path d="M50 5.500h12l-3 3.500 3 3.500H50z" fill="#ffd25e"/></svg>บริษัท</button>
+      <button class="tile" data-go="bank" style="--t:#c4f3e8"><svg aria-hidden="true" viewBox="0 0 100 100"><path d="M81 52c7-1 9-7 5-10" fill="none" stroke="#f28bb8" stroke-width="3.500" stroke-linecap="round"/><rect x="27" y="74" width="13" height="16" rx="5.500" fill="#ec86ae"/><rect x="60" y="74" width="13" height="16" rx="5.500" fill="#ec86ae"/><path d="M24 40c-3-9-1-14 3-14 5 0 11 5 14 10z" fill="#ec86ae"/><path d="M76 40c3-9 1-14-3-14-5 0-11 5-14 10z" fill="#ec86ae"/><ellipse cx="50" cy="58" rx="34" ry="26" fill="#fbb0cb"/><path d="M17.500 65c3.500 11 16.500 19 32.500 19s29-8 32.500-19c-7 7-18.500 11-32.500 11s-25.500-4-32.500-11z" fill="#ec86ae" opacity=".35"/><rect x="42" y="34.500" width="16" height="3.600" rx="1.800" fill="#c65c8b"/><circle cx="50" cy="19" r="10.500" fill="#ffd25e"/><circle cx="50" cy="19" r="7.300" fill="none" stroke="#f1ad2d" stroke-width="1.600"/><path d="M50 14.500v9M47.500 16h3.400a1.700 1.700 0 0 1 0 3.400h-3.400h3.900a1.800 1.800 0 0 1 0 3.600h-3.900z" fill="none" stroke="#d98e12" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="34" cy="55" rx="2.700" ry="3.400" fill="#40303f"/><ellipse cx="66" cy="55" rx="2.700" ry="3.400" fill="#40303f"/><circle cx="35" cy="53.700" r="1" fill="#fff"/><circle cx="67" cy="53.700" r="1" fill="#fff"/><ellipse cx="27.500" cy="62" rx="3.600" ry="2.200" fill="#f0659b" opacity=".55"/><ellipse cx="72.500" cy="62" rx="3.600" ry="2.200" fill="#f0659b" opacity=".55"/><ellipse cx="50" cy="61" rx="9.500" ry="7" fill="#f58ab2"/><ellipse cx="46.600" cy="61" rx="1.600" ry="2.300" fill="#a8436f"/><ellipse cx="53.400" cy="61" rx="1.600" ry="2.300" fill="#a8436f"/></svg>ธนาคาร</button>
+      <button class="tile" data-go="device" style="--t:#feeecb"><svg aria-hidden="true" viewBox="0 0 100 100"><rect x="19" y="20" width="62" height="47" rx="9" fill="#8c9bf0"/><rect x="24" y="25" width="52" height="37" rx="5" fill="#eef3ff"/><path d="M24 30a5 5 0 0 1 5-5h20L31 62h-2a5 5 0 0 1-5-5z" fill="#fff" opacity=".7"/><use href="#face" x="29" y="34" width="42" height="21"/><path d="M11 69h78l-3.500 9.500a6 6 0 0 1-5.600 4H20.100a6 6 0 0 1-5.600-4z" fill="#a9b5f7"/><path d="M41 69h18l-1 3a3 3 0 0 1-2.800 2H44.800a3 3 0 0 1-2.800-2z" fill="#7685e0"/><path d="M82 12c0 4 2 6 6 6-4 0-6 2-6 6 0-4-2-6-6-6 4 0 6-2 6-6z" fill="#f28bb8"/></svg>อุปกรณ์</button>
+      <button class="tile" data-go="activity" style="--t:#bcd8f8"><svg aria-hidden="true" viewBox="0 0 100 100"><path d="M50 58V34" stroke="#4fa869" stroke-width="4.500" stroke-linecap="round"/><path d="M50 38c-1-15 11-24 28-22 1 15-11 26-28 22z" fill="#7fd394"/><path d="M50 38c7-9 14-14 21-16" stroke="#4fa869" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50 48c1-12-9-20-25-19-1 13 9 23 25 19z" fill="#a4e3ae"/><path d="M50 48c-6-7-12-11-18-13" stroke="#4fa869" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M29 62h42l-3.600 23a7 7 0 0 1-6.900 6H39.500a7 7 0 0 1-6.900-6z" fill="#f7b08c"/><path d="M61 62h10l-3.600 23a7 7 0 0 1-6.900 6H56c4-7 5.500-18 5-29z" fill="#eb9a73" opacity=".6"/><rect x="25" y="54" width="50" height="12" rx="6" fill="#ffc6a6"/><use href="#face" x="31" y="69" width="38" height="19"/></svg>กิจกรรม</button>
+      <button class="tile" data-go="signature" style="--t:#fbd9e4"><svg aria-hidden="true" viewBox="0 0 100 100"><path d="M16 88c6-9 11-9 12-2 1 6 6 4 9-1 3-4 6-3 7 1s5 3 8 0" fill="none" stroke="#5b6fd6" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(24 56 48)"><path d="M41 66h30L56 92z" fill="#ffe3d1"/><path d="M50.500 82.500h11L56 92z" fill="#40303f"/><rect x="41" y="20" width="30" height="47" fill="#ffd25e"/><rect x="61" y="20" width="10" height="47" fill="#f7bd3c"/><rect x="41" y="17" width="30" height="8" fill="#cfd8ee"/><path d="M41 18v-4a8 8 0 0 1 8-8h14a8 8 0 0 1 8 8v4z" fill="#f28bb8"/></g><g transform="translate(37.500 37) rotate(14 20 10)"><use href="#face" width="32" height="16"/></g></svg>ลายเซ็น</button>
+      <button class="tile" data-go="plate" style="--t:#a9e6f5"><svg aria-hidden="true" viewBox="0 0 100 100"><rect x="20" y="72" width="14" height="17" rx="6" fill="#4a4460"/><rect x="66" y="72" width="14" height="17" rx="6" fill="#4a4460"/><path d="M25 48c2-17 7-24 16-24h18c9 0 14 7 16 24z" fill="#ff9fb9"/><path d="M31 46c1.500-11 5-16 11-16h16c6 0 9.500 5 11 16z" fill="#eaf8ff"/><path d="M42 30h7l-8 16H31c1.500-11 5-16 11-16z" fill="#fff" opacity=".75"/><rect x="13" y="45" width="74" height="35" rx="14" fill="#ff86a8"/><path d="M13 66h74a14 14 0 0 1-14 14H27a14 14 0 0 1-14-14z" fill="#ec6c93"/><circle cx="28" cy="57" r="7.500" fill="#fff"/><circle cx="72" cy="57" r="7.500" fill="#fff"/><ellipse cx="29" cy="57" rx="3" ry="3.800" fill="#40303f"/><ellipse cx="71" cy="57" rx="3" ry="3.800" fill="#40303f"/><circle cx="30.200" cy="55.500" r="1.100" fill="#fff"/><circle cx="72.200" cy="55.500" r="1.100" fill="#fff"/><path d="M45.500 57q4.500 4.600 9 0" fill="none" stroke="#40303f" stroke-width="2" stroke-linecap="round"/><rect x="34" y="68" width="32" height="13" rx="3" fill="#fff" stroke="#40303f" stroke-width="1.200"/><path d="M39 74.500h6M48 74.500h3M54 74.500h7" stroke="#40303f" stroke-width="2.400" stroke-linecap="round"/></svg>ทะเบียนรถ</button>
+      <button class="tile" data-go="reward" style="--t:#b9d3f7"><svg aria-hidden="true" viewBox="0 0 100 100"><path d="M34 70 25 95l12-4 6 8 8-24z" fill="#8c9bf0"/><path d="M66 70l9 25-12-4-6 8-8-24z" fill="#a9b5f7"/><path d="M50 12l11.500 22 24.500 4-17.500 17.500L72 80 50 69 28 80l3.500-24.500L14 38l24.500-4z" fill="#ffd25e" stroke="#ffd25e" stroke-width="9" stroke-linejoin="round"/><path d="M50 72 28 83.500c-3 1-5.500-1-5-4l1-6C32 77 41 72 50 66c9 6 18 11 26 7.500l1 6c.5 3-2 5-5 4z" fill="#f7bd3c" opacity=".55"/><use href="#face" x="29" y="43" width="42" height="21"/></svg>ระดับรางวัล</button>
+      <button class="tile" data-go="files" style="--t:#e9dcfb"><svg aria-hidden="true" viewBox="0 0 100 100"><path d="M15 33a7 7 0 0 1 7-7h17a7 7 0 0 1 5.300 2.400L49 34h29a7 7 0 0 1 7 7v10H15z" fill="#f2b04a"/><rect x="27" y="17" width="46" height="46" rx="5" fill="#fff"/><path d="M35 26h22M35 33h30" stroke="#f0b7d0" stroke-width="3" stroke-linecap="round"/><rect x="12" y="41" width="76" height="46" rx="9" fill="#ffd27a"/><path d="M12 74h76v4a9 9 0 0 1-9 9H21a9 9 0 0 1-9-9z" fill="#f7bd52" opacity=".7"/><use href="#face" x="28" y="54" width="44" height="22"/></svg>ไฟล์ทดสอบ</button>
+    </div>
+    <div class="hero-text">
+      <h1 id="heroTitle">สุ่มข้อมูลทดสอบ<br>ที่ <span class="joy">เหมือนจริง</span></h1>
+      <p>คลิกที่ค่าใดก็ได้เพื่อคัดลอก หรือส่งออกเป็น JSON, CSV และรูปภาพ</p>
+      <button class="btn primary cta" id="heroGo">เริ่มสุ่มเลย <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <div class="stats"><div><b id="stTools">14</b><span>เครื่องมือ</span></div><div><b id="stFmt">25</b><span>นามสกุลไฟล์ทดสอบ</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="เมนูทั้งหมด">
+  <div class="drawer-head"><span class="logo"><svg aria-hidden="true"><use href="#logo"/></svg>Test Data</span><button class="icon-btn" id="drawerClose" aria-label="ปิดเมนู"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="menu-search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="menuSearch" placeholder="ค้นหาเมนู เช่น ทะเบียน, pdf" autocomplete="off" aria-label="ค้นหาเมนู"><kbd>/</kbd></div>
+  <nav id="tabs" aria-label="เครื่องมือ">
+    <button data-kw="people person name address phone email คน ชื่อ ที่อยู่ เบอร์ โทร อีเมล นามสกุล" data-tab="person" class="active"><svg class="ic" aria-hidden="true"><use href="#i-person"/></svg>บุคคล / ที่อยู่</button>
+    <button data-kw="company tax logo บริษัท ภาษี นิติบุคคล โลโก้ ห้างหุ้นส่วน" data-tab="company"><svg class="ic" aria-hidden="true"><use href="#i-company"/></svg>บริษัท / เลขผู้เสียภาษี</button>
+    <button data-kw="bank account swift ธนาคาร บัญชี เลขบัญชี" data-tab="bank"><svg class="ic" aria-hidden="true"><use href="#i-bank"/></svg>บัญชีธนาคาร</button>
+    <button data-kw="device equipment computer asset อุปกรณ์ ครุภัณฑ์ คอม เครื่อง" data-tab="device"><svg class="ic" aria-hidden="true"><use href="#i-device"/></svg>อุปกรณ์</button>
+    <button data-kw="activity event banner clip video mp4 กิจกรรม แบนเนอร์ คลิป วีดีโอ ปลูกป่า บริจาคเลือด ceo" data-tab="activity"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg>กิจกรรม</button>
+    <button data-kw="signature sign ลายเซ็น เซ็น" data-tab="signature"><svg class="ic" aria-hidden="true"><use href="#i-signature"/></svg>ลายเซ็น</button>
+    <button data-kw="license plate car vehicle ทะเบียน รถ ป้าย จังหวัด" data-tab="plate"><svg class="ic" aria-hidden="true"><use href="#i-plate"/></svg>ทะเบียนรถ</button>
+    <button data-kw="bonus special point คะแนน คะแนนพิเศษ กิจกรรม ชวนเพื่อน ตอบคำถาม quiz" data-tab="bonus"><svg class="ic" aria-hidden="true"><use href="#i-bonus"/></svg>คะแนนพิเศษ</button>
+    <button data-kw="reward level rank icon criteria รางวัล ระดับ เกณฑ์ อันดับ ไอคอน" data-tab="reward"><svg class="ic" aria-hidden="true"><use href="#i-reward"/></svg>เกณฑ์ระดับรางวัล</button>
+    <button data-kw="citizen id card บัตรประชาชน เลขบัตร 13 หลัก" data-tab="idcard"><svg class="ic" aria-hidden="true"><use href="#i-idcard"/></svg>เลขบัตรประชาชน</button>
+    <button data-kw="lorem ipsum text placeholder ข้อความ" data-tab="lorem"><svg class="ic" aria-hidden="true"><use href="#i-lorem"/></svg>Lorem Text</button>
+    <button data-kw="convert json html text plain strip tag escape string minify แปลง ข้อความ แท็ก" data-tab="convert"><svg class="ic" aria-hidden="true"><use href="#i-convert"/></svg>แปลง JSON / HTML เป็นข้อความ</button>
+    <button data-kw="count counter character word length maxlength byte นับ ตัวอักษร คำ ความยาว ไบต์" data-tab="count"><svg class="ic" aria-hidden="true"><use href="#i-count"/></svg>นับตัวอักษร</button>
+    <button data-kw="file upload image picture video png jpg jpeg webp gif svg mp4 webm pdf docx doc rtf txt xlsx xlsm xlsb xls csv pptx ppt msg zip 7z json wav bin ไฟล์ รูป ภาพ วีดีโอ เอกสาร ขนาด" data-tab="files"><svg class="ic" aria-hidden="true"><use href="#i-files"/></svg>ไฟล์ทดสอบ</button>
+  </nav>
 </aside>
 
 <main class="wrap">
   <!-- PERSON -->
   <section class="panel active" id="person">
+    <div class="sec-head"><h2>สุ่ม<span class="joy">บุคคล</span></h2>
+      <div class="acts">
+        <button class="btn" data-zip="person"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>รูปโปรไฟล์ทั้งหมด (.zip)</button>
+        <button class="btn" data-export="person" data-fmt="json"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอก JSON</button>
+        <button class="btn" data-export="person" data-fmt="csv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">จำนวน<input type="number" id="pCount" value="6" min="1" max="500"></div>
-      <div class="field">เพศ<select id="pGender"><option value="any">สุ่ม</option><option value="m">ชาย</option><option value="f">หญิง</option></select></div>
-      <div class="field">พื้นที่<select id="pRegion"><option value="any">ทั้งประเทศ</option><option value="bkk">กรุงเทพฯ (เขต/แขวง)</option><option value="prov">ต่างจังหวัด (อำเภอ/ตำบล)</option></select></div>
-      <div class="field">รูปแบบ<select id="pView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
-      <button class="btn primary" id="pGen">🎲 สุ่มใหม่</button>
-      <div class="spacer"></div>
-      <button class="btn" data-zip="person">⬇️ รูปโปรไฟล์ทั้งหมด (.zip)</button>
-      <button class="btn" data-export="person" data-fmt="json">คัดลอก JSON</button>
-      <button class="btn" data-export="person" data-fmt="csv">ดาวน์โหลด CSV</button>
+      <label class="field">จำนวน<input type="number" id="pCount" value="6" min="1" max="500"></label>
+      <label class="field">เพศ<select id="pGender"><option value="any">สุ่ม</option><option value="m">ชาย</option><option value="f">หญิง</option></select></label>
+      <label class="field">พื้นที่<select id="pRegion"><option value="any">ทั้งประเทศ</option><option value="bkk">กรุงเทพฯ (เขต/แขวง)</option><option value="prov">ต่างจังหวัด (อำเภอ/ตำบล)</option></select></label>
+      <label class="field">รูปแบบ<select id="pView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></label>
+      <button class="btn primary" id="pGen"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>สุ่มใหม่</button>
     </div>
     <div id="pOut"></div>
     <div class="note">* ที่อยู่ใช้ชื่อจังหวัด/อำเภอ/ตำบล/เขต/แขวง และรหัสไปรษณีย์จริง (ชุดข้อมูลบางส่วน) ส่วนบ้านเลขที่ เลขบัตรประชาชน (checksum ถูกต้อง) เบอร์โทร และอีเมล เป็นข้อมูลสมมติสำหรับทดสอบระบบเท่านั้น</div>
@@ -256,18 +393,21 @@ select{max-width:100%}
 
   <!-- COMPANY -->
   <section class="panel" id="company">
+    <div class="sec-head"><h2>สุ่ม<span class="joy">บริษัท</span></h2>
+      <div class="acts">
+        <button class="btn" data-zip="company"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>โลโก้ทั้งหมด (.zip)</button>
+        <button class="btn" data-export="company" data-fmt="json"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอก JSON</button>
+        <button class="btn" data-export="company" data-fmt="csv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">จำนวน<input type="number" id="cCount" value="6" min="1" max="500"></div>
-      <div class="field">ประเภทนิติบุคคล<select id="cType"><option value="any">สุ่ม</option><option value="co">บริษัทจำกัด</option><option value="pcl">บริษัทมหาชนจำกัด</option><option value="lp">ห้างหุ้นส่วนจำกัด</option></select></div>
-      <div class="field">ที่ตั้ง<select id="cRegion"><option value="any">ทั้งประเทศ</option><option value="bkk">กรุงเทพฯ</option><option value="prov">ต่างจังหวัด</option></select></div>
-      <div class="field">รูปแบบเลขภาษี<select id="cFmt"><option value="dash">0-1055-xxxxx-xx-x</option><option value="plain">0105xxxxxxxxx</option></select></div>
-      <div class="field">รูปแบบ<select id="cView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
+      <label class="field">จำนวน<input type="number" id="cCount" value="6" min="1" max="500"></label>
+      <label class="field">ประเภทนิติบุคคล<select id="cType"><option value="any">สุ่ม</option><option value="co">บริษัทจำกัด</option><option value="pcl">บริษัทมหาชนจำกัด</option><option value="lp">ห้างหุ้นส่วนจำกัด</option></select></label>
+      <label class="field">ที่ตั้ง<select id="cRegion"><option value="any">ทั้งประเทศ</option><option value="bkk">กรุงเทพฯ</option><option value="prov">ต่างจังหวัด</option></select></label>
+      <label class="field">รูปแบบเลขภาษี<select id="cFmt"><option value="dash">0-1055-xxxxx-xx-x</option><option value="plain">0105xxxxxxxxx</option></select></label>
+      <label class="field">รูปแบบ<select id="cView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></label>
       <label class="chk"><input type="checkbox" id="cInvalid"> เลขภาษี <b>ผิด</b> checksum</label>
-      <button class="btn primary" id="cGen">🎲 สุ่มใหม่</button>
-      <div class="spacer"></div>
-      <button class="btn" data-zip="company">⬇️ โลโก้ทั้งหมด (.zip)</button>
-      <button class="btn" data-export="company" data-fmt="json">คัดลอก JSON</button>
-      <button class="btn" data-export="company" data-fmt="csv">ดาวน์โหลด CSV</button>
+      <button class="btn primary" id="cGen"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>สุ่มใหม่</button>
     </div>
     <div id="cOut"></div>
     <div class="note">* เลขประจำตัวผู้เสียภาษีนิติบุคคล 13 หลักสร้างตามโครงสร้างจริง: 0 + รหัสจังหวัดที่จดทะเบียน (2 หลัก) + ประเภท (3 = หจก., 5 = บริษัทจำกัด, 7 = บริษัทมหาชน) + ปี พ.ศ. ที่จดทะเบียน (3 หลักท้าย) + ลำดับ (5 หลัก) + หลักตรวจสอบ (ใช้สูตรเดียวกับเลขบัตรประชาชน) — ชื่อบริษัทและเลขทั้งหมดเป็นข้อมูลสมมติ ตรวจสอบเลขได้ที่แท็บ "เลขบัตรประชาชน"</div>
@@ -275,18 +415,21 @@ select{max-width:100%}
 
   <!-- BANK -->
   <section class="panel" id="bank">
+    <div class="sec-head"><h2>สุ่ม<span class="joy">บัญชีธนาคาร</span></h2>
+      <div class="acts">
+        <button class="btn" id="bCopyNo"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอกเลขบัญชีทั้งหมด</button>
+        <button class="btn" data-export="bank" data-fmt="json"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอก JSON</button>
+        <button class="btn" data-export="bank" data-fmt="csv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">จำนวน<input type="number" id="bCount" value="6" min="1" max="1000"></div>
-      <div class="field">ธนาคาร<select id="bBank"></select></div>
-      <div class="field">ประเภทบัญชี<select id="bType"><option value="any">สุ่ม</option><option>ออมทรัพย์</option><option>กระแสรายวัน</option><option>ฝากประจำ</option></select></div>
-      <div class="field">เจ้าของบัญชี<select id="bHolder"><option value="any">สุ่ม</option><option value="person">บุคคล</option><option value="company">นิติบุคคล</option></select></div>
-      <div class="field">รูปแบบเลข<select id="bFmt"><option value="dash">มีขีด (xxx-x-xxxxx-x)</option><option value="plain">ตัวเลขล้วน</option></select></div>
-      <div class="field">รูปแบบ<select id="bView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
-      <button class="btn primary" id="bGen">🎲 สุ่มใหม่</button>
-      <div class="spacer"></div>
-      <button class="btn" id="bCopyNo">คัดลอกเลขบัญชีทั้งหมด</button>
-      <button class="btn" data-export="bank" data-fmt="json">คัดลอก JSON</button>
-      <button class="btn" data-export="bank" data-fmt="csv">ดาวน์โหลด CSV</button>
+      <label class="field">จำนวน<input type="number" id="bCount" value="6" min="1" max="1000"></label>
+      <label class="field">ธนาคาร<select id="bBank"></select></label>
+      <label class="field">ประเภทบัญชี<select id="bType"><option value="any">สุ่ม</option><option>ออมทรัพย์</option><option>กระแสรายวัน</option><option>ฝากประจำ</option></select></label>
+      <label class="field">เจ้าของบัญชี<select id="bHolder"><option value="any">สุ่ม</option><option value="person">บุคคล</option><option value="company">นิติบุคคล</option></select></label>
+      <label class="field">รูปแบบเลข<select id="bFmt"><option value="dash">มีขีด (xxx-x-xxxxx-x)</option><option value="plain">ตัวเลขล้วน</option></select></label>
+      <label class="field">รูปแบบ<select id="bView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></label>
+      <button class="btn primary" id="bGen"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>สุ่มใหม่</button>
     </div>
     <div id="bOut"></div>
     <div class="note">* ชื่อธนาคาร รหัสธนาคาร (Bank Code) และ SWIFT Code เป็นข้อมูลจริง ส่วนเลขบัญชี ชื่อสาขา เจ้าของบัญชี และยอดเงิน เป็นข้อมูลสุ่มสำหรับทดสอบระบบเท่านั้น (จำนวนหลักตรงตามรูปแบบของแต่ละธนาคาร แต่ไม่ได้คำนวณหลักตรวจสอบของธนาคาร) — ห้ามนำไปใช้โอนเงินจริง</div>
@@ -294,49 +437,58 @@ select{max-width:100%}
 
   <!-- DEVICE -->
   <section class="panel" id="device">
+    <div class="sec-head"><h2>สุ่ม<span class="joy">อุปกรณ์</span></h2>
+      <div class="acts">
+        <button class="btn" data-zip="device"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>รูปทั้งหมด (.zip)</button>
+        <button class="btn" data-export="device" data-fmt="json"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอก JSON</button>
+        <button class="btn" data-export="device" data-fmt="csv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">จำนวน<input type="number" id="dCount" value="6" min="1" max="200"></div>
-      <div class="field">หมวด<select id="dCat"></select></div>
-      <div class="field">รูปแบบ<select id="dView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
-      <div class="field">ไฟล์รูป<select id="dImgFmt"><option value="png">PNG (1200×900)</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
-      <button class="btn primary" id="dGen">🎲 สุ่มใหม่</button>
-      <div class="spacer"></div>
-      <button class="btn" data-zip="device">⬇️ รูปทั้งหมด (.zip)</button>
-      <button class="btn" data-export="device" data-fmt="json">คัดลอก JSON</button>
-      <button class="btn" data-export="device" data-fmt="csv">ดาวน์โหลด CSV</button>
+      <label class="field">จำนวน<input type="number" id="dCount" value="6" min="1" max="200"></label>
+      <label class="field">หมวด<select id="dCat"></select></label>
+      <label class="field">รูปแบบ<select id="dView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></label>
+      <label class="field">ไฟล์รูป<select id="dImgFmt"><option value="png">PNG (1200×900)</option><option value="svg">SVG (เวกเตอร์)</option></select></label>
+      <button class="btn primary" id="dGen"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>สุ่มใหม่</button>
     </div>
     <div id="dOut"></div>
   </section>
 
   <!-- ACTIVITY -->
   <section class="panel" id="activity">
+    <div class="sec-head"><h2>สุ่ม<span class="joy">กิจกรรม</span></h2>
+      <div class="acts">
+        <button class="btn" data-zip="activity"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>รูปทั้งหมด (.zip)</button>
+        <button class="btn" data-export="activity" data-fmt="json"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอก JSON</button>
+        <button class="btn" data-export="activity" data-fmt="csv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">จำนวน<input type="number" id="aCount" value="6" min="1" max="200"></div>
-      <div class="field">ประเภท<select id="aCat"></select></div>
-      <div class="field">รูปแบบ<select id="aView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
-      <button class="btn primary" id="aGen">🎲 สุ่มใหม่</button>
-      <div class="spacer"></div>
-      <button class="btn" data-zip="activity">⬇️ รูปทั้งหมด (.zip)</button>
-      <button class="btn" data-export="activity" data-fmt="json">คัดลอก JSON</button>
-      <button class="btn" data-export="activity" data-fmt="csv">ดาวน์โหลด CSV</button>
+      <label class="field">จำนวน<input type="number" id="aCount" value="6" min="1" max="200"></label>
+      <label class="field">ประเภท<select id="aCat"></select></label>
+      <label class="field">รูปแบบ<select id="aView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></label>
+      <button class="btn primary" id="aGen"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>สุ่มใหม่</button>
     </div>
     <div id="aOut"></div>
   </section>
 
   <!-- SIGNATURE -->
   <section class="panel" id="signature">
+    <div class="sec-head"><h2>สุ่ม<span class="joy">ลายเซ็น</span></h2>
+      <div class="acts">
+        <button class="btn" data-zip="signature"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>รูปทั้งหมด (.zip)</button>
+        <button class="btn" data-export="signature" data-fmt="json"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอก JSON</button>
+        <button class="btn" data-export="signature" data-fmt="csv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">จำนวน<input type="number" id="sCount" value="6" min="1" max="200"></div>
-      <div class="field">รูปแบบ<select id="sStyle"><option value="any">สุ่ม</option><option value="scribble">ขีดเขียน (แบบไทย)</option><option value="name">ชื่อตัวเขียน</option><option value="initials">อักษรย่อ</option></select></div>
-      <div class="field">สีหมึก<select id="sInk"><option value="any">สุ่ม</option><option value="blue">น้ำเงิน</option><option value="navy">กรมท่า</option><option value="black">ดำ</option></select></div>
-      <div class="field">ชื่อ (เว้นว่าง = สุ่ม)<input type="text" id="sName" placeholder="เช่น Somchai Jaidee"></div>
-      <div class="field">รูปแบบ<select id="sView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
-      <div class="field">ไฟล์รูป<select id="sFmt"><option value="png">PNG พื้นใส</option><option value="pngw">PNG พื้นขาว</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
-      <button class="btn primary" id="sGen">🎲 สุ่มใหม่</button>
-      <div class="spacer"></div>
-      <button class="btn" data-zip="signature">⬇️ รูปทั้งหมด (.zip)</button>
-      <button class="btn" data-export="signature" data-fmt="json">คัดลอก JSON</button>
-      <button class="btn" data-export="signature" data-fmt="csv">ดาวน์โหลด CSV</button>
+      <label class="field">จำนวน<input type="number" id="sCount" value="6" min="1" max="200"></label>
+      <label class="field">รูปแบบ<select id="sStyle"><option value="any">สุ่ม</option><option value="scribble">ขีดเขียน (แบบไทย)</option><option value="name">ชื่อตัวเขียน</option><option value="initials">อักษรย่อ</option></select></label>
+      <label class="field">สีหมึก<select id="sInk"><option value="any">สุ่ม</option><option value="blue">น้ำเงิน</option><option value="navy">กรมท่า</option><option value="black">ดำ</option></select></label>
+      <label class="field">ชื่อ (เว้นว่าง = สุ่ม)<input type="text" id="sName" placeholder="เช่น Somchai Jaidee"></label>
+      <label class="field">รูปแบบ<select id="sView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></label>
+      <label class="field">ไฟล์รูป<select id="sFmt"><option value="png">PNG พื้นใส</option><option value="pngw">PNG พื้นขาว</option><option value="svg">SVG (เวกเตอร์)</option></select></label>
+      <button class="btn primary" id="sGen"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>สุ่มใหม่</button>
     </div>
     <div id="sOut"></div>
     <div class="note" id="sigNote">* ลายเซ็นวาดขึ้นใหม่แบบสุ่มด้วยโค้ด ไม่ใช่ลายเซ็นของบุคคลจริง ใช้สำหรับทดสอบระบบ (เช่น ช่องอัปโหลดลายเซ็น เอกสาร PDF) เท่านั้น</div>
@@ -344,15 +496,18 @@ select{max-width:100%}
 
   <!-- SPECIAL POINTS -->
   <section class="panel" id="bonus">
+    <div class="sec-head"><h2>สุ่ม<span class="joy">คะแนนพิเศษ</span></h2>
+      <div class="acts">
+        <button class="btn" id="bpCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอกชื่อคะแนน</button>
+        <button class="btn" data-export="bonus" data-fmt="json"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอก JSON</button>
+        <button class="btn" data-export="bonus" data-fmt="csv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">จำนวน<input type="number" id="bpCount" value="9" min="1" max="200"></div>
-      <div class="field">หมวด<select id="bpCat"></select></div>
-      <div class="field">รูปแบบ<select id="bpView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
-      <button class="btn primary" id="bpGen">🎲 สุ่มใหม่</button>
-      <div class="spacer"></div>
-      <button class="btn" id="bpCopy">คัดลอกชื่อคะแนน</button>
-      <button class="btn" data-export="bonus" data-fmt="json">คัดลอก JSON</button>
-      <button class="btn" data-export="bonus" data-fmt="csv">ดาวน์โหลด CSV</button>
+      <label class="field">จำนวน<input type="number" id="bpCount" value="9" min="1" max="200"></label>
+      <label class="field">หมวด<select id="bpCat"></select></label>
+      <label class="field">รูปแบบ<select id="bpView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></label>
+      <button class="btn primary" id="bpGen"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>สุ่มใหม่</button>
     </div>
     <div id="bpOut"></div>
     <div class="note">* ชื่อคะแนนพิเศษและรายละเอียด เป็นข้อมูลสมมติสำหรับทดสอบระบบสะสมคะแนน/รางวัล</div>
@@ -360,17 +515,20 @@ select{max-width:100%}
 
   <!-- REWARD LEVEL CRITERIA -->
   <section class="panel" id="reward">
+    <div class="sec-head"><h2>สุ่ม<span class="joy">เกณฑ์ระดับรางวัล</span></h2>
+      <div class="acts">
+        <button class="btn" id="rwZip"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ไอคอนทั้งหมด (.zip)</button>
+        <button class="btn" data-export="reward" data-fmt="json"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอก JSON</button>
+        <button class="btn" data-export="reward" data-fmt="csv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">จำนวนชุด<input type="number" id="rwCount" value="4" min="1" max="50"></div>
-      <div class="field">จำนวนระดับ<select id="rwLevels"><option value="any">สุ่ม 3–5</option><option>3</option><option>4</option><option>5</option></select></div>
-      <div class="field">ไอคอนในชุด<select id="rwIconMode"><option value="set">แบบเดียวกันทั้งชุด</option><option value="level">ต่างกันทุกระดับ</option></select></div>
-      <div class="field">รูปแบบ<select id="rwView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
-      <div class="field">ไฟล์ไอคอน<select id="rwFmt"><option value="png">PNG (512×512)</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
-      <button class="btn primary" id="rwGen">🎲 สุ่มใหม่</button>
-      <div class="spacer"></div>
-      <button class="btn" id="rwZip">⬇️ ไอคอนทั้งหมด (.zip)</button>
-      <button class="btn" data-export="reward" data-fmt="json">คัดลอก JSON</button>
-      <button class="btn" data-export="reward" data-fmt="csv">ดาวน์โหลด CSV</button>
+      <label class="field">จำนวนชุด<input type="number" id="rwCount" value="4" min="1" max="50"></label>
+      <label class="field">จำนวนระดับ<select id="rwLevels"><option value="any">สุ่ม 3–5</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label class="field">ไอคอนในชุด<select id="rwIconMode"><option value="set">แบบเดียวกันทั้งชุด</option><option value="level">ต่างกันทุกระดับ</option></select></label>
+      <label class="field">รูปแบบ<select id="rwView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></label>
+      <label class="field">ไฟล์ไอคอน<select id="rwFmt"><option value="png">PNG (512×512)</option><option value="svg">SVG (เวกเตอร์)</option></select></label>
+      <button class="btn primary" id="rwGen"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>สุ่มใหม่</button>
     </div>
     <div id="rwOut"></div>
     <div class="note">* คลิกที่ไอคอนเพื่อดาวน์โหลดไอคอนของระดับนั้น — CSV ออกเป็น 1 แถวต่อ 1 ระดับ</div>
@@ -378,18 +536,21 @@ select{max-width:100%}
 
   <!-- LICENSE PLATE -->
   <section class="panel" id="plate">
+    <div class="sec-head"><h2>สุ่ม<span class="joy">ทะเบียนรถ</span></h2>
+      <div class="acts">
+        <button class="btn" id="tCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอกเลขทะเบียน</button>
+        <button class="btn" data-zip="plate"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>รูปทั้งหมด (.zip)</button>
+        <button class="btn" data-export="plate" data-fmt="json"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอก JSON</button>
+        <button class="btn" data-export="plate" data-fmt="csv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">จำนวน<input type="number" id="tCount" value="9" min="1" max="500"></div>
-      <div class="field">ประเภทรถ<select id="tType"></select></div>
-      <div class="field">จังหวัด<select id="tProv"></select></div>
-      <div class="field">รูปแบบ<select id="tView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></div>
-      <div class="field">ไฟล์รูป<select id="tFmt"><option value="png">PNG</option><option value="svg">SVG (เวกเตอร์)</option></select></div>
-      <button class="btn primary" id="tGen">🎲 สุ่มใหม่</button>
-      <div class="spacer"></div>
-      <button class="btn" id="tCopy">คัดลอกเลขทะเบียน</button>
-      <button class="btn" data-zip="plate">⬇️ รูปทั้งหมด (.zip)</button>
-      <button class="btn" data-export="plate" data-fmt="json">คัดลอก JSON</button>
-      <button class="btn" data-export="plate" data-fmt="csv">ดาวน์โหลด CSV</button>
+      <label class="field">จำนวน<input type="number" id="tCount" value="9" min="1" max="500"></label>
+      <label class="field">ประเภทรถ<select id="tType"></select></label>
+      <label class="field">จังหวัด<select id="tProv"></select></label>
+      <label class="field">รูปแบบ<select id="tView"><option value="card">การ์ด</option><option value="table">ตาราง</option></select></label>
+      <label class="field">ไฟล์รูป<select id="tFmt"><option value="png">PNG</option><option value="svg">SVG (เวกเตอร์)</option></select></label>
+      <button class="btn primary" id="tGen"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>สุ่มใหม่</button>
     </div>
     <div id="tOut"></div>
     <div class="note">* เลขทะเบียนสุ่มตามรูปแบบและสีป้ายของกรมการขนส่งทางบก (ตัวอักษร 2 ตัว + เลข 1–4 หลัก, ป้ายรถตู้/รถบรรทุกแบบ xx-xxxx) — เป็นข้อมูลทดสอบ อาจบังเอิญตรงกับทะเบียนจริงได้ ห้ามนำไปใช้อ้างอิงจริง</div>
@@ -397,19 +558,22 @@ select{max-width:100%}
 
   <!-- CONVERT -->
   <section class="panel" id="convert">
+    <div class="sec-head"><h2>แปลง<span class="joy">เป็นข้อความ</span></h2>
+      <div class="acts">
+        <button class="btn" id="cvClear">ล้าง</button>
+        <button class="btn primary" id="cvCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอกผลลัพธ์</button>
+        <button class="btn" id="cvDl"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลด .txt</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">ข้อมูลเข้า<select id="cvType"><option value="auto">ตรวจอัตโนมัติ</option><option value="json">JSON</option><option value="html">HTML</option><option value="text">ข้อความ</option></select></div>
-      <div class="field">แปลงเป็น<select id="cvMode"></select></div>
+      <label class="field">ข้อมูลเข้า<select id="cvType"><option value="auto">ตรวจอัตโนมัติ</option><option value="json">JSON</option><option value="html">HTML</option><option value="text">ข้อความ</option></select></label>
+      <label class="field">แปลงเป็น<select id="cvMode"></select></label>
       <button class="btn" id="cvSampleJson">ตัวอย่าง JSON</button>
       <button class="btn" id="cvSampleHtml">ตัวอย่าง HTML</button>
-      <div class="spacer"></div>
-      <button class="btn" id="cvClear">ล้าง</button>
-      <button class="btn primary" id="cvCopy">คัดลอกผลลัพธ์</button>
-      <button class="btn" id="cvDl">ดาวน์โหลด .txt</button>
     </div>
     <div class="cv-grid">
       <label class="cv-box"><span class="cv-lbl">วาง JSON หรือ HTML ที่นี่ <span class="badge" id="cvDetected"></span></span><textarea id="cvIn" spellcheck="false" placeholder='{"name":"สมชาย","age":30}  หรือ  <p>สวัสดี <b>ครับ</b></p>'></textarea><span class="cv-count" id="cvInCount"></span></label>
-      <label class="cv-box"><span class="cv-lbl">ผลลัพธ์ (ข้อความ)</span><textarea id="cvOut" spellcheck="false" readonly></textarea><span class="cv-count" id="cvOutCount"></span><span class="cv-count" id="cvOutCount"></span></label>
+      <label class="cv-box"><span class="cv-lbl">ผลลัพธ์ (ข้อความ)</span><textarea id="cvOut" spellcheck="false" readonly></textarea><span class="cv-count" id="cvOutCount"></span></label>
     </div>
     <div class="cv-err" id="cvErr" style="display:none"></div>
     <div class="stat" id="cvStat"></div>
@@ -418,13 +582,16 @@ select{max-width:100%}
 
   <!-- COUNT -->
   <section class="panel" id="count">
+    <div class="sec-head"><h2>นับ<span class="joy">ตัวอักษร</span></h2>
+      <div class="acts">
+        <button class="btn" id="ccClear">ล้าง</button>
+        <button class="btn primary" id="ccCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอกข้อความ</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">จำกัดความยาว<input type="number" id="ccMax" min="0" placeholder="ไม่จำกัด" style="width:110px"></div>
-      <div class="field">นับแบบ<select id="ccBasis"><option value="length">ตัวอักษรทั้งหมด (.length)</option><option value="graphemes">ตัวอักษรที่เห็น</option><option value="noSpace">ไม่รวมช่องว่าง</option><option value="words">คำ</option><option value="bytes">ไบต์ (UTF-8)</option></select></div>
+      <label class="field">จำกัดความยาว<input type="number" id="ccMax" min="0" placeholder="ไม่จำกัด"></label>
+      <label class="field">นับแบบ<select id="ccBasis"><option value="length">ตัวอักษรทั้งหมด (.length)</option><option value="graphemes">ตัวอักษรที่เห็น</option><option value="noSpace">ไม่รวมช่องว่าง</option><option value="words">คำ</option><option value="bytes">ไบต์ (UTF-8)</option></select></label>
       <button class="btn" id="ccSample">ใส่ข้อความตัวอย่าง</button>
-      <div class="spacer"></div>
-      <button class="btn" id="ccClear">ล้าง</button>
-      <button class="btn primary" id="ccCopy">คัดลอกข้อความ</button>
     </div>
     <textarea id="ccIn" class="cc-in" spellcheck="false" placeholder="พิมพ์หรือวางข้อความที่นี่ ระบบจะนับให้ทันที"></textarea>
     <div class="cc-limit" id="ccLimit"></div>
@@ -435,19 +602,22 @@ select{max-width:100%}
 
   <!-- LOREM -->
   <section class="panel" id="lorem">
+    <div class="sec-head"><h2>สุ่ม<span class="joy">ข้อความ</span></h2>
+      <div class="acts">
+        <button class="btn" id="lCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอกข้อความ</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">ภาษา<select id="lLang"><option value="th">ไทย</option><option value="en">English</option></select></div>
-      <div class="field">หน่วย<select id="lUnit">
+      <label class="field">ภาษา<select id="lLang"><option value="th">ไทย</option><option value="en">English</option></select></label>
+      <label class="field">หน่วย<select id="lUnit">
         <option value="sentence">ประโยค</option>
         <option value="paragraph">ย่อหน้า</option>
         <option value="word">คำ</option>
         <option value="char">ตัวอักษร</option>
-      </select></div>
-      <div class="field">จำนวน<input type="number" id="lCount" value="5" min="1" max="100000"></div>
+      </select></label>
+      <label class="field">จำนวน<input type="number" id="lCount" value="5" min="1" max="100000"></label>
       <label class="chk"><input type="checkbox" id="lStart" checked> <span id="lStartLbl">ขึ้นต้นด้วย "Lorem ipsum"</span></label>
-      <button class="btn primary" id="lGen">🎲 สุ่มใหม่</button>
-      <div class="spacer"></div>
-      <button class="btn" id="lCopy">คัดลอกข้อความ</button>
+      <button class="btn primary" id="lGen"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>สุ่มใหม่</button>
     </div>
     <div class="lorem-out" id="lOut"></div>
     <div class="stat" id="lStat"></div>
@@ -455,10 +625,16 @@ select{max-width:100%}
 
   <!-- ID CARD -->
   <section class="panel" id="idcard">
+    <div class="sec-head"><h2>สุ่ม<span class="joy">เลขบัตรประชาชน</span></h2>
+      <div class="acts">
+        <button class="btn" id="iCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>คัดลอกทั้งหมด</button>
+        <button class="btn" id="iDl"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ดาวน์โหลด .txt</button>
+      </div>
+    </div>
     <div class="toolbar">
-      <div class="field">จำนวน<input type="number" id="iCount" value="20" min="1" max="10000"></div>
-      <div class="field">รูปแบบ<select id="iFmt"><option value="dash">1-2345-67890-12-3</option><option value="plain">1234567890123</option><option value="space">1 2345 67890 12 3</option></select></div>
-      <div class="field">หลักแรก (ประเภทบุคคล)<select id="iFirst">
+      <label class="field">จำนวน<input type="number" id="iCount" value="20" min="1" max="10000"></label>
+      <label class="field">รูปแบบ<select id="iFmt"><option value="dash">1-2345-67890-12-3</option><option value="plain">1234567890123</option><option value="space">1 2345 67890 12 3</option></select></label>
+      <label class="field">หลักแรก (ประเภทบุคคล)<select id="iFirst">
         <option value="any">สุ่ม 1–8</option>
         <option value="1">1 — คนไทยแจ้งเกิดในกำหนด</option>
         <option value="2">2 — คนไทยแจ้งเกิดเกินกำหนด</option>
@@ -468,12 +644,9 @@ select{max-width:100%}
         <option value="6">6 — ผู้เข้าเมืองโดยไม่ชอบ/ชั่วคราว</option>
         <option value="7">7 — บุตรของบุคคลประเภท 6</option>
         <option value="8">8 — ต่างด้าวได้สัญชาติไทย</option>
-      </select></div>
+      </select></label>
       <label class="chk"><input type="checkbox" id="iInvalid"> สุ่มเลขที่ <b>ผิด</b> checksum (ทดสอบ Negative)</label>
-      <button class="btn primary" id="iGen">🎲 สุ่มใหม่</button>
-      <div class="spacer"></div>
-      <button class="btn" id="iCopy">คัดลอกทั้งหมด</button>
-      <button class="btn" id="iDl">ดาวน์โหลด .txt</button>
+      <button class="btn primary" id="iGen"><svg class="ic" aria-hidden="true"><use href="#i-shuffle"/></svg>สุ่มใหม่</button>
     </div>
     <div class="two">
       <div class="idlist" id="iOut"></div>
@@ -488,34 +661,35 @@ select{max-width:100%}
 
   <!-- TEST FILES -->
   <section class="panel" id="files">
+    <div class="sec-head"><h2>สร้าง<span class="joy">ไฟล์ทดสอบ</span></h2></div>
     <div class="toolbar">
-      <div class="field">ประเภท<select id="fKind"><option value="image">🖼️ รูปภาพ</option><option value="video">🎬 วีดีโอ</option><option value="file">📄 ไฟล์</option></select></div>
-      <div class="field" data-for="image">นามสกุล<select id="fImgFmt"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WEBP</option><option value="gif">GIF</option><option value="svg">SVG</option></select></div>
-      <div class="field" data-for="image" id="fGifWrap">GIF<select id="fGifFrames"><option value="1">ภาพนิ่ง</option><option value="10" selected>เคลื่อนไหว 10 เฟรม</option><option value="20">เคลื่อนไหว 20 เฟรม</option><option value="40">เคลื่อนไหว 40 เฟรม</option></select></div>
-      <div class="field" data-for="video">นามสกุล<select id="fVidFmt"></select></div>
-      <div class="field" data-for="file">นามสกุล<select id="fFileFmt"><optgroup label="เอกสาร"><option value="pdf">PDF</option><option value="docx">DOCX (Word)</option><option value="doc">DOC (Word 97-2003)</option><option value="rtf">RTF</option><option value="txt">TXT</option></optgroup><optgroup label="สเปรดชีต"><option value="xlsx">XLSX (Excel)</option><option value="xlsm">XLSM (Excel มาโคร)</option><option value="xlsb">XLSB (Excel ไบนารี)</option><option value="xls">XLS (Excel 97-2003)</option><option value="csv">CSV</option></optgroup><optgroup label="งานนำเสนอ"><option value="pptx">PPTX (PowerPoint)</option><option value="ppt">PPT (PowerPoint 97-2003)</option></optgroup><optgroup label="อีเมล"><option value="msg">MSG (Outlook)</option></optgroup><optgroup label="ไฟล์บีบอัด"><option value="zip">ZIP</option><option value="7z">7Z</option></optgroup><optgroup label="อื่น ๆ"><option value="json">JSON</option><option value="wav">WAV (เสียง)</option><option value="bin">BIN (ข้อมูลสุ่ม)</option></optgroup></select></div>
-      <div class="field" data-for="image video">กว้าง (px)<input type="number" id="fW" value="1280" min="16" max="8192"></div>
-      <div class="field" data-for="image video">สูง (px)<input type="number" id="fH" value="720" min="16" max="8192"></div>
-      <div class="field" data-for="video">ความยาว (วินาที)<input type="number" id="fDur" value="5" min="1" max="600"></div>
-      <div class="field" data-for="video">FPS<select id="fFps"><option>15</option><option selected>30</option><option>60</option></select></div>
-      <div class="field">ขนาดไฟล์<input type="number" id="fSize" value="" min="0" max="107374182400" step="any" placeholder="อัตโนมัติ"></div>
-      <div class="field">หน่วย<select id="fUnit"><option>B</option><option selected>KB</option><option>MB</option><option>GB</option></select></div>
-      <div class="field">ชื่อไฟล์<input type="text" id="fName" value="test-file"></div>
-      <button class="btn primary" id="fGen">⚙️ สร้างไฟล์</button>
+      <label class="field">ประเภท<select id="fKind"><option value="image">รูปภาพ</option><option value="video">วีดีโอ</option><option value="file">ไฟล์</option></select></label>
+      <label class="field" data-for="image">นามสกุล<select id="fImgFmt"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WEBP</option><option value="gif">GIF</option><option value="svg">SVG</option></select></label>
+      <label class="field" data-for="image" id="fGifWrap">GIF<select id="fGifFrames"><option value="1">ภาพนิ่ง</option><option value="10" selected>เคลื่อนไหว 10 เฟรม</option><option value="20">เคลื่อนไหว 20 เฟรม</option><option value="40">เคลื่อนไหว 40 เฟรม</option></select></label>
+      <label class="field" data-for="video">นามสกุล<select id="fVidFmt"></select></label>
+      <label class="field" data-for="file">นามสกุล<select id="fFileFmt"><optgroup label="เอกสาร"><option value="pdf">PDF</option><option value="docx">DOCX (Word)</option><option value="doc">DOC (Word 97-2003)</option><option value="rtf">RTF</option><option value="txt">TXT</option></optgroup><optgroup label="สเปรดชีต"><option value="xlsx">XLSX (Excel)</option><option value="xlsm">XLSM (Excel มาโคร)</option><option value="xlsb">XLSB (Excel ไบนารี)</option><option value="xls">XLS (Excel 97-2003)</option><option value="csv">CSV</option></optgroup><optgroup label="งานนำเสนอ"><option value="pptx">PPTX (PowerPoint)</option><option value="ppt">PPT (PowerPoint 97-2003)</option></optgroup><optgroup label="อีเมล"><option value="msg">MSG (Outlook)</option></optgroup><optgroup label="ไฟล์บีบอัด"><option value="zip">ZIP</option><option value="7z">7Z</option></optgroup><optgroup label="อื่น ๆ"><option value="json">JSON</option><option value="wav">WAV (เสียง)</option><option value="bin">BIN (ข้อมูลสุ่ม)</option></optgroup></select></label>
+      <label class="field" data-for="image video">กว้าง (px)<input type="number" id="fW" value="1280" min="16" max="8192"></label>
+      <label class="field" data-for="image video">สูง (px)<input type="number" id="fH" value="720" min="16" max="8192"></label>
+      <label class="field" data-for="video">ความยาว (วินาที)<input type="number" id="fDur" value="5" min="1" max="600"></label>
+      <label class="field" data-for="video">FPS<select id="fFps"><option>15</option><option selected>30</option><option>60</option></select></label>
+      <label class="field">ขนาดไฟล์<input type="number" id="fSize" value="" min="0" max="107374182400" step="any" placeholder="อัตโนมัติ"></label>
+      <label class="field">หน่วย<select id="fUnit"><option>B</option><option selected>KB</option><option>MB</option><option>GB</option></select></label>
+      <label class="field">ชื่อไฟล์<input type="text" id="fName" value="test-file"></label>
+      <button class="btn primary" id="fGen"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>สร้างไฟล์</button>
     </div>
-    <div class="toolbar" data-for="image video" style="padding:10px 14px">
-      <span style="font-size:13px;color:var(--muted)">ขนาดภาพสำเร็จรูป:</span>
+    <div class="toolbar slim" data-for="image video">
+      <span class="sub">ขนาดภาพสำเร็จรูป</span>
       <div class="presets" id="fPresets"></div>
     </div>
     <div class="two">
       <div class="box">
-        <div class="preview" id="fPreview"><span style="color:var(--muted)">กด “สร้างไฟล์” เพื่อดูตัวอย่าง</span></div>
+        <div class="preview" id="fPreview"><span class="sub">กด “สร้างไฟล์” เพื่อดูตัวอย่าง</span></div>
         <div class="progress" id="fProg" style="display:none"><div></div></div>
         <div id="fInfo"></div>
       </div>
       <div class="box">
         <h3>หมายเหตุ</h3>
-        <ul class="note" style="padding-left:18px;margin:0;font-size:13px;line-height:1.8">
+        <ul class="note" style="margin:0">
           <li>ระบุ <b>ขนาดไฟล์</b> เพื่อให้ได้ขนาดตรงตามจำนวนไบต์ (ใช้ทดสอบ limit การอัปโหลด) — เว้นว่างเพื่อให้ได้ขนาดตามจริง</li>
           <li>รูป JPG/WEBP จะลดคุณภาพลงเองหากใหญ่เกินขนาดที่ต้องการ; ถ้ายังเล็กกว่า ระบบเติมข้อมูลท้ายไฟล์ (เปิดดูได้ปกติ)</li>
           <li>วีดีโอบันทึกตามเวลาจริง (5 วินาทีใช้เวลา ~5 วินาที) และปรับ bitrate ให้ใกล้ขนาดที่ต้องการ แล้วเติมท้ายไฟล์ให้ตรง</li>
@@ -526,7 +700,16 @@ select{max-width:100%}
     </div>
   </section>
 </main>
-<div class="toast" id="toast"></div>
+<footer class="foot"><div class="wrap">
+  <div><a class="logo" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>Test Data</a><p>ข้อมูลทั้งหมดเป็นข้อมูลสมมติสำหรับทดสอบระบบเท่านั้น</p></div>
+  <nav class="foot-cols" aria-label="เครื่องมือทั้งหมด">
+    <div><b>คนและองค์กร</b><button data-go="person">บุคคล</button><button data-go="company">บริษัท</button><button data-go="bank">บัญชีธนาคาร</button><button data-go="idcard">เลขบัตรประชาชน</button></div>
+    <div><b>งานและกิจกรรม</b><button data-go="device">อุปกรณ์</button><button data-go="activity">กิจกรรม</button><button data-go="bonus">คะแนนพิเศษ</button><button data-go="reward">เกณฑ์ระดับรางวัล</button></div>
+    <div><b>รูปและไฟล์</b><button data-go="signature">ลายเซ็น</button><button data-go="plate">ทะเบียนรถ</button><button data-go="files">ไฟล์ทดสอบ</button></div>
+    <div><b>ข้อความ</b><button data-go="lorem">Lorem Text</button><button data-go="convert">แปลง JSON / HTML</button><button data-go="count">นับตัวอักษร</button></div>
+  </nav>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 /* ---------- helpers ---------- */
@@ -693,7 +876,9 @@ function svgToPng(svg, w=512, h=w){
   return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(im,0,0,w,h); c.toBlob(res,'image/png'); }; im.onerror=rej; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); });
 }
 
-const DL_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>`;
+const IC = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const copyBtn = ref => `<button class="copy-card" data-copyobj="${ref}">${IC('copy')}คัดลอก</button>`;
+const dlBtn = ref => `<button class="dl-img" data-dlimg="${ref}">${IC('download')}ดาวน์โหลดรูป</button>`;
 /* ---------- COMPANY ---------- */
 const BRAND = [['สยาม','Siam'],['ไทย','Thai'],['บางกอก','Bangkok'],['โกลเด้น','Golden'],['สมาร์ท','Smart'],['เอเชีย','Asia'],['แปซิฟิค','Pacific'],['ยูไนเต็ด','United'],['ซันไรส์','Sunrise'],['กรีน','Green'],['บลู','Blue'],['ไบรท์','Bright'],['ท็อป','Top'],['พรีเมียร์','Premier'],['เอส.พี.','S.P.'],['ที.เค.','T.K.'],['เค.ซี.','K.C.'],['ไทยรุ่งเรือง','Thai Rungruang'],['ศรีสวัสดิ์','Srisawat'],['เจริญกิจ','Charoenkit'],['มั่นคง','Mankong'],['นิว','New'],['เมกะ','Mega'],['โปร','Pro'],['ดิจิทัล','Digital'],['อัลฟ่า','Alpha'],['ทรู','True'],['ลานนา','Lanna'],['อันดามัน','Andaman'],['อีสาน','Isan']];
 const INDUSTRY = [['เทคโนโลยี','Technology','พัฒนาซอฟต์แวร์และให้บริการระบบสารสนเทศ'],['ซอฟต์แวร์','Software','พัฒนาและจำหน่ายซอฟต์แวร์'],['เอ็นจิเนียริ่ง','Engineering','รับเหมางานวิศวกรรมไฟฟ้าและเครื่องกล'],['คอนสตรัคชั่น','Construction','รับเหมาก่อสร้างอาคารและงานโยธา'],['อิเล็กทริค','Electric','จำหน่ายอุปกรณ์ไฟฟ้าและติดตั้งระบบไฟฟ้า'],['พาวเวอร์','Power','ผลิตและจำหน่ายพลังงานไฟฟ้า'],['เทรดดิ้ง','Trading','นำเข้าและจัดจำหน่ายสินค้าทั่วไป'],['ซัพพลาย','Supply','จำหน่ายวัสดุอุปกรณ์สำนักงานและครุภัณฑ์'],['โลจิสติกส์','Logistics','ขนส่งสินค้าและบริการคลังสินค้า'],['ฟู้ดส์','Foods','ผลิตและจำหน่ายอาหารแปรรูป'],['เมดิคอล','Medical','จำหน่ายเครื่องมือและอุปกรณ์การแพทย์'],['ดีเวลลอปเม้นท์','Development','พัฒนาอสังหาริมทรัพย์'],['เซอร์วิส','Service','ให้บริการบำรุงรักษาและซ่อมแซม'],['คอนซัลแทนท์','Consultant','ที่ปรึกษาด้านการบริหารและวิศวกรรม'],['อินดัสทรี','Industry','ผลิตชิ้นส่วนอุตสาหกรรม'],['เซฟตี้','Safety','จำหน่ายอุปกรณ์ความปลอดภัยและฝึกอบรม'],['โซลาร์','Solar','ติดตั้งระบบผลิตไฟฟ้าพลังงานแสงอาทิตย์'],['เน็ตเวิร์ค','Network','ติดตั้งระบบเครือข่ายและสื่อสาร'],['กรุ๊ป','Group','ลงทุนและบริหารธุรกิจในเครือ'],['ออโตโมทีฟ','Automotive','จำหน่ายและซ่อมบำรุงยานยนต์']];
@@ -779,6 +964,12 @@ function bankAccount(bankSel, typeSel, holderSel, fmt){
     color:b[6]
   };
 }
+// darken a brand colour just enough for white text on it to stay readable (4.5:1)
+function onWhite(hex){
+  const lum=h=>{ const v=parseInt(h.slice(1),16); return [v>>16,(v>>8)&255,v&255].map(x=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4).reduce((t,x,i)=>t+x*[.2126,.7152,.0722][i],0); };
+  let c=hex; for(let t=-.04; t>-.7 && 1.05/(lum(c)+.05)<4.6; t-=.04) c=mixHex(hex,t);
+  return c;
+}
 function renderBanks(){
   const n=clamp($('bCount').value,1,1000);
   state.bank = Array.from({length:n},()=>bankAccount($('bBank').value,$('bType').value,$('bHolder').value,$('bFmt').value));
@@ -791,15 +982,14 @@ function renderBanks(){
     return;
   }
   $('bOut').innerHTML=`<div class="grid">${state.bank.map((a,i)=>`<div class="card">
-    <div style="background:linear-gradient(135deg,${a.color},${a.color}cc);color:#fff;padding:14px 16px 16px;position:relative;border-bottom:2.5px solid #000">
-      <button class="copy-card" data-copyobj="bank:${i}">คัดลอก</button>
-      <div style="font-weight:700;font-size:13px;opacity:.9;padding-right:70px">${a.bankShort} · ${esc(a.bankNameTh)}</div>
-      <div class="v" data-copy="${a.accountNoPlain}" title="คลิกเพื่อคัดลอก (ตัวเลขล้วน)" style="font-family:ui-monospace,Consolas,monospace;font-size:24px;letter-spacing:1px;margin:10px 0 4px">${a.accountNo}</div>
-      <div class="v" data-copy="${esc(a.accountNameTh)}" style="font-weight:600">${esc(a.accountNameTh)}</div>
-      <div class="v" data-copy="${esc(a.accountNameEn)}" style="font-size:12px;opacity:.85">${esc(a.accountNameEn)}</div>
-    </div>
+    <div class="bank-face" style="background:linear-gradient(135deg,${onWhite(a.color)},${mixHex(onWhite(a.color),-.2)})">
+      <div class="bk">${a.bankShort} · ${esc(a.bankNameTh)}</div>
+      <div class="no"><span class="v" data-copy="${a.accountNoPlain}" title="คลิกเพื่อคัดลอก (ตัวเลขล้วน)">${a.accountNo}</span></div>
+      <div class="nm"><span class="v" data-copy="${esc(a.accountNameTh)}">${esc(a.accountNameTh)}</span></div>
+      <div class="en"><span class="v" data-copy="${esc(a.accountNameEn)}">${esc(a.accountNameEn)}</span></div>
+    </div>${copyBtn(`bank:${i}`)}
     <div class="body">
-      <div style="margin:0 0 8px"><span class="badge">${a.accountType}</span><span class="badge">${a.holderType}</span><span class="badge">${a.status}</span></div>
+      <div class="badges"><span class="badge">${a.accountType}</span><span class="badge">${a.holderType}</span><span class="badge">${a.status}</span></div>
       ${kv('เลขบัญชี',a.accountNo)}${kv('ธนาคาร (EN)',a.bankNameEn)}${kv('Bank Code',a.bankCode)}${kv('SWIFT Code',a.swiftCode)}${kv('สาขา',a.branch)}
       ${kv('พร้อมเพย์',a.promptPay)}${kv(a.holderType==='นิติบุคคล'?'เลขผู้เสียภาษี':'เลขบัตร ปชช.',a.holderIdNo)}${kv('ยอดคงเหลือ',money(a.balance)+' บาท')}${kv('วันที่เปิดบัญชี',a.openDate)}
     </div></div>`).join('')}</div>`;
@@ -1421,15 +1611,15 @@ function renderPersons(){
     const cols = [['ชื่อ-สกุล (TH)',p=>p.fullNameTh],['Name (EN)',p=>p.fullNameEn],['ชื่อเล่น',p=>p.nicknameTh],['เพศ',p=>p.gender],['เลขบัตรประชาชน',p=>p.citizenId],['วันเกิด',p=>p.birthDate],['อีเมล',p=>p.email],['เบอร์โทร',p=>p.phone],
       ['บ้านเลขที่',p=>p.address.houseNo],['หมู่',p=>p.address.moo],['ถนน/ซอย',p=>[p.address.soi,p.address.road].filter(Boolean).join(' ')],['ตำบล/แขวง',p=>p.address.subdistrict],['อำเภอ/เขต',p=>p.address.district],['จังหวัด',p=>p.address.province],['รหัสไปรษณีย์',p=>p.address.zipcode]];
     $('pOut').innerHTML = `<div class="tablewrap"><table><thead><tr><th>#</th><th>รูป</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
-      state.person.map((p,i)=>`<tr><td>${i+1}</td><td><div class="av-wrap" style="cursor:pointer" title="คลิกเพื่อดาวน์โหลด" data-dlimg="person:${i}"><span class="av-sm" style="position:relative">${avatarSvg(p)}</span></div></td>${cols.map(c=>`<td class="v" data-copy="${esc(c[1](p))}">${esc(c[1](p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      state.person.map((p,i)=>`<tr><td>${i+1}</td><td><div class="av-wrap click" title="คลิกเพื่อดาวน์โหลด" data-dlimg="person:${i}"><span class="av-sm">${avatarSvg(p)}</span></div></td>${cols.map(c=>`<td class="v" data-copy="${esc(c[1](p))}">${esc(c[1](p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     return;
   }
   $('pOut').innerHTML = `<div class="grid">${state.person.map((p,i)=>{
     const isBkk = p.address.province==='กรุงเทพมหานคร';
-    return `<div class="card"><button class="copy-card" data-copyobj="person:${i}">คัดลอก</button><div class="body">
-      <div class="head"><div class="av-wrap"><div class="avatar">${avatarSvg(p)}</div><button class="dl-av" data-dlimg="person:${i}" title="ดาวน์โหลดรูปโปรไฟล์">${DL_ICON}</button></div>
-      <div><div class="name-th v" data-copy="${esc(p.fullNameTh)}">${esc(p.fullNameTh)}</div><div class="name-en v" style="margin:0" data-copy="${esc(p.fullNameEn)}">${esc(p.fullNameEn)}</div></div></div>
-      <div style="margin:4px 0 8px"><span class="badge">${p.gender}</span><span class="badge">ชื่อเล่น ${esc(p.nicknameTh)} (${esc(p.nicknameEn)})</span><span class="badge">อายุ ${p.age} ปี</span></div>
+    return `<div class="card">${copyBtn(`person:${i}`)}<div class="body">
+      <div class="head"><div class="av-wrap"><div class="avatar">${avatarSvg(p)}</div><button class="dl-av" data-dlimg="person:${i}" title="ดาวน์โหลดรูปโปรไฟล์" aria-label="ดาวน์โหลดรูปโปรไฟล์">${IC('download')}</button></div>
+      <div><div class="name-th v" data-copy="${esc(p.fullNameTh)}">${esc(p.fullNameTh)}</div><div class="name-en v" data-copy="${esc(p.fullNameEn)}">${esc(p.fullNameEn)}</div></div></div>
+      <div class="badges"><span class="badge">${p.gender}</span><span class="badge">ชื่อเล่น ${esc(p.nicknameTh)} (${esc(p.nicknameEn)})</span><span class="badge">อายุ ${p.age} ปี</span></div>
       ${kv('ชื่อ (TH)',p.firstNameTh)}${kv('นามสกุล (TH)',p.lastNameTh)}${kv('First name',p.firstNameEn)}${kv('Last name',p.lastNameEn)}
       ${kv('เลขบัตร ปชช.',p.citizenId)}${kv('วันเกิด',p.birthDateTh)}${kv('อีเมล',p.email)}${kv('เบอร์โทร',p.phone)}
       ${kv('ที่อยู่',p.address.full)}
@@ -1445,15 +1635,15 @@ function renderCompanies(){
       ['ทุนจดทะเบียน',c=>c.registeredCapital.toLocaleString('th-TH')],['วันที่จดทะเบียน',c=>c.establishedDate],['โทรศัพท์',c=>c.phone],['อีเมล',c=>c.email],['เว็บไซต์',c=>c.website],
       ['ที่อยู่',c=>c.address.full],['ตำบล/แขวง',c=>c.address.subdistrict],['อำเภอ/เขต',c=>c.address.district],['จังหวัด',c=>c.address.province],['รหัสไปรษณีย์',c=>c.address.zipcode],['ผู้ติดต่อ',c=>c.contactName]];
     $('cOut').innerHTML = `<div class="tablewrap"><table><thead><tr><th>#</th><th>โลโก้</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
-      state.company.map((c,i)=>`<tr><td>${i+1}</td><td><div class="av-wrap" style="cursor:pointer" title="คลิกเพื่อดาวน์โหลด" data-dlimg="company:${i}"><span class="av-sm" style="border-radius:6px">${logoSvg(c)}</span></div></td>${cols.map(col=>`<td class="v" data-copy="${esc(col[1](c))}">${esc(col[1](c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      state.company.map((c,i)=>`<tr><td>${i+1}</td><td><div class="av-wrap click" title="คลิกเพื่อดาวน์โหลด" data-dlimg="company:${i}"><span class="av-sm logo-box">${logoSvg(c)}</span></div></td>${cols.map(col=>`<td class="v" data-copy="${esc(col[1](c))}">${esc(col[1](c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     return;
   }
   $('cOut').innerHTML = `<div class="grid">${state.company.map((c,i)=>{
     const isBkk=c.address.province==='กรุงเทพมหานคร';
-    return `<div class="card"><button class="copy-card" data-copyobj="company:${i}">คัดลอก</button><div class="body">
-    <div class="head"><div class="av-wrap"><div class="avatar" style="border-radius:14px;background:none">${logoSvg(c)}</div><button class="dl-av" data-dlimg="company:${i}" title="ดาวน์โหลดโลโก้">${DL_ICON}</button></div>
-    <div><div class="name-th v" style="font-size:15px" data-copy="${esc(c.nameTh)}">${esc(c.nameTh)}</div><div class="name-en v" style="margin:0" data-copy="${esc(c.nameEn)}">${esc(c.nameEn)}</div></div></div>
-    <div style="margin:4px 0 8px"><span class="badge">${c.type}</span><span class="badge">${esc(c.branch)}</span><span class="badge">${c.vatRegistered}</span></div>
+    return `<div class="card">${copyBtn(`company:${i}`)}<div class="body">
+    <div class="head"><div class="av-wrap"><div class="avatar logo-box">${logoSvg(c)}</div><button class="dl-av" data-dlimg="company:${i}" title="ดาวน์โหลดโลโก้" aria-label="ดาวน์โหลดโลโก้">${IC('download')}</button></div>
+    <div><div class="name-th v" data-copy="${esc(c.nameTh)}">${esc(c.nameTh)}</div><div class="name-en v" data-copy="${esc(c.nameEn)}">${esc(c.nameEn)}</div></div></div>
+    <div class="badges"><span class="badge">${c.type}</span><span class="badge">${esc(c.branch)}</span><span class="badge">${c.vatRegistered}</span></div>
     ${kv('เลขผู้เสียภาษี',c.taxId)}${kv('รหัสสาขา',c.branchNo)}${kv('ประเภทธุรกิจ',c.business)}${kv('ทุนจดทะเบียน',c.registeredCapital.toLocaleString('th-TH')+' บาท')}${kv('จดทะเบียนเมื่อ',c.establishedDateTh)}
     ${kv('โทรศัพท์',c.phone)}${kv('โทรสาร',c.fax)}${kv('มือถือ',c.mobile)}${kv('อีเมล',c.email)}${kv('เว็บไซต์',c.website)}
     ${kv('ที่อยู่',c.address.full)}${kv(isBkk?'แขวง':'ตำบล',c.address.subdistrict)}${kv(isBkk?'เขต':'อำเภอ',c.address.district)}${kv('จังหวัด',c.address.province)}${kv('รหัสไปรษณีย์',c.address.zipcode)}
@@ -1461,14 +1651,13 @@ function renderCompanies(){
     </div></div>`;}).join('')}</div>`;
 }
 
-function media(svg, ref){
-  return `<div class="media banner${ref.startsWith('device')?' photo':''}"><img alt="" src="${svgUrl(svg)}"><button class="copy-card in-media" data-copyobj="${ref}">คัดลอก</button><button class="dl-img" data-dlimg="${ref}">⬇️ ดาวน์โหลดรูป</button>${ref.startsWith('activity')?`<button class="clip-btn" data-clip="${ref.split(':')[1]}">🎬 คลิป 5 วิ (MP4)</button>`:''}</div>`;
-}
+const media = (svg, ref) => `<div class="media${ref.startsWith('device')?' photo':''}"><img alt="" src="${svgUrl(svg)}"></div>`;
+const cardActs = (ref, cls='') => `<div class="card-acts${cls}">${copyBtn(ref)}${dlBtn(ref)}${ref.startsWith('activity')?`<button class="clip-btn" data-clip="${ref.split(':')[1]}" title="สร้างและดาวน์โหลดคลิปสั้น 5 วินาที (MP4)">${IC('film')}<span>คลิป 5 วิ</span></button>`:''}</div>`;
 
 // shared table view: thumbnail (click = download) + copyable cells
 function dataTable(key, rows, cols, imgOf, imgH=40){
   return `<div class="tablewrap"><table><thead><tr><th>#</th><th>รูป</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
-    rows.map((r,i)=>`<tr><td>${i+1}</td><td><img alt="" src="${svgUrl(imgOf(r))}" style="height:${imgH}px;display:block;cursor:pointer;border:1.5px solid #000;border-radius:6px;background:#fff" title="คลิกเพื่อดาวน์โหลดรูป" data-dlimg="${key}:${i}"></td>${
+    rows.map((r,i)=>`<tr><td>${i+1}</td><td><img alt="" src="${svgUrl(imgOf(r))}" class="thumb" style="height:${imgH}px" title="คลิกเพื่อดาวน์โหลดรูป" data-dlimg="${key}:${i}"></td>${
       cols.map(c=>{ const v=String(c[1](r)??''); return `<td class="v" data-copy="${esc(v)}">${esc(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 const asGrid = html => `<div class="grid">${html}</div>`;
@@ -1486,7 +1675,7 @@ function renderDevices(){
     ${media(d.banner,`device:${i}`)}
     <div class="body"><p class="title v" data-copy="${esc(d.name)}">${esc(d.name)}</p><p class="desc">${esc(d.description)}</p>
     ${kv('ยี่ห้อ/รุ่น',d.brandModel)}${kv('ราคา',d.price.toLocaleString('th-TH')+' บาท')}
-    <ul class="specs">${d.specs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>`).join(''));
+    <ul class="specs">${d.specs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>${cardActs(`device:${i}`)}</div>`).join(''));
 }
 
 function renderActivities(){
@@ -1501,7 +1690,7 @@ function renderActivities(){
   $('aOut').innerHTML = asGrid(state.activity.map((a,i)=>`<div class="card">
     ${media(a.banner,`activity:${i}`)}
     <div class="body"><p class="title v" data-copy="${esc(a.name)}">${esc(a.name)}</p><p class="desc">${esc(a.description)}</p>
-    ${kv('สถานที่',a.venue)}${kv('ผู้ประสานงาน',a.organizer)}</div></div>`).join(''));
+    ${kv('สถานที่',a.venue)}${kv('ผู้ประสานงาน',a.organizer)}</div>${cardActs(`activity:${i}`)}</div>`).join(''));
 }
 
 function renderLorem(){
@@ -1561,12 +1750,12 @@ async function drawnImageBlob(item, gi, w=800, h=600){
   ctx.font=`${h*0.36}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
   ctx.fillText(item.icon, w/2, h*0.4);
   // category pill
-  ctx.font=`600 ${h*0.04}px "IBM Plex Sans Thai",sans-serif`;
+  ctx.font=`600 ${h*0.04}px "Nunito","Anuphan",sans-serif`;
   const cw=ctx.measureText(item.category).width+h*0.06;
   ctx.fillStyle='rgba(0,0,0,.55)'; ctx.beginPath(); ctx.roundRect(h*0.035,h*0.035,cw,h*0.07,h*0.035); ctx.fill();
   ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(item.category, h*0.065, h*0.072);
   // name band
-  ctx.textAlign='center'; ctx.font=`700 ${h*0.055}px "IBM Plex Sans Thai",sans-serif`;
+  ctx.textAlign='center'; ctx.font=`700 ${h*0.055}px "Nunito","Anuphan",sans-serif`;
   const lines=wrapText(ctx,item.name,w*0.88).slice(0,2); const lh=h*0.075; const bandH=lines.length*lh+h*0.06;
   ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,h-bandH,w,bandH);
   ctx.fillStyle='#fff'; lines.forEach((l,k)=>ctx.fillText(l, w/2, h-bandH+h*0.03+lh*(k+0.5)));
@@ -1730,11 +1919,9 @@ function renderSignatures(){
       ['สีหมึก',s=>s.ink],['รหัสสี',s=>s.inkColor]], s=>s.svg, 48);
     return;
   }
-  $('sOut').innerHTML = asGrid(state.signature.map((s,i)=>`<div class="card"><div class="sig-paper"><img alt="" src="${svgUrl(s.svg)}">
-    <button class="copy-card in-media" data-copyobj="signature:${i}">คัดลอก</button><button class="dl-img" data-dlimg="signature:${i}">⬇️ ดาวน์โหลดรูป</button></div>
-    <div class="body" style="text-align:center"><div class="sig-line">ลงชื่อ</div>
-    <div class="v" data-copy="${esc(s.name)}" style="font-weight:700">( ${esc(s.name)} )</div>
-    <div style="margin-top:6px"><span class="badge">${s.style}</span><span class="badge">หมึก${s.ink}</span></div></div></div>`).join(''));
+  $('sOut').innerHTML = asGrid(state.signature.map((s,i)=>`<div class="card"><div class="sig-paper"><img alt="" src="${svgUrl(s.svg)}"></div>
+    <div class="body sig-body"><div class="sig-line">ลงชื่อ</div><div class="sig-name v" data-copy="${esc(s.name)}">( ${esc(s.name)} )</div>
+    <div class="badges"><span class="badge">${s.style}</span><span class="badge">หมึก${s.ink}</span></div></div>${cardActs(`signature:${i}`,' center')}</div>`).join(''));
 }
 
 /* ---------- LICENSE PLATE ---------- */
@@ -1790,12 +1977,11 @@ function renderPlates(){
   if($('tView').value==='table'){
     const cols=[['เลขทะเบียน',p=>p.plateNo],['จังหวัด',p=>p.province],['ทะเบียนเต็ม',p=>p.full],['ประเภทรถ',p=>p.vehicleType],['รหัสประเภท',p=>p.typeCode],['สีป้าย',p=>p.plateColor]];
     $('tOut').innerHTML=`<div class="tablewrap"><table><thead><tr><th>#</th><th>ป้าย</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
-      state.plate.map((p,i)=>`<tr><td>${i+1}</td><td><img alt="" src="${svgUrl(p.svg)}" style="height:34px;cursor:pointer" title="คลิกเพื่อดาวน์โหลด" data-dlimg="plate:${i}"></td>${cols.map(c=>`<td class="v" data-copy="${esc(c[1](p))}">${esc(c[1](p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      state.plate.map((p,i)=>`<tr><td>${i+1}</td><td><img alt="" src="${svgUrl(p.svg)}" class="thumb" style="height:36px" title="คลิกเพื่อดาวน์โหลด" data-dlimg="plate:${i}"></td>${cols.map(c=>`<td class="v" data-copy="${esc(c[1](p))}">${esc(c[1](p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     return;
   }
-  $('tOut').innerHTML=`<div class="grid">${state.plate.map((p,i)=>`<div class="card"><div class="plate-box"><img alt="" src="${svgUrl(p.svg)}">
-    <button class="copy-card in-media" data-copyobj="plate:${i}">คัดลอก</button><button class="dl-img" data-dlimg="plate:${i}">⬇️ ดาวน์โหลดรูป</button></div>
-    <div class="body">${kv('ทะเบียนเต็ม',p.full)}${kv('เลขทะเบียน',p.plateNo)}${kv('จังหวัด',p.province)}${kv('ประเภทรถ',p.vehicleType)}${kv('รหัสประเภท',p.typeCode)}${kv('สีป้าย',p.plateColor)}</div></div>`).join('')}</div>`;
+  $('tOut').innerHTML=`<div class="grid">${state.plate.map((p,i)=>`<div class="card"><div class="plate-box"><img alt="" src="${svgUrl(p.svg)}"></div>
+    <div class="body">${kv('ทะเบียนเต็ม',p.full)}${kv('เลขทะเบียน',p.plateNo)}${kv('จังหวัด',p.province)}${kv('ประเภทรถ',p.vehicleType)}${kv('รหัสประเภท',p.typeCode)}${kv('สีป้าย',p.plateColor)}</div>${cardActs(`plate:${i}`)}</div>`).join('')}</div>`;
 }
 
 /* ---------- SPECIAL POINTS ---------- */
@@ -1858,10 +2044,10 @@ function renderBonus(){
       state.bonus.map((b,i)=>`<tr><td>${i+1}</td>${cols.map(c=>`<td class="v" data-copy="${esc(c[1](b))}">${esc(c[1](b))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     return;
   }
-  $('bpOut').innerHTML=asGrid(state.bonus.map((b,i)=>`<div class="card"><button class="copy-card" data-copyobj="bonus:${i}">คัดลอก</button><div class="body">
-    <p class="title v" style="padding-right:62px" data-copy="${esc(b.name)}">${esc(b.name)}</p>
-    <div style="margin:2px 0 8px"><span class="badge">${esc(b.category)}</span></div>
-    <p class="desc v" data-copy="${esc(b.description)}">${esc(b.description)}</p></div></div>`).join(''));
+  $('bpOut').innerHTML=asGrid(state.bonus.map((b,i)=>`<div class="card">${copyBtn(`bonus:${i}`)}<div class="body">
+    <p class="title"><span class="v" data-copy="${esc(b.name)}">${esc(b.name)}</span></p>
+    <div class="badges"><span class="badge">${esc(b.category)}</span></div>
+    <p class="desc"><span class="v" data-copy="${esc(b.description)}">${esc(b.description)}</span></p></div></div>`).join(''));
 }
 
 /* ---------- REWARD LEVEL CRITERIA ---------- */
@@ -1995,20 +2181,20 @@ async function rewardIconFile(si,li){
 function renderRewards(){
   const n=clamp($('rwCount').value,1,50);
   state.reward=Array.from({length:n},()=>rewardSet($('rwLevels').value,$('rwIconMode').value));
-  const icon=(s,i,l,h)=>`<img alt="" src="${svgUrl(levelIcon(s,l))}" style="height:${h}px;width:${h}px;cursor:pointer;display:block;flex:none" title="คลิกเพื่อดาวน์โหลดไอคอน" data-dlicon="${i}:${l.rank-1}">`;
+  const icon=(s,i,l,h)=>`<img alt="" src="${svgUrl(levelIcon(s,l))}" class="click" width="${h}" height="${h}" title="คลิกเพื่อดาวน์โหลดไอคอน" data-dlicon="${i}:${l.rank-1}">`;
   if($('rwView').value==='table'){
     const cols=[['อันดับ',(s,l)=>l.rank],['ชื่อระดับ',(s,l)=>l.name],['ช่วงคะแนน',(s,l)=>l.pointRange],['คะแนนขั้นต่ำ',(s,l)=>l.minPoints],['รายละเอียด',(s,l)=>l.description]];
     $('rwOut').innerHTML=`<div class="tablewrap"><table><thead><tr><th>ชุด.อันดับ</th><th>ไอคอน</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${
       state.reward.flatMap((s,i)=>s.levels.map(l=>`<tr><td>${i+1}.${l.rank}</td><td>${icon(s,i,l,40)}</td>${cols.map(c=>{const v=String(c[1](s,l)); return `<td class="v" data-copy="${esc(v)}">${esc(v)}</td>`;}).join('')}</tr>`)).join('')}</tbody></table></div>`;
     return;
   }
-  $('rwOut').innerHTML=`<div class="grid rw-grid">${state.reward.map((s,i)=>`<div class="card"><button class="copy-card" data-copyobj="reward:${i}">คัดลอก</button><div class="body">
-    <p class="title" style="padding-right:62px">ชุดที่ ${i+1}</p>
-    <div style="margin:2px 0 6px"><span class="badge">${s.levelCount} ระดับ</span><span class="badge">${esc(s.period)}</span></div>
+  $('rwOut').innerHTML=`<div class="grid rw-grid">${state.reward.map((s,i)=>`<div class="card">${copyBtn(`reward:${i}`)}<div class="body">
+    <p class="title">ชุดที่ ${i+1}</p>
+    <div class="badges"><span class="badge">${s.levelCount} ระดับ</span><span class="badge">${esc(s.period)}</span></div>
     <p class="desc">${esc(s.description)}</p>
-    <div class="rw-levels">${s.levels.map(l=>`<div class="rw-level">${icon(s,i,l,60)}<div style="min-width:0">
+    <div class="rw-levels">${s.levels.map(l=>`<div class="rw-level">${icon(s,i,l,58)}<div>
       <div class="rw-name v" data-copy="${esc(l.name)}">${esc(l.name)} <span class="sub">${esc(l.nameEn)}</span></div>
-      <div class="rw-range v" data-copy="${esc(l.pointRange)}">${esc(l.pointRange)}</div>
+      <div><span class="rw-range v" data-copy="${esc(l.pointRange)}">${esc(l.pointRange)}</span></div>
       <div class="rw-desc v" data-copy="${esc(l.description)}">${esc(l.description)}</div></div></div>`).join('')}</div>
   </div></div>`).join('')}</div>`;
 }
@@ -2059,8 +2245,8 @@ function renderCount(){
   const used=st[basis];
   if(max>0){
     const left=max-used, over=left<0;
-    $('ccLimit').innerHTML=`<div class="cc-bar"><i style="width:${Math.min(100,used/max*100)}%;background:${over?'#ff5c5c':used/max>0.9?'#ffb020':'var(--lime)'}"></i></div>
-      <span class="${over?'bad':'ok'}">${over?`เกิน ${fmtN(-left)}`:`เหลือ ${fmtN(left)}`} จาก ${fmtN(max)}</span>${over?' <button class="btn" id="ccTrim">✂️ ตัดให้เหลือ '+fmtN(max)+'</button>':''}`;
+    $('ccLimit').innerHTML=`<div class="cc-bar"><i class="${over?'over':used/max>0.9?'warn':''}" style="width:${Math.min(100,used/max*100)}%"></i></div>
+      <span class="${over?'bad':'ok'}">${over?`เกิน ${fmtN(-left)}`:`เหลือ ${fmtN(left)}`} จาก ${fmtN(max)}</span>${over?' <button class="btn" id="ccTrim">'+IC('cut')+'ตัดให้เหลือ '+fmtN(max)+'</button>':''}`;
     if(over) $('ccTrim').onclick=()=>{ $('ccIn').value=trimTo(s,max,basis); renderCount(); };
   } else $('ccLimit').innerHTML='';
 }
@@ -2225,8 +2411,8 @@ function drawFrame(ctx,w,h,t,label){
   g.addColorStop(0,`hsl(${base%360},75%,62%)`); g.addColorStop(.55,`hsl(${(base+45)%360},70%,52%)`); g.addColorStop(1,`hsl(${(base+95)%360},65%,38%)`);
   ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
   if(FRAME_DETAIL===1){ const fs=Math.max(12,m/9); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.font=`700 ${fs}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(`${w} × ${h}`, w/2, h/2-fs*0.6);
-    ctx.font=`500 ${fs*0.4}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(label, w/2, h/2+fs*0.5); return; }
+    ctx.font=`700 ${fs}px "Nunito","Anuphan",sans-serif`; ctx.fillText(`${w} × ${h}`, w/2, h/2-fs*0.6);
+    ctx.font=`500 ${fs*0.4}px "Nunito","Anuphan",sans-serif`; ctx.fillText(label, w/2, h/2+fs*0.5); return; }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){                                   // soft orbs
     const x=w*(rnd(k*3+1)+0.12*Math.sin(t*0.9+k)), y=h*(rnd(k*3+2)+0.12*Math.cos(t*0.7+k*1.7)), r=m*(0.25+rnd(k*3+3)*0.45);
@@ -2248,8 +2434,8 @@ function drawFrame(ctx,w,h,t,label){
   ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(cx,cy,cr,0,Math.PI*2); ctx.fill(); ctx.restore();
   const fs=Math.max(12,m/9);
   ctx.save(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.shadowColor='rgba(0,0,0,.3)'; ctx.shadowBlur=fs*.25; ctx.shadowOffsetY=fs*.05;
-  ctx.font=`700 ${fs}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(`${w} × ${h}`, w/2, h/2-fs*0.6);
-  ctx.font=`500 ${fs*0.4}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(label, w/2, h/2+fs*0.5); ctx.restore();
+  ctx.font=`700 ${fs}px "Nunito","Anuphan",sans-serif`; ctx.fillText(`${w} × ${h}`, w/2, h/2-fs*0.6);
+  ctx.font=`500 ${fs*0.4}px "Nunito","Anuphan",sans-serif`; ctx.fillText(label, w/2, h/2+fs*0.5); ctx.restore();
 }
 /* ---- GIF89a encoder: 6x7x6 colour cube palette + LZW, optional animation ---- */
 function gifLzw(px, minCode=8){
@@ -2415,11 +2601,12 @@ async function activityClip(a,onProg){
 }
 document.addEventListener('click', async e=>{
   const b=e.target.closest('[data-clip]'); if(!b || b.disabled) return; e.stopPropagation();
-  const i=+b.dataset.clip, a=state.activity[i], label=b.textContent; b.disabled=true;
-  try{ const {blob,ext}=await activityClip(a,p=>b.textContent=`⏺ กำลังสร้าง ${Math.round(p*100)}%`);
+  const i=+b.dataset.clip, a=state.activity[i], txt=b.querySelector('span'), label=txt.textContent; b.disabled=true;
+  try{ const {blob,ext}=await activityClip(a,p=>txt.textContent=`สร้าง ${Math.round(p*100)}%`);
+    if(!blob.size) throw new Error('ไม่ได้ภาพจากการบันทึก — เปิดหน้านี้ค้างไว้ระหว่างสร้างแล้วลองใหม่');
     saveBlob(blob,`activity_${pad(i+1)}_clip.${ext}`); toast(ext==='mp4'?'ดาวน์โหลดคลิป MP4 แล้ว':'เบราว์เซอร์นี้ไม่รองรับ MP4 — บันทึกเป็น WEBM แทน');
   }catch(err){ toast('สร้างคลิปไม่สำเร็จ: '+(err.message||err)); }
-  b.disabled=false; b.textContent=label;
+  b.disabled=false; txt.textContent=label;
 });
 function makeVideo(mime,w,h,dur,fps,target,onProg,scale=0.85){
   return new Promise((resolve,reject)=>{
@@ -2697,14 +2884,14 @@ async function genFile(){
     else if(kind==='video') previewHtml=`<video src="${url}" controls autoplay muted loop></video>`;
     else if(ext==='wav') previewHtml=`<audio src="${url}" controls></audio>`;
     else if(FILE_MIME[ext]) previewHtml=`<p class="sub">ไฟล์ .${ext} ดูตัวอย่างในเบราว์เซอร์ไม่ได้ — กดดาวน์โหลดแล้วเปิดด้วยโปรแกรมที่รองรับ${ext==='zip'||ext==='7z'?' (ข้างในมีไฟล์ข้อมูลทดสอบ test-data.csv)':''}</p>`;
-    else if(ext==='pdf') previewHtml=`<iframe src="${url}" style="width:100%;height:420px;border:0"></iframe>`;
+    else if(ext==='pdf') previewHtml=`<iframe src="${url}" title="ตัวอย่างไฟล์ PDF"></iframe>`;
     else if(ext==='bin') previewHtml=`<pre>${[...new Uint8Array(await blob.slice(0,512).arrayBuffer())].map(b=>pad(b.toString(16))).join(' ')}</pre>`;
     else previewHtml=`<pre>${esc(await blob.slice(0,3000).text())}${blob.size>3000?'\n…':''}</pre>`;
     $('fPreview').innerHTML=previewHtml;
     const match = target ? (blob.size===target?'<span class="ok">✓ ตรงตามที่กำหนด</span>':`<span class="bad">ต่างจากที่กำหนด ${human(Math.abs(blob.size-target))}</span>`) : '';
     $('fInfo').innerHTML=`${kv('ชื่อไฟล์',fname)}${kv('ประเภท',blob.type||'-')}${kind!=='file'?kv('ขนาดภาพ',`${w} × ${h} px`):''}
       <div class="row"><span class="k">ขนาดไฟล์</span><span>${human(blob.size)} (${blob.size.toLocaleString()} bytes) ${match}</span></div>
-      <div style="margin-top:10px"><a class="btn primary" href="${url}" download="${esc(fname)}" style="text-decoration:none;display:inline-block">⬇️ ดาวน์โหลด ${esc(fname)}</a></div>`;
+      <div style="margin-top:16px"><a class="btn primary" href="${url}" download="${esc(fname)}">${IC('download')}ดาวน์โหลด ${esc(fname)}</a></div>`;
   }catch(e){ $('fInfo').innerHTML=`<span class="bad">เกิดข้อผิดพลาด: ${esc(e.message||e)}</span>`; }
   busy=false; $('fGen').disabled=false;
 }
@@ -2727,29 +2914,25 @@ $('iCopy').onclick=()=>copy(idList.join('\n'));
 $('iDl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([idList.join('\r\n')],{type:'text/plain'})); a.download='thai-citizen-id.txt'; a.click(); toast('ดาวน์โหลดแล้ว'); };
 renderIds();
 
-/* ---------- SECTION HEADINGS ---------- */
-const HEADS = {
-  person:['People','สุ่ม','บุคคล'], company:['Companies','สุ่ม','บริษัท'], bank:['Bank accounts','สุ่ม','บัญชีธนาคาร'],
-  device:['Equipment','สุ่ม','อุปกรณ์'], activity:['Activities','สุ่ม','กิจกรรม'], signature:['Signatures','สุ่ม','ลายเซ็น'], plate:['License plates','สุ่ม','ทะเบียนรถ'], bonus:['Special points','สุ่ม','คะแนนพิเศษ'], reward:['Reward levels','สุ่ม','เกณฑ์ระดับรางวัล'], idcard:['Citizen ID','สุ่ม','เลขบัตร'],
-  lorem:['Placeholder text','สุ่ม','ข้อความ'], convert:['Converter','แปลง','เป็นข้อความ'], count:['Counter','นับ','ตัวอักษร'], files:['Test files','สร้าง','ไฟล์ทดสอบ']
-};
-document.querySelectorAll('.panel').forEach((p,i)=>{
-  const h=HEADS[p.id]; if(!h) return;
-  p.insertAdjacentHTML('afterbegin',`<div class="sec-head"><div class="kick">Section ${pad(i+1)} · ${h[0]}</div><h2>${h[1]} <span class="hl">${h[2]}</span></h2></div>`);
-});
-document.querySelector('main').insertAdjacentHTML('afterend','<footer style="text-align:center;padding:26px 16px 40px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;border-top:2.5px solid #000;background:var(--pink)">No real data was harmed · ข้อมูลทั้งหมดเป็นข้อมูลสมมติสำหรับทดสอบระบบ</footer>');
-
 /* ---------- INIT ---------- */
-$('tabs').addEventListener('click', e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab));
-  $('curTab').textContent=b.textContent;
-  try{ localStorage.setItem('rd-tab',b.dataset.tab); }catch(_){}
+function goWork(){ const m=document.querySelector('main'); scrollTo({top:m.offsetTop-document.querySelector('.topbar').offsetHeight+6, behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); }
+function openTab(id, scroll){
+  document.querySelectorAll('#tabs button').forEach(b=>{ const on=b.dataset.tab===id; b.classList.toggle('active',on); if(on) $('curTab').textContent=b.textContent; });
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+  let linked=false;
+  document.querySelectorAll('.toplinks [data-go]').forEach(b=>{ const on=b.dataset.go===id; linked=linked||on; b.classList.toggle('active',on); });
+  $('curTab').classList.toggle('extra',!linked);
+  try{ localStorage.setItem('rd-tab',id); }catch(_){}
   setMenu(false);
-  if(e.isTrusted){ const nb=document.querySelector('.navbar'); if(nb.getBoundingClientRect().top<=0) scrollTo({top:nb.offsetTop,behavior:'smooth'}); }
-});
-function setMenu(open){ document.body.classList.toggle('menu-open',open); $('burger').setAttribute('aria-expanded',open);
+  if(scroll) goWork();
+}
+$('tabs').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) openTab(b.dataset.tab,true); });
+document.addEventListener('click', e=>{ const g=e.target.closest('[data-go]'); if(g) openTab(g.dataset.go,true); });
+$('heroGo').onclick=goWork;
+$('topSearch').onclick=()=>{ setMenu(true); setTimeout(()=>$('menuSearch').focus(),60); };
+function setMenu(open, back){ const inMenu=$('drawer').contains(document.activeElement);
+  document.body.classList.toggle('menu-open',open); $('burger').setAttribute('aria-expanded',open);
+  if(!open && back && inMenu) $('burger').focus({preventScroll:true});
   if(open){ if(matchMedia('(hover:hover)').matches) setTimeout(()=>$('menuSearch').focus(),120); }
   else if($('menuSearch').value){ $('menuSearch').value=''; filterMenu(); } }
 // menu search: matches the tab label and its keywords (Thai/English, file extensions); Enter opens the first match
@@ -2772,8 +2955,8 @@ document.addEventListener('keydown',e=>{   // "/" or Ctrl+K opens the menu with 
   if((e.key==='/'&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){ e.preventDefault(); setMenu(true); setTimeout(()=>$('menuSearch').focus(),60); }
 });
 $('burger').onclick=()=>setMenu(!document.body.classList.contains('menu-open'));
-$('scrim').onclick=$('drawerClose').onclick=()=>setMenu(false);
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') setMenu(false); });
+$('scrim').onclick=()=>setMenu(false); $('drawerClose').onclick=()=>setMenu(false,true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && document.body.classList.contains('menu-open')) setMenu(false,true); });
 $('dCat').innerHTML = '<option value="any">ทั้งหมด</option>' + [...new Set(DEVICES.map(d=>d.cat))].map(c=>`<option>${c}</option>`).join('');
 $('aCat').innerHTML = '<option value="any">ทั้งหมด</option>' + ACTIVITIES.map(a=>`<option>${a.cat}</option>`).join('');
 $('pGen').onclick=renderPersons; $('dGen').onclick=renderDevices; $('aGen').onclick=renderActivities; $('lGen').onclick=renderLorem;
@@ -2813,7 +2996,9 @@ $('cvCopy').onclick=()=>$('cvOut').value&&copy($('cvOut').value);
 $('cvDl').onclick=()=>{ if(!$('cvOut').value) return; saveBlob(new Blob([$('cvOut').value],{type:'text/plain;charset=utf-8'}),`converted-${Date.now()}.txt`); toast('ดาวน์โหลดแล้ว'); };
 runConvert();
 renderPersons(); renderDevices(); renderActivities(); renderSignatures(); renderPlates(); renderBonus(); renderRewards(); renderLorem();
-try{ const t=localStorage.getItem('rd-tab'); if(t) document.querySelector(`#tabs button[data-tab="${t}"]`)?.click(); }catch(_){}
+$('stTools').textContent=document.querySelectorAll('#tabs button').length;
+$('stFmt').textContent=new Set([...$('fImgFmt').options,...$('fFileFmt').options].map(o=>o.value).concat(VT.map(t=>t[1]))).size;
+{ let t='person'; try{ t=localStorage.getItem('rd-tab')||t; }catch(_){} openTab($(t)?.classList.contains('panel')?t:'person', false); }
 </script>
 </body>
 </html>
