@@ -1091,12 +1091,19 @@ const ACTIVITIES = [
 ];
 const VENUES = ['ห้องประชุมใหญ่ ชั้น 5','หอประชุมอาคาร 1','ลานกิจกรรมหน้าสำนักงาน','โรงแรมเซ็นทารา แกรนด์','สนามกีฬากลาง','สวนสาธารณะใกล้สำนักงาน','ป่าชายเลนบางปู','โรงอาหารพนักงาน','ชายหาดบางแสน','ลานจอดรถอาคาร 2'];
 
-function activity(cat){
-  const pool = cat==='any' ? ACTIVITIES : ACTIVITIES.filter(a=>a.cat===cat);
-  const a = pick(pool);
+// n activities with n different names. Only when more are asked for than there are names does a name
+// come round again, numbered "ครั้งที่ 2", "ครั้งที่ 3"…
+function activityBatch(n, cat){
+  const pool=(cat==='any' ? ACTIVITIES : ACTIVITIES.filter(a=>a.cat===cat)).flatMap(a=>a.names.map(name=>[a,name]));
+  const out=[];
+  for(let round=1; out.length<n; round++)
+    for(const [a,name] of shuffle(pool).slice(0,n-out.length)) out.push(activity(a, round>1 ? `${name} ครั้งที่ ${round}` : name));
+  return out;
+}
+function activity(a, name){
   const p = person('any','any');
   return {
-    category:a.cat, name:pick(a.names), description:a.desc,
+    category:a.cat, name, description:a.desc,
     venue:pick(VENUES), organizer:p.fullNameTh, icon:a.icon, keyword:a.kw,
     slogan:pick(ACT_THEME[a.cat].slogans), highlights:shuffle(ACT_THEME[a.cat].points).slice(0,3),
     note:pick(ACT_THEME[a.cat].notes), cta:pick(ACT_THEME[a.cat].ctas)
@@ -1427,11 +1434,12 @@ const ACT_ART = {
 const OUTDOOR_ART = new Set(['mangrove','sapling','tree','beach','paint','dam','shoe','medal','football','bike','steps','bunting','treasure','fire','hazard','cleaning','krathong','bus','songkran','helmet','market','yoga','badminton','fireworks']);
 // random look per banner; stored on the activity (styleKey) so card, download and clip match
 function activityLook(a){
-  const t=ACT_THEME[a.category], arts=ACT_ART[a.name]||[t.art], art=pick(arts);
+  const base=a.name.replace(/ ครั้งที่ \d+$/,'');   // a repeated round keeps the pictures of the activity
+  const t=ACT_THEME[a.category], arts=ACT_ART[base]||[t.art], art=pick(arts);
   const h=R(360), own=R(2)===0;
   return { art, mirror:R(2)===1, pattern:pick(['none','dots','rays','bubbles','stripes','confetti']),
     sky: own ? t.sky : [hslHex(h,62,46), hslHex((h+28)%360,80,84)], ink: own ? t.ink : hslHex(h,70,16),
-    ground: a.name==='ทำความสะอาดชายหาด' ? 'sand' : OUTDOOR_ART.has(art) ? pick(['grass','track','road','sand','park']) : pick(['floor','stage','desk','bench']) };
+    ground: base==='ทำความสะอาดชายหาด' ? 'sand' : OUTDOOR_ART.has(art) ? pick(['grass','track','road','sand','park']) : pick(['floor','stage','desk','bench']) };
 }
 function bnPattern(type){
   if(type==='dots') return `<g fill="#fff" opacity=".14">${Array.from({length:120},(_,i)=>`<circle cx="${(i%15)*110+30}" cy="${Math.floor(i/15)*90+30}" r="8"/>`).join('')}</g>`;
@@ -1707,7 +1715,7 @@ function renderDevices(){
 
 function renderActivities(){
   const n = clamp($('aCount').value,1,200);
-  state.activity = Array.from({length:n},()=>activity($('aCat').value));
+  state.activity = activityBatch(n, $('aCat').value);
   state.activity.forEach(a=>a.banner=activityBanner(a));
   if($('aView').value==='table'){
     $('aOut').innerHTML = dataTable('activity', state.activity, [['ชื่อกิจกรรม',a=>a.name],['ประเภท',a=>a.category],['รายละเอียด',a=>a.description],['สถานที่',a=>a.venue],
